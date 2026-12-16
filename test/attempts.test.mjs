@@ -370,23 +370,23 @@ test('the Worker turns away anything that is not an attempt',async()=>{
 
 test('an attempt may say who played, in what, with which rope; only the ids the game knows',async()=>{
   const {post,rows}=site()
-  const look={person:'tam',outfit:'tide',rope:'white'}
+  const look={person:'miles',outfit:'tide',rope:'white'}
   assert.equal(await post(record(look)),204)
-  assert.equal(await post(record({person:'kai',outfit:'moss',rope:'blue'})),204)
+  assert.equal(await post(record({person:'atlas',outfit:'moss',rope:'blue'})),204)
   assert.equal(await post(record()),204)
   assert.deepEqual(rows().map(r=>[r.person,r.outfit,r.rope]).sort(),
-    [['kai','moss','blue'],['tam','tide','white'],[null,null,null]].sort())
+    [['atlas','moss','blue'],['miles','tide','white'],[null,null,null]].sort())
   // Unknown ids, or a look that is only part there, are turned away.
   const unknown=[{person:'zed'},{outfit:'cape'},{rope:'silver'},{person:'Tam'},{person:null},{rope:1}]
   for(const change of unknown)assert.equal(await post(record({...look,...change})),400,JSON.stringify(change))
-  for(const part of [{person:'tam'},{person:'tam',outfit:'tide'},{outfit:'tide',rope:'white'}])
+  for(const part of [{person:'miles'},{person:'miles',outfit:'tide'},{outfit:'tide',rope:'white'}])
     assert.equal(await post(record(part)),400,JSON.stringify(part))
   assert.equal(rows().length,3)
 })
 
 test('the tracker puts the look it is given on every record',()=>{
   const sent=[]
-  let wearing={person:'nia',outfit:'chalk',rope:'gold'}
+  let wearing={person:'sora',outfit:'chalk',rope:'gold'}
   const t=tracker({uuid,send:d=>sent.push(d),ids:()=>({session:uuid(),player:uuid()}),
     context:()=>({course:version,physics,input:'keyboard',assist:false,tier:'high',veteran:false}),
     elapsed:()=>3,running:()=>true,look:()=>wearing})
@@ -395,7 +395,7 @@ test('the tracker puts the look it is given on every record',()=>{
   wearing={person:'rook',outfit:'dusk',rope:'white'}
   t.heard({type:'start'})
   t.restart()
-  assert.deepEqual(sent.map(r=>[r.person,r.outfit,r.rope]),[['nia','chalk','gold'],['rook','dusk','white']])
+  assert.deepEqual(sent.map(r=>[r.person,r.outfit,r.rope]),[['sora','chalk','gold'],['rook','dusk','white']])
   assert.ok(sent.every(r=>valid(r)))
 })
 

@@ -1,0 +1,15 @@
+{
+  "macro": {
+    "gender": 1, "age": 0.32, "muscle": 0.56, "weight": 0.34, "height": 0.48, "proportions": 0.68,
+    "african": 0.75, "asian": 0.05, "caucasian": 0.2
+  },
+  "targets": {
+    "head/head-oval": 0.4,
+    "chin/chin-width-decr": 0.2
+  },
+  "girth": {
+    "thigh": 0.95, "calf": 0.94, "hand": 0.96
+  },
+  "head_scale": 0.96,
+  "grey": 150
+}

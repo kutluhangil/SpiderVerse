@@ -7,6 +7,7 @@
 [![Three.js](https://img.shields.io/badge/Three.js-0.180-e63946?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
 [![WebGL 2](https://img.shields.io/badge/WebGL_2-Painterly_Shaders-1d3557?style=for-the-badge)](https://www.khronos.org/webgl/)
 [![13 World Cities](https://img.shields.io/badge/World_Cities-13_Playable-e76f51?style=for-the-badge)](#13-oynanabilir-dünya-şehri)
+[![8 Characters](https://img.shields.io/badge/Characters-8_Spider--Verse-e63946?style=for-the-badge)](#8-oynanabilir-karakter)
 [![PS5 DualSense](https://img.shields.io/badge/PS5_DualSense-Spider--Man_Layout-003791?style=for-the-badge&logo=playstation&logoColor=white)](#gamepad-kontrolleri-ps5-dualsense--xbox)
 [![Xbox Controller](https://img.shields.io/badge/Xbox_Gamepad-Analog_+_Rumble-107C10?style=for-the-badge&logo=xbox&logoColor=white)](#gamepad-kontrolleri-ps5-dualsense--xbox)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f4a261?style=for-the-badge)](LICENSE)
@@ -21,7 +22,24 @@
 
 **SpiderVerse**, dünyanın 13 farklı metropolünde gerçek coğrafi 3B bina poligonları arasında serbestçe ağ atıp sallanabildiğin, duvarlarda koşabildiğin, köşelerden ivmeyle savrulabildiğin ve zamana karşı yarışabildiğin açık kaynaklı bir WebGL 2 oyunudur.
 
-Tüm dünya şehirleri aynı **Web Worker 256 m karo akış (tile-streaming)** motorunu, 3 kademeli cephe LOD sistemini (`coarse / mid / fine`), gerçek `plan.json` yol/kavşak/kaldırım/trafik/yaya ağlarını, şehre özgü taksi & otobüs renklerini, boyanmış gün batımı suyunu (`river.js`), uzak ufuk şehir halkasını (`backdrop.json`), özel 3B simge yapıları, boyanmış mimari paletlerini ve tam analog **PS5 DualSense / Xbox** kontrolcü desteğini paylaşır.
+Tüm dünya şehirleri aynı **Web Worker 256 m karo akış (tile-streaming)** motorunu, 3 kademeli cephe LOD sistemini (`coarse / mid / fine`), gerçek `plan.json` yol/kavşak/kaldırım/trafik/yaya ağlarını, şehre özgü taksi & otobüs renklerini, boyanmış gün batımı suyunu (`river.js`), uzak ufuk şehir halkasını (`backdrop.json`), özel 3B simge yapıları, 8 oynanabilir Spider-Verse karakterini ve tam analog **PS5 DualSense / Xbox** kontrolcü desteğini paylaşır.
+
+> Projenin orijinal kaynaktan nasıl alındığı, REA analiz süreci, kullanılan tüm açık 3B veri kaynakları ve faz faz geliştirme planı için: **[DEVELOPMENT.md](DEVELOPMENT.md)**.
+
+---
+
+## 🦸 8 Oynanabilir Karakter
+
+Duraklat menüsündeki **Character** panelinden dilediğin an karakter, kostüm rengi ve ağ ipi rengi değiştirebilirsin:
+
+- **Rook** — Orijinal ana karakter (kulaklıklı sokak tarzı, 6 kıyafet paleti)
+- **Spider-Man** — Klasik kırmızı-lacivert dar kostüm, analitik siyah ağ, göğüs/sırt örümcek amblemi, bilek ağ-atıcıları, dinamik beyaz lensler
+- **Miles** — Siyah-kırmızı örümcek maskesi + beyaz lensler, kapüşonlu sokak ceketi, sırtta sprey grafiti örümcek, 6 kıyafet paleti
+- **Gwen** — Ghost-Spider; 3B pembe ağ astarlı beyaz kapüşon, beyaz-siyah-pembe kostüm, elektrik turkuaz şeritler & bale-sneaker
+- **Symbiote** — Kaslı simsiyah likit-parlak kostüm, göğüs/sırta sarılan dev beyaz örümcek, el sırtı beyaz yamalar, büyük keskin beyaz lensler
+- **2099** — Kobalt-lacivert & parlayan kızıl fütüristik kostüm, kızıl kafatası-örümcek, kırmızı V-lensler, 3B ön kol bıçakları & sırt ağ-pelerin
+- **Atlas** — Özgün erkek karakter; kıvırcık koyu saç, kısa bakımlı sakal, altın halka küpe, sırtta altın pusula grafitisi, 6 kıyafet paleti
+- **Sora** — Özgün kadın karakter; gümüş-lavanta katlı bob saç, alında 3B pilot gözlüğü, sırtta neon origami vinç, 6 kıyafet paleti
 
 ---
 
@@ -123,6 +141,8 @@ node tools/cities/verify-city.mjs data/cities/<şehir>
 Bu proje, [earthtojake/swingverse](https://github.com/earthtojake/swingverse) (Copyright © 2026 Thompson Labs LLC, **MIT Lisansı**) açık kaynak projesinden esinlenilmiş ve onun Three.js / WebGL 2 boyanmış şehir + tile-streaming + fizik altyapısı temel alınarak çoklu dünya şehirleri ve konsol deneyimiyle yeniden yorumlanmıştır.
 
 - **Temel motor, Manhattan & Sunset City:** [earthtojake/swingverse](https://github.com/earthtojake/swingverse) (MIT)
+- **Geliştirme günlüğü & kaynak haritası:** [DEVELOPMENT.md](DEVELOPMENT.md)
+- **Ek karakter temel mesh'leri:** [MakeHuman MPFB 2](https://github.com/makehumancommunity/mpfb2) (CC0 1.0) & [ICT-FaceKit](https://github.com/ICT-VGL/ICT-FaceKit) (MIT)
 - **Küresel bina, sokak, park ve kıyı verileri:** [Overture Maps Foundation](https://overturemaps.org/) (ODbL / CDLA-Permissive-2.0) & © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcıları
 - **Küresel uydu LoD1 yükseklikleri:** TU Munich [GlobalBuildingAtlas LoD1](https://source.coop/tge-labs/globalbuildingatlas-lod1)
 - **Tokyo:** Japonya MLIT [Project PLATEAU](https://www.mlit.go.jp/plateau/)

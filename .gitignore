@@ -6,6 +6,7 @@ node_modules/
 out/
 assets/renderpeople/
 assets/city-raw/
+assets/people-src/
 
 # Cloudflare
 .wrangler/

@@ -154,9 +154,10 @@ for s in 'lr':
                  f'foot_{s}': f'ball_{s}', f'ball_{s}': f'foot_end_{s}'})
     for f in ('thumb', 'index', 'middle', 'ring', 'pinky'):
         TAIL.update({f'{f}_01_{s}': f'{f}_02_{s}', f'{f}_02_{s}': f'{f}_03_{s}', f'{f}_03_{s}': f'{f}_end_{s}'})
-MH_TAIL = {}  # MakeHuman bone tails to use instead of the rig file's (short end bones)
+MH_TAIL = {'spine_03': 'neck_01'}  # MakeHuman bone tails to use instead of the rig file's (short end bones)
 for s in 'lr':
     MH_TAIL[f'hand_{s}'] = f'middle_01_{s}'
+    MH_TAIL[f'clavicle_{s}'] = f'upperarm_{s}'
 
 def unit(v): return v/np.linalg.norm(v)
 
@@ -287,6 +288,8 @@ def main(rig_path, person_path, out_path, kit=None):
             sec = (J[f'index_01_{s}'][0]-J[f'pinky_01_{s}'][0], rig[f'index_01_{s}']-rig[f'pinky_01_{s}'])
         elif bname in ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01'):
             sec = (J['thigh_l'][0]-J['thigh_r'][0], rig['upperleg_l']-rig['upperleg_r'])
+        elif bname.startswith('clavicle_'):
+            sec = (np.array([0., 1., 0.]), np.array([0., 1., 0.]))
         g = girth.get(bname, girth.get(bname.rsplit('_', 1)[0] if bname[-2] == '_' else bname, 1.0))
         Ms.append(bone_matrix(H, T, h, t, *(sec or (None, None)), girth=g))
     Ms = np.array(Ms)
@@ -296,9 +299,13 @@ def main(rig_path, person_path, out_path, kit=None):
     # Every vertex takes its mapped bones' weights; the head's own helpers are not drawn.
     Wn2 = Wn
     # The jacket covers the chest, shoulders and upper arms: the game never
-    # draws them, so leave out every triangle that moves with them.
+    # draws them, so leave out every triangle that moves with them. Full-body
+    # suits keep the entire mesh so tight costumes cover the torso and arms.
     dominant = np.array([MAP[bones[k]] for k in np.argmax(Wn2, 1)])
-    hidden = np.isin(dominant, ['spine_02', 'spine_03', 'shoulder_l', 'shoulder_r', 'upperarm_l', 'upperarm_r'])
+    if person.get('full_body'):
+        hidden = np.zeros(len(out), bool)
+    else:
+        hidden = np.isin(dominant, ['spine_02', 'spine_03', 'shoulder_l', 'shoulder_r', 'upperarm_l', 'upperarm_r'])
     if 'face' in person:
         # The scanned head and neck replace MakeHuman's.
         if not kit: sys.exit('This person needs the FaceKit directory (FACEKIT)')

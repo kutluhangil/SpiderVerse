@@ -1,7 +1,7 @@
-import {V, abs, smooth, mix, max, min, FACE, HAND, DENIM, TAU, sin, cos, METAL} from './atelier.js'
+import {V, abs, smooth, mix, max, min, FACE, HAND, DENIM, CLOTH, TAU, sin, cos, METAL} from './atelier.js'
 
 // Finger-space marks stay on the skin as the grip tightens.
-function fingers(table) {
+function fingers(table, {rings = true} = {}) {
   const tips = {}
   const digits = ['thumb','index','middle','ring','pinky']
   for(const side of [1,-1]){
@@ -22,6 +22,7 @@ function fingers(table) {
     })
   }
 
+  if (!rings) return tips
   // Two small hammered bands. A wire lip at each edge catches the sun.
   for(const [joint,side,along,r,hue] of [
     ['middle_01_l',1,20,10.6,0xf6b953],
@@ -71,16 +72,21 @@ export function sculpt(p,n,weights) {
 // rest of the silhouette is re-cut. Never interpolate a shader id across a seam.
 // A person may shade their face by place (`shade(p)` gives the colour at a
 // drawn point), e.g. a shadow of stubble; otherwise it is one flat skin.
-export function figure(table, {face = sculpt, skin = 0xb95841, shade} = {}) {
+export function figure(table, {
+  face = sculpt, skin = 0xb95841, shade,
+  fullBody = false, suitColor = 0xc81d25, suitShade, bodySculpt,
+  handColor, noNails = false, noRings = false, skipFeetBelow = -1
+} = {}) {
   const {source,put,tri,vertex} = table
   const {index,attributes:{uv,normal,skinIndex,skinWeight}} = source.geometry
   const count = uv.count
   const sourcePoints = Array.from({length:count},(_,i)=>vertex(i))
-  const tips = fingers(table)
+  const tips = fullBody || noNails ? {} : fingers(table, {rings: !noRings})
   const centres = V()
-  const written = new Int32Array(count*3).fill(-1)
+  const written = new Int32Array(count*4).fill(-1)
   function add(i,kind) {
-    const key = i+(kind===HAND?count:kind===FACE?2*count:0)
+    const slot = kind===HAND?1:kind===FACE?2:kind===CLOTH?3:0
+    const key = i + slot*count
     if(written[key]!==-1) return written[key]
     const weights = []
     for(let k=0;k<4;k++) weights.push(skinIndex.getComponent(i,k),skinWeight.getComponent(i,k))
@@ -92,11 +98,19 @@ export function figure(table, {face = sculpt, skin = 0xb95841, shade} = {}) {
     if(kind===FACE) {
       face(p,n,weights)
       colour = shade ? shade(p) : skin
+    } else if(kind===CLOTH) {
+      if(bodySculpt) bodySculpt(p,n,weights)
+      mark = [p.x,p.y,p.z,0]
+      colour = suitShade ? suitShade(p) : suitColor
     } else if(kind===HAND) {
-      let major=0
-      for(let k=2; k<8; k+=2) if(weights[k+1]>weights[major+1]) major=k
-      mark=tips[weights[major]]?.(p) ?? [-7,0,-8,0]
-      colour = skin
+      if(!noNails) {
+        let major=0
+        for(let k=2; k<8; k+=2) if(weights[k+1]>weights[major+1]) major=k
+        mark=tips[weights[major]]?.(p) ?? [-7,0,-8,0]
+      } else {
+        mark = [-9,-9,-9,0]
+      }
+      colour = typeof handColor === 'function' ? handColor(p) : (handColor ?? skin)
     } else {
       const side = Math.sign(x)
       const core = side*mix(side>0?92:106,96,smooth(240,645,y))
@@ -116,10 +130,16 @@ export function figure(table, {face = sculpt, skin = 0xb95841, shade} = {}) {
     centres.copy(sourcePoints[a]).add(sourcePoints[b]).add(sourcePoints[c]).multiplyScalar(1/3)
     const {x,y,z} = centres
     let kind
-    if((y>1490 && abs(x)<100) || (y>1452 && abs(x)<62 && abs(z)<65)) kind=FACE
-    else if(abs(x)>451 && abs(x)-y+z*.5>-515) kind=HAND
-    else if(y>270 && y<952 && abs(x)<220 && z<148) kind=DENIM
-    else continue
+    if(fullBody) {
+      if(skipFeetBelow > 0 && y < skipFeetBelow) continue
+      if((y>1472 && abs(x)<112) || (y>1448 && abs(x)<68 && abs(z)<72)) kind=FACE
+      else kind=CLOTH
+    } else {
+      if((y>1490 && abs(x)<100) || (y>1452 && abs(x)<62 && abs(z)<65)) kind=FACE
+      else if(abs(x)>451 && abs(x)-y+z*.5>-515) kind=HAND
+      else if(y>270 && y<952 && abs(x)<220 && z<148) kind=DENIM
+      else continue
+    }
     tri(add(a,kind),add(b,kind),add(c,kind))
   }
 }

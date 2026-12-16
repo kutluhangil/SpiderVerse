@@ -23,14 +23,23 @@ function assemble(asset, uniforms, look) {
   const table = cuttingTable(asset)
   uniforms.scan = u(table.source.material.map)
   figure(table, look)
-  table.wear(COAT)
-  tailor(table)
-  table.wear(NONE)
-  const style = look.hair ?? hair
-  style(table)
-  shoes(table)
-  table.wear(NONE)
-  const actor = table.finish(layers(uniforms, look.portrait, look.accent))
+  if (!look.fullBody) {
+    table.wear(COAT)
+    ;(look.tailor ?? tailor)(table)
+    table.wear(NONE)
+    const style = look.hair ?? hair
+    style(table)
+    ;(look.shoes ?? shoes)(table)
+    table.wear(NONE)
+    look.accessories?.(table)
+  } else {
+    table.wear(NONE)
+    look.hair?.(table)
+    look.accessories?.(table)
+    look.shoes?.(table)
+    table.wear(NONE)
+  }
+  const actor = table.finish(layers(uniforms, look.portrait, look.accent, look.shader))
   if (look.accent) accent(actor, look.accent)
   cavities(actor.geometry)
   actor.castShadow = true
@@ -77,7 +86,7 @@ export function makePlayer(asset, shared = {}, look = {}) {
   const uniforms = {
     sun:u(new T.Vector3(.26,.225,-.94).normalize()), paint:u(1), wind:u(.65),
     night:u(0), lit:u(1), time:u(0), ...shared,
-    art:u(print()), twill:u(denim()),
+    art:u((look.print ?? print)()), twill:u(denim()),
     look:u(new T.Vector4()), motion:u(new T.Vector4()), recognition:u(new T.Vector3()),
     flow:u(new T.Vector3()), curlLag:u(new T.Vector3()), damp:u(new T.Vector2(-1e4,0))
   }
@@ -105,6 +114,7 @@ export function makePlayer(asset, shared = {}, look = {}) {
     if (typeof set === 'string') set = outfit(set)
     set ||= dusk
     if (set === worn) return
+    if (look.fixedSuit) { worn = set; return }
     const pigment = actor.geometry.getAttribute('pigment')
     cut ??= pigment.array.slice()
     dress(pigment.array,cut,actor.userData.parts,set)

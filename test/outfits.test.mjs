@@ -259,8 +259,8 @@ test('people: Rook first and by default, each named and kept with the outfit, ne
   assert.ok(!rook.look,'Rook comes with the scene, not a pack of their own')
   assert.equal(new Set(people.map(p=>p.id)).size,people.length)
   for(const p of people){
-    assert.match(p.id,/^[a-z]+$/)
-    assert.match(p.name,/^[A-Z][a-z]+$/)
+    assert.match(p.id,/^[a-z0-9]+$/)
+    assert.match(p.name,/^[A-Za-z0-9-]+$/)
     assert.equal(person(p.id),p)
     if(p!==rook)assert.equal(typeof p.look,'function')
   }

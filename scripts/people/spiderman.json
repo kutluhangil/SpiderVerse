@@ -1,0 +1,17 @@
+{
+  "full_body": true,
+  "macro": {
+    "gender": 1, "age": 0.40, "muscle": 0.72, "weight": 0.42, "height": 0.54, "proportions": 0.72,
+    "african": 0.05, "asian": 0.05, "caucasian": 0.9
+  },
+  "targets": {
+    "head/head-oval": 0.35,
+    "chin/chin-prominent-incr": 0.22,
+    "chin/chin-width-decr": 0.15
+  },
+  "girth": {
+    "upperarm": 1.02, "lowerarm": 1.02, "thigh": 1.02, "calf": 1.02
+  },
+  "head_scale": 0.96,
+  "grey": 165
+}

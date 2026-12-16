@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Local inputs and every generated file: the character model (out/scans/),
+# scene pack, audio, builds, screenshots and replays.
+out/
+assets/renderpeople/
+
+# Cloudflare
+.wrangler/
+.dev.vars*
+
+# Python and OS clutter
+__pycache__/
+.DS_Store

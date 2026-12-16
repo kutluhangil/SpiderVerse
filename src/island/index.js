@@ -14,7 +14,7 @@ import {aerial} from '../render/aerial.js'
 import {perf} from '../perf.js'
 import {TILE} from './format.js'
 import {STREET,WATER} from './build.js'
-import {landMask} from './land.js'
+import {landMask,landMaskPolys} from './land.js'
 import {Layer,lid,paint} from './build.js'
 import {heightAt} from './scale.js'
 import {landmarks} from './landmarks/index.js'
@@ -35,6 +35,7 @@ import {REACH as TIER,LOW as TIER_LOW} from './facade/kit.js'
 import {merged} from './perf/merged.js'
 import {foremost,under} from './perf/order.js'
 import {islandLook} from './look/index.js'
+import {islandScatter} from './look/plan.js'
 import {islandLights} from './look/lights.js'
 import {lawnFinish,ROAD_SHADE} from './look/road.js'
 import {sheetMaterial} from '../world/street/paving.js'
@@ -54,8 +55,11 @@ import {dockPrint} from '../world/river/dock/press.js'
 import {pack} from '../render/pack.js'
 import {pool,hiring} from './pool.js'
 import {asks} from './asks.js'
+import {configureCity} from './theme.js'
+import {river} from './water/river.js'
+import {mountBackdrop} from '../cities/backdrop.js'
 
-const path = name => new URL(name,location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'')+'island/')
+const dataPath = dir => name => new URL(name,location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'')+dir)
 
 // Metres around the player within which tiles come in full, and the
 // distance past it at which they are let go. The light setting's far ring
@@ -122,7 +126,7 @@ const CELL = 32
 // The island is far longer than the old city: past a kilometre its air
 // thickens more slowly, so the far end of the island still reads.
 // The named downtown towers keep clear air against the sun (look/keep.js).
-const air = keepAir([
+const baseAir = [
   'mix(100.,190.,deckB)','rgb = mix(rgb,flatB,mix(.9,.6,lateB)*','float depthB=distanceB*','float burnB = mist.x*sunsetB',
   'return burntB;'
 ].reduce((text,part) => {
@@ -147,7 +151,20 @@ const air = keepAir([
   // The painted flats start further out and only lean on the blocks, so
   // a district seen from a kilometre up keeps its own colours.
   .replace('mix(100.,190.,deckB)','mix(320.,640.,deckB)')
-  .replace('rgb = mix(rgb,flatB,mix(.9,.6,lateB)*','rgb = mix(rgb,flatB,.35*mix(.9,.6,lateB)*'),{clear:CLEAR,far:FAR})
+  .replace('rgb = mix(rgb,flatB,mix(.9,.6,lateB)*','rgb = mix(rgb,flatB,.35*mix(.9,.6,lateB)*')
+// Note: keepAir expects the post-edited return line (verified on Manhattan).
+const manhattanAir = keepAir(baseAir,{clear:CLEAR,far:FAR})
+// World cities: melt the distant outer backdrop & water seamlessly into the
+// exact sunset/night sky horizon colour past 4 km (leaving Manhattan untouched).
+const worldAir = baseAir.replace('return mix(outB,richB,deepB);',`
+  float hDistB = length(worldPoint.xz-cameraPosition.xz);
+  vec3 resB = mix(outB,richB,deepB*(1.-smoothstep(2400.,5600.,hDistB)));
+  float hFadeB = smoothstep(4200.,13200.,hDistB);
+  float hSunB = smoothstep(-.29,.66,westB);
+  vec3 hDayB = mix(vec3(.86,.56,.62),vec3(.96,.56,.42),hSunB)+vec3(.12,.06,.02)*sunsetB;
+  vec3 hNightB = vec3(.214,.314,.572)+vec3(.279,.103,.052)*pow(max(0.,westB),4.);
+  return mix(resB,mix(hDayB,hNightB,night),hFadeB);
+`)
 
 // A phone (the low tier) builds with two workers, not three: each holds its
 // own plan, far data and building heap, some 160 MB of the page's memory.
@@ -187,11 +204,17 @@ function release(geometry) {
   geometry.index?.onUpload(discard)
 }
 
-export async function island(ctx,progress) {
+export async function island(ctx,progress,cityConfig = null) {
   const began = perf.now()
-  // The island's own race, in place of the summit loop, before the race
+  const isManhattan = !cityConfig || cityConfig.manhattan !== false
+  const air = isManhattan ? manhattanAir : worldAir
+  const profile = configureCity(isManhattan ? null : cityConfig.profile)
+  const path = dataPath(cityConfig?.dataDir ?? 'island/')
+  const activeGrounds = isManhattan ? grounds : (cityConfig.grounds ?? [])
+  const activeLandmarks = isManhattan ? landmarks : (cityConfig.landmarks ?? [])
+  // The city's own race, in place of the summit loop, before the race
   // is made.
-  choose(course)
+  choose(cityConfig?.course ?? course)
   const {scene,u,camera} = ctx
   // A tile's trim and layers draw only their squares in view (perf/runs.js).
   const runs = runner(ctx.renderer?.getContext(),ctx.split)
@@ -215,6 +238,7 @@ export async function island(ctx,progress) {
     breath = perf.now()
   }
   const index = await needJSON(path('index.json'))
+  if (!isManhattan) islandScatter(ctx,index.bounds)
   await progress?.(.07)
   // The streets and blocks of the whole island, for its traffic.
   const planning = loadPlan(path('plan.json'))
@@ -235,7 +259,7 @@ export async function island(ctx,progress) {
   for (let i = grid.i0; i < grid.i0+grid.cols; i += 8) for (let j = grid.j0; j < grid.j0+grid.rows; j += 8)
     regions.push({cells:[i,i+8,j,j+8],box:[i*TILE,j*TILE,(i+8)*TILE,(j+8)*TILE],simple:null,full:null,state:null})
   // The messages to the workers, the same ahead and when needed.
-  const ask = asks({index,path,low,pads:!!ctx.pads})
+  const ask = asks({index,path,low,pads:!!ctx.pads,city:isManhattan ? null : profile})
   const span = (r,p) => Math.hypot(Math.max(r.box[0]-p.x,0,p.x-r.box[2]),Math.max(r.box[1]-p.z,0,p.z-r.box[3]))
   // How far a tile is from p, across the ground.
   const distance = (i,j,p) => {
@@ -458,10 +482,18 @@ export async function island(ctx,progress) {
     under(mesh(b.ground,material.ground,'Island · land'),'land')
     under(mesh(b.parks,material.ground,'Island · parks'),'land')
     await seaFound
+    const makeMask = () => b.landPolys?.length ? landMaskPolys(b.landPolys,index.bounds) : landMask(b.land,index.bounds)
     // A registry that brings its own harbour replaces the island's water.
     if (sea !== undefined) {
       for (const item of sea) scene.add(under(place(item,'Island · harbour'),'water'))
-      return landMask(b.land,index.bounds)
+      return makeMask()
+    }
+    if (!isManhattan) {
+      // Painted sunset water shader (same visual quality as Manhattan's Hudson
+      // and East River), fading smoothly into the distant horizon haze.
+      const painted = river(ctx,air,index.bounds,{add:false,margin:28000,horizonFade:true})
+      scene.add(under(painted,'water'))
+      return makeMask()
     }
     const water = new T.PlaneGeometry(60000,60000,1,1).rotateX(-Math.PI/2)
     const n = water.attributes.position.count
@@ -472,7 +504,7 @@ export async function island(ctx,progress) {
     under(plain,'water')
     plain.updateMatrix()
     plain.matrixWorldAutoUpdate = true
-    return landMask(b.land,index.bounds)
+    return makeMask()
   })
   // Not started early: on a computer, the first plan's jobs now, beside
   // the grounds and the landmarks; on a phone, which holds less, when the
@@ -483,8 +515,8 @@ export async function island(ctx,progress) {
   // undefined: the island's own water; else the items that replace it.
   let sea
   const harbour = r => { if (r.sea !== undefined) sea = [...(sea ?? []),...[r.sea].flat().filter(Boolean)] }
-  for (const [k,g] of grounds.entries()) {
-    if (!low) await step(.1+.14*k/grounds.length)
+  for (const [k,g] of activeGrounds.entries()) {
+    if (!low) await step(.1+.14*k/Math.max(1,activeGrounds.length))
     else await opening()
     const r = g.build?.(api) ?? {}
     harbour(r)
@@ -501,9 +533,9 @@ export async function island(ctx,progress) {
   // Landmarks: built once; the far silhouette stands until the tile
   // holding the landmark comes near.
   const standing = new Map()
-  let start = null
-  for (const [k,l] of landmarks.entries()) {
-    if (!low) await step(.24+.1*k/landmarks.length)
+  let start = cityConfig?.summit ?? null
+  for (const [k,l] of activeLandmarks.entries()) {
+    if (!low) await step(.24+.1*k/Math.max(1,activeLandmarks.length))
     else await opening()
     const r = l.build?.(api) ?? {}
     harbour(r)
@@ -511,16 +543,24 @@ export async function island(ctx,progress) {
     for (const c of r.live ?? []) still.push(c)
     const entry = {id:l.id,near:(r.near ?? []).map(i => place(i,'Island landmark · '+l.id)),
       far:(r.far ?? []).map(i => place(i,'Island landmark far · '+l.id)),colliders:r.colliders ?? []}
-    for (const o of entry.far) scene.add(o)
-    // The near model waits in the scene, hidden: it reaches the card and
-    // its programs are compiled while loading, not when its tile arrives.
-    for (const o of entry.near) { o.visible = false; scene.add(o) }
-    const key = Math.floor(l.at[0]/TILE)+','+Math.floor(l.at[1]/TILE)
-    if (!standing.has(key)) standing.set(key,[])
-    standing.get(key).push(entry)
+    if (l.alwaysNear) {
+      for (const o of entry.near) scene.add(o)
+      for (const c of entry.colliders) still.push(c)
+    } else {
+      for (const o of entry.far) scene.add(o)
+      // The near model waits in the scene, hidden: it reaches the card and
+      // its programs are compiled while loading, not when its tile arrives.
+      for (const o of entry.near) { o.visible = false; scene.add(o) }
+      const key = Math.floor(l.at[0]/TILE)+','+Math.floor(l.at[1]/TILE)
+      if (!standing.has(key)) standing.set(key,[])
+      standing.get(key).push(entry)
+    }
     if (r.start) start = r.start
   }
   seaKnown()
+  if (!isManhattan && cityConfig?.backdrop !== false) {
+    await mountBackdrop({ctx,api,index,path,cityConfig,profile,air})
+  }
   // On the phone tier, what is made the city's way (its Batch layout: the
   // parks, the bridges, the tram) holds its colours in bytes and its
   // surfaces in half floats, as the city's own does (render/pack.js).
@@ -1289,10 +1329,11 @@ export async function island(ctx,progress) {
   ctx.shadowFrame = () => {
     const c = baked
     const [x0,z0,x1,z1] = index.bounds
-    const city = wide ? {...fit(new T.Vector3(x0,STREET-3,z0),new T.Vector3(x1,480,z1),u),rows:2048} : null
+    const ceiling = Math.max(480,Math.ceil((index.origin?.height ?? 260)*1.15+120),Math.ceil((ctx.summit?.position?.[1] ?? 260)+120))
+    const city = wide ? {...fit(new T.Vector3(x0,STREET-3,z0),new T.Vector3(x1,ceiling,z1),u),rows:2048} : null
     wide = false
     return {city,
-      core:fit(new T.Vector3(c.x-1000,STREET-3,c.z-1500),new T.Vector3(c.x+1000,480,c.z+800),u),
+      core:fit(new T.Vector3(c.x-1000,STREET-3,c.z-1500),new T.Vector3(c.x+1000,ceiling,c.z+800),u),
       roofs:fit(new T.Vector3(c.x-150,Math.max(STREET,c.y-90),c.z-150),new T.Vector3(c.x+150,c.y+60,c.z+150),u)
     }
   }
@@ -1407,9 +1448,13 @@ export async function island(ctx,progress) {
     }
     shop.retire()
   }
-  islandTraffic(ctx,streets)
-  await progress?.(.78)
-  islandPeople(ctx,streets)
+  if (streets?.edges?.length) {
+    islandTraffic(ctx,streets)
+    await progress?.(.78)
+    islandPeople(ctx,streets)
+  } else {
+    await progress?.(.78)
+  }
   await ctx.warm?.()
   await progress?.(.81)
   // The regions round the start in full outline before the first frame.
@@ -1421,13 +1466,17 @@ export async function island(ctx,progress) {
   await progress?.(.92)
   perf.span('island tiles',began)
   let summit = null
+  const radius = isManhattan ? 40 : 100
   for (const tile of tiles.values()) for (const s of tile.shapes) {
-    if (Math.hypot(s.x,s.z) > 40 || s.w*s.d < 60) continue
+    if (Math.hypot(s.x,s.z) > radius || s.w*s.d < 60 || s.h < 10) continue
     if (!summit || s.maxY > summit.maxY) summit = s
   }
   // Looking down the avenues to the south, toward the harbour.
   // At the roof's downtown edge, so the view opens straight onto the city.
-  ctx.summit = start ?? {position:summit ? [Math.min(summit.x,summit.minX+4),summit.maxY+.05,summit.z] : [0,STREET+400,0],yaw:Math.PI/2}
+  const fallbackPos = summit
+    ? (isManhattan ? [Math.min(summit.x,summit.minX+4),summit.maxY+.05,summit.z] : [summit.x,summit.maxY+.05,summit.z])
+    : [0,STREET+260,0]
+  ctx.summit = start ?? {position:fallbackPos,yaw:Math.PI/2}
   player.fromArray(ctx.summit.position)
   baked.copy(player)
 

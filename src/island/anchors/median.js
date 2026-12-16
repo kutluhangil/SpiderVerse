@@ -11,6 +11,7 @@
 import {LINES} from './lines-data.js'
 import {el} from '../../world/el.js'
 import {paint} from '../../world/rail/paint.js'
+import {cityProfile} from '../theme.js'
 
 const V = LINES.find(l => l.name === 'avenue viaduct').points
 let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
@@ -20,6 +21,7 @@ for (let k = 0; k < V.length; k += 2) {
 const NEAR = 9
 
 export function underViaduct(x,z) {
+  if (!cityProfile().manhattan) return false
   if (x < x0-NEAR || x > x1+NEAR || z < z0-NEAR || z > z1+NEAR) return false
   for (let k = 0; k+3 < V.length; k += 2) {
     const ax = V[k], az = V[k+1], dx = V[k+2]-ax, dz = V[k+3]-az

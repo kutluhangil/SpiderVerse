@@ -57,17 +57,16 @@ export const assetTypes={js:'text/javascript',css:'text/css',woff2:'font/woff2',
 // main page must never refuse it. Nothing else may be framed.
 export const embedders="'self' https://x.com https://twitter.com https://*.x.com https://*.twitter.com"
 
-const islandFiles=new Set(['/island/index.json','/island/plan.json'])
+const isCityJSON = path => /^\/(?:island|cities\/[a-z0-9-]+)\/(?:index|plan|backdrop)\.json$/.test(path)
 
 async function serve(request,env,url,path){
   const entry=path==='/'||path==='/index.html'
   if(/^\/scene\/[0-9a-f]{16}-\d+$/.test(path))return scene(request,env,url)
   const kind=/^\/assets\/[\w-]+\.(\w+)$/.exec(path)?.[1]
   const asset=Object.hasOwn(assetTypes,kind??'')
-  // The island map's tiles: content-named, under an index and a street plan
-  // read afresh.
-  const tile=/^\/island\/[\w-]+\.bin$/.test(path)
-  const file=Object.hasOwn(fixed,path)?fixed[path]:islandFiles.has(path)?[path,'application/json','no-cache']:null
+  // Streamed city tiles: content-named under /island/ or /cities/<city>/.
+  const tile=/^\/(?:island|cities\/[a-z0-9-]+)\/[\w-]+\.bin$/.test(path)
+  const file=Object.hasOwn(fixed,path)?fixed[path]:isCityJSON(path)?[path,'application/json','no-cache']:null
   if(!(entry||asset||tile||file)||!['GET','HEAD'].includes(request.method))return new Response(null,{status:404})
   const source=await env.ASSETS.fetch(file?new Request(new URL(file[0],url),request):request)
   const response=new Response(source.body,source)

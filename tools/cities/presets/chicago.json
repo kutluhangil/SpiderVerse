@@ -1,0 +1,36 @@
+{
+  "id": "chicago",
+  "label": "Chicago — The Loop & Willis Tower",
+  "origin": [-87.6359, 41.8789],
+  "bbox": [-87.656, 41.862, -87.608, 41.906],
+  "bearingDeg": 0,
+  "autoBearing": false,
+  "bounds": [-2000, -1800, 3100, 2400],
+  "defaultHeight": [14, 32],
+  "minWaterM2": 2500,
+  "maxStreets": 8500,
+  "bands": [
+    { "name": "South Loop", "from": -2000 },
+    { "name": "The Loop & River", "from": -400 },
+    { "name": "Streeterville & Gold Coast", "from": 1000 }
+  ],
+  "zones": [
+    { "name": "The Loop", "center": [-87.6295, 41.8819], "radius": 580, "cars": 2.2, "taxis": 0.36, "parked": 1.1, "people": 2.8 },
+    { "name": "River North & Michigan Ave", "center": [-87.6245, 41.8915], "radius": 520, "cars": 2.1, "taxis": 0.34, "parked": 1.0, "people": 2.6 },
+    { "name": "West Loop", "center": [-87.6445, 41.8835], "radius": 450, "cars": 1.7, "taxis": 0.24, "parked": 1.2, "people": 2.0 }
+  ],
+  "landmarks": [
+    { "name": "Willis Tower", "lat": 41.8789, "lon": -87.6359, "height": 442, "floors": 108, "origin": true, "suppressOnly": true },
+    { "name": "Trump International Hotel & Tower", "lat": 41.8889, "lon": -87.6264, "height": 423, "floors": 98, "suppressOnly": true },
+    { "name": "875 North Michigan (Hancock)", "lat": 41.8988, "lon": -87.6229, "height": 344, "floors": 100, "suppressOnly": true },
+    { "name": "St. Regis Chicago", "lat": 41.8872, "lon": -87.6177, "height": 363, "floors": 101, "radius": 50 },
+    { "name": "Aon Center", "lat": 41.8853, "lon": -87.6215, "height": 346, "floors": 83, "radius": 55 },
+    { "name": "Two Prudential Plaza", "lat": 41.8855, "lon": -87.6226, "height": 303, "floors": 64, "radius": 50 },
+    { "name": "One Chicago East", "lat": 41.8965, "lon": -87.6287, "height": 296, "floors": 78, "radius": 50 },
+    { "name": "311 South Wacker Drive", "lat": 41.8775, "lon": -87.6356, "height": 293, "floors": 65, "radius": 45 },
+    { "name": "NEMA Chicago", "lat": 41.8673, "lon": -87.6242, "height": 273, "floors": 76, "radius": 45 },
+    { "name": "900 North Michigan", "lat": 41.8997, "lon": -87.6249, "height": 265, "floors": 66, "radius": 45 },
+    { "name": "Aqua Tower", "lat": 41.8859, "lon": -87.6194, "height": 262, "floors": 82, "radius": 45 },
+    { "name": "Chase Tower", "lat": 41.8814, "lon": -87.6299, "height": 259, "floors": 60, "radius": 50 }
+  ]
+}

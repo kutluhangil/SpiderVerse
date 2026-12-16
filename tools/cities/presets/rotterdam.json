@@ -1,0 +1,35 @@
+{
+  "id": "rotterdam",
+  "label": "Rotterdam — Manhattan on the Maas",
+  "origin": [4.4806, 51.9087],
+  "bbox": [4.455, 51.894, 4.515, 51.932],
+  "bearingDeg": 0,
+  "autoBearing": false,
+  "bounds": [-1700, -1900, 2700, 2500],
+  "defaultHeight": [10, 18],
+  "minWaterM2": 1800,
+  "maxStreets": 8500,
+  "bands": [
+    { "name": "Kop van Zuid", "from": -1700 },
+    { "name": "Nieuwe Maas & Erasmus", "from": -400 },
+    { "name": "Centrum & Weena", "from": 500 }
+  ],
+  "zones": [
+    { "name": "Centrum & Coolsingel", "center": [4.4785, 51.9195], "radius": 480, "cars": 1.8, "taxis": 0.24, "parked": 1.0, "people": 2.4 },
+    { "name": "Kop van Zuid & Wilhelminapier", "center": [4.4885, 51.9060], "radius": 420, "cars": 1.6, "taxis": 0.22, "parked": 0.9, "people": 2.0 },
+    { "name": "Scheepvaartkwartier", "center": [4.4795, 51.9085], "radius": 380, "cars": 1.6, "taxis": 0.22, "parked": 1.1, "people": 1.9 }
+  ],
+  "landmarks": [
+    { "name": "De Zalmhaventoren", "lat": 51.9087, "lon": 4.4806, "height": 215, "floors": 59, "origin": true, "suppressOnly": true },
+    { "name": "De Rotterdam", "lat": 51.9061, "lon": 4.4899, "height": 149, "floors": 44, "suppressOnly": true },
+    { "name": "Maastoren", "lat": 51.9081, "lon": 4.4927, "height": 165, "floors": 44, "radius": 42 },
+    { "name": "New Orleans", "lat": 51.9054, "lon": 4.4892, "height": 158, "floors": 45, "radius": 38 },
+    { "name": "CoolTower", "lat": 51.9154, "lon": 4.4775, "height": 154, "floors": 50, "radius": 38 },
+    { "name": "Montevideo", "lat": 51.9049, "lon": 4.4875, "height": 152, "floors": 43, "radius": 38 },
+    { "name": "Delftse Poort", "lat": 51.9234, "lon": 4.4718, "height": 151, "floors": 41, "radius": 42 },
+    { "name": "World Port Center", "lat": 51.9044, "lon": 4.4864, "height": 124, "floors": 32, "radius": 38 },
+    { "name": "Millennium Tower", "lat": 51.9225, "lon": 4.4714, "height": 132, "floors": 34, "radius": 38 },
+    { "name": "Red Apple", "lat": 51.9173, "lon": 4.4895, "height": 127, "floors": 40, "radius": 38 },
+    { "name": "FIRST Rotterdam", "lat": 51.9238, "lon": 4.4741, "height": 128, "floors": 31, "radius": 38 }
+  ]
+}

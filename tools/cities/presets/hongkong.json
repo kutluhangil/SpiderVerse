@@ -1,0 +1,36 @@
+{
+  "id": "hongkong",
+  "label": "Hong Kong — Central & Victoria Harbour",
+  "origin": [114.1588, 22.2855],
+  "bbox": [114.142, 22.272, 114.192, 22.312],
+  "bearingDeg": 0,
+  "autoBearing": false,
+  "bounds": [-1600, -1800, 3000, 3500],
+  "defaultHeight": [22, 58],
+  "minWaterM2": 3000,
+  "maxStreets": 8500,
+  "bands": [
+    { "name": "Central & Admiralty", "from": -1600 },
+    { "name": "Victoria Harbour", "from": 400 },
+    { "name": "West Kowloon & ICC", "from": 1400 }
+  ],
+  "zones": [
+    { "name": "Central", "center": [114.1580, 22.2815], "radius": 520, "cars": 2.3, "taxis": 0.45, "parked": 0.8, "people": 3.4 },
+    { "name": "Wan Chai & Causeway Bay", "center": [114.1780, 22.2795], "radius": 520, "cars": 2.2, "taxis": 0.42, "parked": 0.9, "people": 3.2 },
+    { "name": "Tsim Sha Tsui & West Kowloon", "center": [114.1710, 22.2990], "radius": 540, "cars": 2.1, "taxis": 0.40, "parked": 0.8, "people": 3.3 }
+  ],
+  "landmarks": [
+    { "name": "Two International Finance Centre", "lat": 22.2855, "lon": 114.1588, "height": 415, "floors": 88, "origin": true, "suppressOnly": true },
+    { "name": "International Commerce Centre (ICC)", "lat": 22.3034, "lon": 114.1602, "height": 484, "floors": 108, "suppressOnly": true },
+    { "name": "Central Plaza", "lat": 22.2799, "lon": 114.1737, "height": 374, "floors": 78, "suppressOnly": true },
+    { "name": "Bank of China Tower", "lat": 22.2793, "lon": 114.1615, "height": 367, "floors": 70, "suppressOnly": true },
+    { "name": "The Center", "lat": 22.2848, "lon": 114.1546, "height": 346, "floors": 73, "radius": 45 },
+    { "name": "Cheung Kong Center", "lat": 22.2795, "lon": 114.1604, "height": 283, "floors": 62, "radius": 42 },
+    { "name": "The Cullinan I", "lat": 22.3027, "lon": 114.1620, "height": 270, "floors": 68, "radius": 42 },
+    { "name": "The Cullinan II", "lat": 22.3022, "lon": 114.1624, "height": 270, "floors": 68, "radius": 42 },
+    { "name": "HSBC Main Building", "lat": 22.2800, "lon": 114.1594, "height": 179, "floors": 44, "radius": 45 },
+    { "name": "The Henderson", "lat": 22.2795, "lon": 114.1628, "height": 190, "floors": 36, "radius": 38 },
+    { "name": "One IFC", "lat": 22.2852, "lon": 114.1573, "height": 210, "floors": 38, "radius": 42 },
+    { "name": "Hopewell Centre", "lat": 22.2747, "lon": 114.1715, "height": 222, "floors": 64, "radius": 42 }
+  ]
+}

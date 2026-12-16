@@ -3,11 +3,7 @@
 // Answers in constant time for the movement's water test.
 export const LAND_CELL = 4
 
-export function landMask(rings,[x0,z0,x1,z1]) {
-  const cell = LAND_CELL
-  x0 -= cell; z0 -= cell
-  const cols = Math.ceil((x1-x0)/cell)+2, rows = Math.ceil((z1-z0)/cell)+2
-  const words = Math.ceil(cols/32), bits = new Uint32Array(words*rows)
+function rasterize(bits,cols,rows,words,x0,z0,cell,rings) {
   const crossings = []
   for (let row = 0; row < rows; row++) {
     const z = z0+(row+.5)*cell
@@ -26,6 +22,21 @@ export function landMask(rings,[x0,z0,x1,z1]) {
       for (let c = from; c <= to; c++) bits[row*words+(c >> 5)] |= 1 << (c & 31)
     }
   }
+}
+
+export function landMask(rings,[x0,z0,x1,z1]) {
+  return landMaskPolys([rings],[x0,z0,x1,z1])
+}
+
+// Union of multiple polygons (each an array [outer, hole1, ...]). Rasterizes
+// each polygon with even-odd parity for its own holes, then ORs into the grid
+// so adjacent or slightly overlapping land pieces never cancel out into water.
+export function landMaskPolys(polys,[x0,z0,x1,z1]) {
+  const cell = LAND_CELL
+  x0 -= cell; z0 -= cell
+  const cols = Math.ceil((x1-x0)/cell)+2, rows = Math.ceil((z1-z0)/cell)+2
+  const words = Math.ceil(cols/32), bits = new Uint32Array(words*rows)
+  for (const rings of polys) if (rings?.length) rasterize(bits,cols,rows,words,x0,z0,cell,rings)
   return (x,z) => {
     const c = Math.floor((x-x0)/cell), r = Math.floor((z-z0)/cell)
     if (c < 0 || r < 0 || c >= cols || r >= rows) return false

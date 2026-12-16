@@ -533,24 +533,32 @@ export function buildFar(far,grid,bands,[i0,i1,j0,j1]) {
 // The land at street level with its quay down to the water, and the parks.
 export function buildBase(shapes) {
   const ground = new Layer(), parks = new Layer()
-  const land = shapes.find(s => s.kind === 0)
-  // Under the roadway's sheet (road/page.js) and wherever it is not: the
-  // city's own tar, as its courtyards are (world/street/paving.js).
-  lid(ground,land.rings,STREET,{color:[.29,.282,.322],kind:'asphalt'})
-  for (const ring of land.rings) {
-    const n = ring.length/2
-    for (let k = 0; k < n; k++) {
-      const ax = ring[2*k], az = ring[2*k+1], bx = ring[2*((k+1)%n)], bz = ring[2*((k+1)%n)+1]
-      const len = Math.hypot(bx-ax,bz-az)
-      if (len < .05) continue
-      ground.quad([ax,WATER-3,az],[bx,WATER-3,bz],[bx,STREET,bz],[ax,STREET,az],[(bz-az)/len,0,-(bx-ax)/len],
-        {color:[.42,.37,.4],kind:'stone'})
+  // Render every kind === 0 land polygon (rivers, straits and canals split
+  // world cities into multiple disjoint landmasses and islands).
+  for (const land of shapes) {
+    if (land.kind !== 0 || !land.rings?.length) continue
+    const valid = land.rings.filter(r => r.length >= 6 && Math.abs(area(r)) >= 1)
+    if (!valid.length) continue
+    // Under the roadway's sheet (road/page.js) and wherever it is not: the
+    // city's own tar, as its courtyards are (world/street/paving.js).
+    lid(ground,valid,STREET,{color:[.29,.282,.322],kind:'asphalt'})
+    for (const ring of valid) {
+      const n = ring.length/2
+      for (let k = 0; k < n; k++) {
+        const ax = ring[2*k], az = ring[2*k+1], bx = ring[2*((k+1)%n)], bz = ring[2*((k+1)%n)+1]
+        const len = Math.hypot(bx-ax,bz-az)
+        if (len < .05) continue
+        ground.quad([ax,WATER-3,az],[bx,WATER-3,bz],[bx,STREET,bz],[ax,STREET,az],[(bz-az)/len,0,-(bx-ax)/len],
+          {color:[.42,.37,.4],kind:'stone'})
+      }
     }
   }
   const rnd = random(7), replaced = parkFilter()
   for (const s of shapes) if (s.kind === 1 && !replaced?.(s.rings)) {
+    const valid = (s.rings ?? []).filter(r => r.length >= 6 && Math.abs(area(r)) >= 1)
+    if (!valid.length) continue
     const g = .85+.3*rnd()
-    lid(parks,s.rings,STREET+.06,{color:[.17*g,.3*g,.08*g],kind:'leaf'})
+    lid(parks,valid,STREET+.06,{color:[.17*g,.3*g,.08*g],kind:'leaf'})
   }
   return {ground:ground.geometry(),parks:parks.geometry()}
 }

@@ -268,6 +268,7 @@ export default defineConfig(({command,mode})=>{
       name:'island',
       writeBundle({dir:out}){
         if(existsSync('data/island/index.json'))cpSync('data/island',out+'/island',{recursive:true,filter:src=>!src.endsWith('.md')&&!src.endsWith('centreline.json')})
+        if(existsSync('data/cities'))cpSync('data/cities',out+'/cities',{recursive:true,filter:src=>!src.endsWith('.md')&&!src.endsWith('centreline.json')})
       }
     },{
       name:'scene-blocks',

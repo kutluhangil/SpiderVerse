@@ -1,0 +1,43 @@
+{
+  "id": "paris",
+  "label": "Paris — Eyfel · Champs-Élysées · La Défense",
+  "origin": [2.294481, 48.858370],
+  "bbox": [2.222, 48.838, 2.338, 48.902],
+  "bearingDeg": 0,
+  "autoBearing": false,
+  "bounds": [-2400, -5400, 5000, 3300],
+  "defaultHeight": [17, 24],
+  "minWaterM2": 3000,
+  "maxStreets": 8500,
+  "bands": [
+    { "name": "Montparnasse & Left Bank", "from": -2400 },
+    { "name": "Champ de Mars & Eyfel", "from": -700 },
+    { "name": "Champs-Élysées & Étoile", "from": 900 },
+    { "name": "La Défense", "from": 2600 }
+  ],
+  "zones": [
+    { "name": "Champ de Mars & Eyfel", "center": [2.2945, 48.8584], "radius": 480, "cars": 1.6, "taxis": 0.25, "parked": 1.0, "people": 3.2 },
+    { "name": "Champs-Élysées & Étoile", "center": [2.2995, 48.8715], "radius": 520, "cars": 2.3, "taxis": 0.30, "parked": 1.2, "people": 3.4 },
+    { "name": "La Défense", "center": [2.2418, 48.8915], "radius": 480, "cars": 1.8, "taxis": 0.22, "parked": 0.9, "people": 2.6 }
+  ],
+  "landmarks": [
+    { "name": "Eiffel Tower", "lat": 48.85837, "lon": 2.294481, "height": 330, "origin": true, "suppressOnly": true },
+    { "name": "Arc de Triomphe", "lat": 48.87379, "lon": 2.29503, "height": 50, "suppressOnly": true },
+    { "name": "Grande Arche de la Defense", "lat": 48.89259, "lon": 2.23611, "height": 110, "suppressOnly": true },
+    { "name": "Tour First", "lat": 48.8889, "lon": 2.2516, "height": 231, "floors": 56, "radius": 45 },
+    { "name": "Tour Hekla", "lat": 48.8884, "lon": 2.2356, "height": 220, "floors": 49, "radius": 45 },
+    { "name": "Tour Montparnasse", "lat": 48.8421, "lon": 2.3219, "height": 210, "floors": 59, "radius": 50 },
+    { "name": "Tour Majunga", "lat": 48.8885, "lon": 2.2439, "height": 194, "floors": 45, "radius": 40 },
+    { "name": "Tour TotalEnergies", "lat": 48.8929, "lon": 2.2427, "height": 190, "floors": 48, "radius": 45 },
+    { "name": "Tour T1", "lat": 48.8954, "lon": 2.2398, "height": 185, "floors": 36, "radius": 40 },
+    { "name": "Tour Areva", "lat": 48.8922, "lon": 2.2417, "height": 184, "floors": 44, "radius": 40 },
+    { "name": "Tour Granite", "lat": 48.8919, "lon": 2.2297, "height": 183, "floors": 36, "radius": 40 },
+    { "name": "Tour CB21", "lat": 48.8882, "lon": 2.2496, "height": 179, "floors": 44, "radius": 40 },
+    { "name": "Tour Saint-Gobain", "lat": 48.8898, "lon": 2.2504, "height": 178, "floors": 44, "radius": 40 },
+    { "name": "Tour D2", "lat": 48.8902, "lon": 2.2474, "height": 171, "floors": 37, "radius": 40 },
+    { "name": "Tour Chassagne", "lat": 48.8920, "lon": 2.2309, "height": 167, "floors": 37, "radius": 38 },
+    { "name": "Tour Alicante", "lat": 48.8924, "lon": 2.2315, "height": 167, "floors": 37, "radius": 38 },
+    { "name": "Tour Trinity", "lat": 48.8936, "lon": 2.2408, "height": 167, "floors": 33, "radius": 40 },
+    { "name": "Tour Coeur Defense", "lat": 48.8907, "lon": 2.2408, "height": 161, "floors": 40, "radius": 45 }
+  ]
+}

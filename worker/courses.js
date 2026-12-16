@@ -6,13 +6,33 @@
 import * as loop from '../src/game/routes/course.js'
 import * as island from '../src/game/routes/manhattan.js'
 import * as istanbul from '../src/game/routes/istanbul.js'
+import * as tokyo from '../src/game/routes/tokyo.js'
+import * as paris from '../src/game/routes/paris.js'
+import * as rotterdam from '../src/game/routes/rotterdam.js'
+import * as amsterdam from '../src/game/routes/amsterdam.js'
+import * as frankfurt from '../src/game/routes/frankfurt.js'
+import * as berlin from '../src/game/routes/berlin.js'
+import * as chicago from '../src/game/routes/chicago.js'
+import * as hongkong from '../src/game/routes/hongkong.js'
+import * as dubai from '../src/game/routes/dubai.js'
+import * as london from '../src/game/routes/london.js'
 import {decode} from '../src/game/courses/code.js'
 import {floors} from '../src/game/courses/course.js'
 import {idOf} from '../src/game/courses/net.js'
 
 export {loop}
-export const courses=new Map([[loop.version,loop],[island.version,island],[istanbul.version,istanbul]])
-export const cities=new Map([['sunset',loop],['manhattan',island],['istanbul',istanbul]])
+export const courses=new Map([
+  [loop.version,loop],[island.version,island],[istanbul.version,istanbul],
+  [tokyo.version,tokyo],[paris.version,paris],[rotterdam.version,rotterdam],
+  [amsterdam.version,amsterdam],[frankfurt.version,frankfurt],[berlin.version,berlin],
+  [chicago.version,chicago],[hongkong.version,hongkong],[dubai.version,dubai],[london.version,london]
+])
+export const cities=new Map([
+  ['sunset',loop],['manhattan',island],['istanbul',istanbul],
+  ['tokyo',tokyo],['paris',paris],['rotterdam',rotterdam],
+  ['amsterdam',amsterdam],['frankfurt',frankfurt],['berlin',berlin],
+  ['chicago',chicago],['hongkong',hongkong],['dubai',dubai],['london',london]
+])
 export const cityOf=course=>[...cities].find(([,c])=>c===course)?.[0]
 // The key to answer a request for an unknown one with: the newer key of the
 // same course when there is one (a page older than the Worker, which then

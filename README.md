@@ -2,10 +2,11 @@
 
 # 🕷️ SPIDERVERSE
 
-**Gün batımında boyanmış gökdelenler arasında ağla sallan — New York, Sunset City ve İstanbul.**
+**Gün batımında boyanmış gökdelenler arasında ağla sallan — 13 Dünya Şehri, Manhattan Kalitesinde Tile Streaming.**
 
 [![Three.js](https://img.shields.io/badge/Three.js-0.180-e63946?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
 [![WebGL 2](https://img.shields.io/badge/WebGL_2-Painterly_Shaders-1d3557?style=for-the-badge)](https://www.khronos.org/webgl/)
+[![13 World Cities](https://img.shields.io/badge/World_Cities-13_Playable-e76f51?style=for-the-badge)](#13-oynanabilir-dünya-şehri)
 [![PS5 DualSense](https://img.shields.io/badge/PS5_DualSense-Spider--Man_Layout-003791?style=for-the-badge&logo=playstation&logoColor=white)](#gamepad-kontrolleri-ps5-dualsense--xbox)
 [![Xbox Controller](https://img.shields.io/badge/Xbox_Gamepad-Analog_+_Rumble-107C10?style=for-the-badge&logo=xbox&logoColor=white)](#gamepad-kontrolleri-ps5-dualsense--xbox)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f4a261?style=for-the-badge)](LICENSE)
@@ -18,21 +19,31 @@
 
 ## 🕸️ Hakkında
 
-**SpiderVerse**, üç farklı şehrin gökdelenleri arasında serbestçe ağ atıp sallanabildiğin, duvarlarda koşabildiğin, köşelerden ivmeyle savrulabildiğin ve zamana karşı yarışabildiğin açık kaynaklı bir WebGL 2 oyunudur.
+**SpiderVerse**, dünyanın 13 farklı metropolünde gerçek coğrafi 3B bina poligonları arasında serbestçe ağ atıp sallanabildiğin, duvarlarda koşabildiğin, köşelerden ivmeyle savrulabildiğin ve zamana karşı yarışabildiğin açık kaynaklı bir WebGL 2 oyunudur.
 
-Çizgi-roman estetiği, sıcak gün batımı paleti, özel GLSL boyama shader'ları ve tam analog **PS5 DualSense / Xbox** kontrolcü desteği ile doğrudan tarayıcıda çalışır.
+Tüm dünya şehirleri aynı **Web Worker 256 m karo akış (tile-streaming)** motorunu, 3 kademeli cephe LOD sistemini (`coarse / mid / fine`), gerçek `plan.json` yol/kavşak/kaldırım/trafik/yaya ağlarını, şehre özgü taksi & otobüs renklerini, boyanmış gün batımı suyunu (`river.js`), uzak ufuk şehir halkasını (`backdrop.json`), özel 3B simge yapıları, boyanmış mimari paletlerini ve tam analog **PS5 DualSense / Xbox** kontrolcü desteğini paylaşır.
 
 ---
 
-## 🏙️ 3 Oynanabilir Şehir
+## 🌍 13 Oynanabilir Dünya Şehri
 
-Sağ üstteki şehir seçiciden dilediğin an haritalar arasında geçiş yapabilirsin:
+Sağ üstteki şehir seçiciden veya `?map=<şehir>` adresiyle dilediğin an geçiş yapabilirsin (`data/cities` toplam **46 MB**):
 
-| Harita | Kaynak & Atmosfer | Başlangıç Zirvesi & Yarış |
-| :--- | :--- | :--- |
-| **🗽 New York — Manhattan** | Gerçek NYC Open Data bina ayak izleri, sokaklar, parklar ve sahil şeridi | Midtown Zirve · *Island Run* (Broadway, Times Square, Bryant Park, Madison Sq) |
-| **🌉 Sunset City** | Brooklyn esintili gün batımı şehri, asma köprü, nehir, yükseltilmiş tren ve iskeleler | Gökdelen Zirvesi · *Summit Run* |
-| **🇹🇷 İstanbul — Levent / Maslak** | Gerçek OpenStreetMap (ODbL) verileriyle **Büyükdere Caddesi gökdelenler hattı** — *Istanbul Sapphire (261 m), Skyland, Spine Tower, İş Kuleleri, Levent 199, QNB Kristal Kule, ÖzdilekPark, Kanyon, Metrocity, 42 Maslak, Zorlu Center* ve doğu ufkunda **Boğaz Köprüsü** silüeti | **Istanbul Sapphire (261 m)** seyir terası · *Büyükdere Run* |
+| Şehir | Veri Kaynağı & Gerçek Yükseklik | Canlı Yaşam (Araç / Park / Yaya Bloğu) | Başlangıç Zirvesi, Özel 3B Anıtlar & Yarış |
+| :--- | :--- | :--- | :--- |
+| **🗽 New York — Manhattan** | NYC Open Data (Footprints + PLUTO + Shoreline + Parks) | Tam yerel trafik, yaya & nehir | Empire State (443 m) · *Island Run* |
+| **🌉 Sunset City** | Brooklyn esintili gün batımı şehri, asma köprü, tren | Tam yerel trafik, yaya & nehir | Gökdelen Zirvesi · *Summit Run* |
+| **🇹🇷 İstanbul — Levent · Maslak · Boğaz** | Overture + TUM GBA LoD1 (`48.965` bina, **%57.4** gerçek) | `28.522` / `43.268` / `1.324` (sarı taksiler) | **Istanbul Sapphire (261 m)** · 15 Temmuz Şehitler Köprüsü · *Büyükdere Run* |
+| **🇯🇵 Tokyo — Shinjuku · Shibuya · Roppongi** | Japonya MLIT **PLATEAU** (`44.465`) + GBA + Overture (`98.897` bina, **%96.0** gerçek) | `37.742` / `46.878` / `1.229` | **TMG İkiz Kuleler (258 m)** · Tokyo Tower (333 m), Cocoon Tower · *Shinjuku Sky Run* |
+| **🇫🇷 Paris — Eyfel · Champs-Élysées · La Défense** | Fransa **IGN BD TOPO V3** (`51.608`) + GBA + Overture (`56.057` bina, **%97.8** gerçek, 1:1) | `23.079` / `90.980` / `1.836` | **Eyfel Kulesi (330 m)** · Arc de Triomphe, Grande Arche, Tour First · *Eiffel to La Defense* |
+| **🇳🇱 Rotterdam — Manhattan on the Maas** | Hollanda **3DBAG LoD2.2** (`22.985`) + Overture (`19.689` bina, **%96.7** gerçek, 1:1) | `10.005` / `31.848` / `692` | **De Zalmhaventoren (215 m)** · Erasmusbrug (139 m), De Rotterdam · *Maas & Erasmus Run* |
+| **🇳🇱 Amsterdam — Zuidas & Kanallar** | Hollanda **3DBAG LoD2.2** (`53.166`) + Overture (`49.597` bina, **%98.6** gerçek, 1:1) | `16.318` / `54.602` / `1.257` | **Ito Tower (120 m)** · Rembrandttoren, A'DAM Toren · *Zuidas & Canals Run* |
+| **🇩🇪 Frankfurt — Mainhattan Skyline** | Overture + TUM GBA LoD1 (`19.351` bina, **%95.6** gerçek, 1:1) | `9.117` / `31.106` / `636` (bej taksiler) | **Commerzbank Tower (298 m)** · Messeturm, Main Tower, ECB · *Mainhattan Skyline Run* |
+| **🇩🇪 Berlin — Mitte · Potsdamer Platz** | Overture + TUM GBA LoD1 (`14.232` bina, **%98.6** gerçek, 1:1) | `13.359` / `37.699` / `606` (bej taksiler) | **Berliner Fernsehturm (368 m)** · Brandenburg Kapısı, Kollhoff-Tower · *Spree & Mitte Run* |
+| **🇺🇸 Chicago — The Loop & Willis Tower** | Overture + TUM GBA LoD1 (`6.806` bina, **%93.1** gerçek) | `12.358` / `30.398` / `602` | **Willis Tower (470 m)** · Hancock Center, Trump Tower · *Loop & River Run* |
+| **🇭🇰 Hong Kong — Central & Victoria Harbour** | Overture + TUM GBA LoD1 (`8.472` bina, **%86.1** gerçek) | `11.647` / `23.023` / `389` (kırmızı taksiler) | **Two IFC (418 m)** · ICC (484 m), Bank of China, Central Plaza · *Victoria Harbour Run* |
+| **🇦🇪 Dubai — Burj Khalifa & Downtown** | Overture + TUM GBA LoD1 (`10.074` bina, **%50.7** gerçek, 1:1) | `12.138` / `29.001` / `376` | **Burj Khalifa (828 m)** · Emirates Towers, Museum of the Future · *Burj & Sheikh Zayed Run* |
+| **🇬🇧 London — City · The Shard · Canary Wharf** | Overture + TUM GBA LoD1 (`17.700` bina, **%93.2** gerçek, 1:1) | `17.682` / `21.576` / `553` (siyah taksiler) | **22 Bishopsgate (292 m)** · The Shard (310 m), Tower Bridge, Gherkin, Leadenhall, One Canada Sq · *City & Thames Run* |
 
 ---
 
@@ -42,8 +53,8 @@ Oyun bağlı kontrolcüyü otomatik tanır (**PS5 DualSense** veya **Xbox Wirele
 
 ### Analog & Titreşim (Dual-Rumble)
 - **360° Analog Hareket:** Sol analogu hafif ittiğinde yürür, tam ittiğinde koşar; `R2` / `RT` basılı tutulduğunda parkur sprintine geçer.
-- **Hassas Analog Kamera:** Sağ analogda kademeli ölü bölge ve karesel hassasiyet eğrisi.
-- **Çift Motorlu Titreşim (`dual-rumble` + `hapticActuators`):** Ağ yakalama, yüksek G salınım gerilimi, köşe savrulması, *Web Zip / Point Launch*, yüksek hızlı dalış rüzgârı, duvar koşusu adımları ve sert iniş darbelerinde hız ve gerilime duyarlı titreşim.
+- **Hassas Analog Kamera:** Sağ analogda radyal ölü bölge ve karesel hassasiyet eğrisi.
+- **Çift Motorlu Titreşim (`dual-rumble` + `hapticActuators`):** Ağ yakalama, yüksek G salınım gerilimi, köşe savrulması, *Web Zip / Point Launch*, yüksek hızlı dalış rüzgârı, duvar koşusu adımları ve sert iniş darbelerinde hız/gerilim duyarlı titreşim.
 
 | Hareket | PS5 DualSense | Xbox Controller | Klavye & Fare |
 | :--- | :--- | :--- | :--- |
@@ -65,7 +76,8 @@ Oyun bağlı kontrolcüyü otomatik tanır (**PS5 DualSense** veya **Xbox Wirele
 ### Gereksinimler
 - **Node.js 24+** ve `npm`
 - **FFmpeg** (`libmp3lame` destekli — oyun ses sentezi için)
-- **Blender 5.2+** ve **ImageMagick** (yalnızca 3B karakter `.glb` modelini sıfırdan üretirken gerekir)
+- **Blender 5.2+** ve **ImageMagick** (yalnızca 3B karakter `.glb` modelini sıfırdan üretirken)
+- **DuckDB 2.0+** (`spatial` + `httpfs` — yeni dünya şehirlerini Overture Maps / PLATEAU'dan çekerken)
 
 ### 1. Bağımlılıkları kur
 
@@ -75,11 +87,7 @@ npm ci
 
 ### 2. 3B karakter modelini üret (`out/scans/Carla.glb`)
 
-Lisans gereği 3B temel insan taraması repoya dahil değildir. [Renderpeople Free 3D People](https://renderpeople.com/free-3d-people/) sayfasından şu iki ücretsiz **FBX** arşivini indirip `assets/renderpeople/` içine koyun:
-- `rp_carla_rigged_001_FBX.zip`
-- `rp_nathan_animated_003_walking_FBX.zip`
-
-Ardından Blender'da iskelet/yürüme aktarımını çalıştırın:
+[Renderpeople Free 3D People](https://renderpeople.com/free-3d-people/) sayfasından `rp_carla_rigged_001_FBX.zip` ve `rp_nathan_animated_003_walking_FBX.zip` arşivlerini `assets/renderpeople/` içine koyun ve çalıştırın:
 
 ```bash
 mkdir -p out/scans
@@ -96,33 +104,29 @@ npm run build   # Üretim derlemesini out/build altına yazar
 npm run preview # http://127.0.0.1:4173/ üzerinde yerel sunucuyu başlatır
 ```
 
-### İstanbul Haritası Verisini Yeniden Üretmek (Opsiyonel)
+### Yeni Bir Dünya Şehri Üretmek (Tek Komutluk Boru Hattı)
 
-`data/istanbul/city.json` OpenStreetMap Overpass API üzerinden Levent–Maslak–Büyükdere Caddesi bina, yol ve park verileriyle üretilir:
+`tools/cities/presets/<şehir>.json` dosyası tanımlayıp şu 3 adımla Manhattan kalitesinde karo seti üretebilirsiniz:
 
 ```bash
-node tools/istanbul/build.mjs
+node tools/cities/fetch-overture.mjs tools/cities/presets/<şehir>.json
+CITY_RAW=assets/city-raw/<şehir> node tools/cities/compile.mjs --out data/cities/<şehir>
+node tools/cities/verify-city.mjs data/cities/<şehir>
 ```
 
----
-
-## 🗺️ Yol Haritası
-
-SpiderVerse yaşayan bir proje olarak sürekli geliştirilecektir:
-- [x] New York (Manhattan) & Sunset City haritaları
-- [x] İstanbul — Levent / Maslak gökdelenler hattı + Boğaz silüeti ve *Büyükdere Run* parkuru
-- [x] PS5 DualSense & Xbox *Marvel's Spider-Man* kontrol düzeni + çift motorlu titreşim
-- [ ] Özel Spider-Verse kostüm, maske ve ağ efektleri
-- [ ] İstanbul için Boğaz geçişi, köprü üstü sallanma ve yeni görevler
-- [ ] Türkçe arayüz & ses efektleri genişletmesi
+Özel resmi zenginleştiriciler: `tools/cities/fetch-tokyo.mjs` (Project PLATEAU), `tools/cities/fetch-paris.mjs` (IGN BD TOPO V3), `tools/cities/fetch-3dbag.mjs` (Hollanda 3DBAG).
 
 ---
 
 ## 🙏 Esinlenme ve Lisans
 
-Bu proje, [earthtojake/swingverse](https://github.com/earthtojake/swingverse) (Copyright © 2026 Thompson Labs LLC, **MIT Lisansı**) açık kaynak projesinden esinlenilmiş ve onun Three.js / WebGL 2 boyanmış şehir + fizik altyapısı temel alınarak kendi vizyonumuzla yeniden yorumlanmıştır.
+Bu proje, [earthtojake/swingverse](https://github.com/earthtojake/swingverse) (Copyright © 2026 Thompson Labs LLC, **MIT Lisansı**) açık kaynak projesinden esinlenilmiş ve onun Three.js / WebGL 2 boyanmış şehir + tile-streaming + fizik altyapısı temel alınarak çoklu dünya şehirleri ve konsol deneyimiyle yeniden yorumlanmıştır.
 
-- **Temel motor, Manhattan & Sunset City mimarisi:** [earthtojake/swingverse](https://github.com/earthtojake/swingverse) (MIT)
-- **İstanbul harita verileri:** © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcıları (ODbL)
-- **Manhattan harita verileri:** [NYC Open Data](https://opendata.cityofnewyork.us/)
-- **SpiderVerse eklentileri & lisans:** [LICENSE](LICENSE) (MIT)
+- **Temel motor, Manhattan & Sunset City:** [earthtojake/swingverse](https://github.com/earthtojake/swingverse) (MIT)
+- **Küresel bina, sokak, park ve kıyı verileri:** [Overture Maps Foundation](https://overturemaps.org/) (ODbL / CDLA-Permissive-2.0) & © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcıları
+- **Küresel uydu LoD1 yükseklikleri:** TU Munich [GlobalBuildingAtlas LoD1](https://source.coop/tge-labs/globalbuildingatlas-lod1)
+- **Tokyo:** Japonya MLIT [Project PLATEAU](https://www.mlit.go.jp/plateau/)
+- **Paris:** Fransa [IGN Géoplateforme BD TOPO V3](https://geoservices.ign.fr/)
+- **Rotterdam & Amsterdam:** Hollanda [3DBAG v20250903 LoD2.2](https://3dbag.nl/) (TU Delft / Kadaster, CC BY 4.0)
+- **Manhattan:** [NYC Open Data](https://opendata.cityofnewyork.us/)
+- **Lisans:** [LICENSE](LICENSE) (MIT)

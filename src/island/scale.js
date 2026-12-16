@@ -20,10 +20,8 @@
 // 65 m in the walk-up districts, about 90 m in Midtown and 130 m
 // downtown, against about 45 m in today's city.
 import {IDS,LIFTS,CAPPED,CAPS} from './corners-data.js'
+import {cityProfile} from './theme.js'
 
-const LIFT = 24, GROWS = 4, GROWN = 9, LOW = 12, HIGH = 90
-const BASE = 1.45, DOWN = 2, DOWN_FROM = -4900, DOWN_TO = -2400
-const TALL_FROM = 150, TALL_TO = 450, TALL_KEEP = .5
 // Where a height is asked for without a place: Midtown.
 export const MIDTOWN = [400,90]
 
@@ -31,7 +29,8 @@ const ease = (a,b,v) => { const t = Math.min(1,Math.max(0,(v-a)/(b-a))); return 
 
 // The factor of a place (x along the island, z across it).
 export function scaleAt(x = MIDTOWN[0],z = MIDTOWN[1]) {
-  return DOWN+(BASE-DOWN)*ease(DOWN_FROM,DOWN_TO,x)
+  const s = cityProfile().scale
+  return s.down+(s.base-s.down)*ease(s.downFrom,s.downTo,x)
 }
 
 // The walk-up districts' avenue corners, a band taller (corners-data.js,
@@ -40,7 +39,7 @@ export function scaleAt(x = MIDTOWN[0],z = MIDTOWN[1]) {
 // never past a taller neighbour on the same block corner.
 let corners = null
 export function cornerLift(id) {
-  if (id == null) return 0
+  if (id == null || !cityProfile().scale.useCorners) return 0
   if (!corners) { corners = new Map(); IDS.forEach((k,i) => corners.set(k,LIFTS[i])) }
   return corners.get(id) ?? 0
 }
@@ -49,7 +48,7 @@ export function cornerLift(id) {
 // neighbour on their block: the most a building's built height may be.
 let caps = null
 export function heightCap(id) {
-  if (id == null) return Infinity
+  if (id == null || !cityProfile().scale.useCorners) return Infinity
   if (!caps) { caps = new Map(); CAPPED.forEach((k,i) => caps.set(k,CAPS[i]/10)) }
   return caps.get(id) ?? Infinity
 }
@@ -58,9 +57,10 @@ export function heightCap(id) {
 // stands (any point of its footprint); id: the building's, where there is
 // one (its corner lift or its cap).
 export function heightAt(real,x = MIDTOWN[0],z = MIDTOWN[1],id) {
+  const cfg = cityProfile().scale
   const s = scaleAt(x,z)
-  const h = real+LIFT*ease(GROWS,GROWN,real)*(1-ease(LOW,HIGH,real))
-  return Math.min(h*(1+(s-1)*(1-TALL_KEEP*ease(TALL_FROM,TALL_TO,h))),heightCap(id))+cornerLift(id)
+  const h = real+cfg.lift*ease(cfg.grows,cfg.grown,real)*(1-ease(cfg.low,cfg.high,real))
+  return Math.min(h*(1+(s-1)*(1-cfg.tallKeep*ease(cfg.tallFrom,cfg.tallTo,h))),heightCap(id))+cornerLift(id)
 }
 
 // Heights inside one building whose real top is `top`, standing at x, z.

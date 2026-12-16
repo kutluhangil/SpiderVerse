@@ -10,11 +10,31 @@ import {parkEdge} from './park/shapes.js'
 import {OPEN,PAVEMENT,keepsWidth,widthOf} from './dress/streets.js'
 import {random} from './style.js'
 import {TILE} from './format.js'
+import {cityProfile} from './theme.js'
 
 export const STREET_LEVEL = -19.2
 
 // The registries are read when asked, so a test can fill them first.
 export function suppressor(list = landmarks) {
+  const profile = cityProfile()
+  if (!profile.manhattan && list === landmarks) {
+    const bins = new Set(profile.suppressBins ?? [])
+    const zones = profile.suppressZones ?? []
+    if (!bins.size && !zones.length) return null
+    return (bin,ring) => {
+      if (bin && bins.has(bin)) return true
+      if (!zones.length || !ring?.length) return false
+      const [x,z] = centroid(ring)
+      for (const q of zones) {
+        if (q.r != null) {
+          if (Math.hypot(x-q.x,z-q.z) <= q.r) return true
+        } else if (x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1) {
+          return true
+        }
+      }
+      return false
+    }
+  }
   const active = list.filter(l => l.suppress !== false)
   const bins = new Set(active.flatMap(l => l.bins ?? []).map(Number))
   const tests = active.filter(l => typeof l.contains === 'function').map(l => l.contains)
@@ -28,6 +48,7 @@ export function suppressor(list = landmarks) {
 }
 
 export function parkFilter(list = grounds) {
+  if (!cityProfile().manhattan && list === grounds) return null
   const tests = list.filter(g => typeof g.contains === 'function').map(g => g.contains)
   if (!tests.length) return null
   return rings => {

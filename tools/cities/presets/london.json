@@ -1,0 +1,38 @@
+{
+  "id": "london",
+  "label": "London — City · The Shard · Canary Wharf",
+  "origin": [-0.0825, 51.5145],
+  "bbox": [-0.108, 51.498, -0.008, 51.525],
+  "bearingDeg": 0,
+  "autoBearing": false,
+  "bounds": [-1900, -1900, 1300, 5300],
+  "defaultHeight": [12, 24],
+  "minWaterM2": 2500,
+  "maxStreets": 8500,
+  "bands": [
+    { "name": "Southwark & The Shard", "from": -1900 },
+    { "name": "City of London", "from": -400 },
+    { "name": "Canary Wharf", "from": 400 }
+  ],
+  "zones": [
+    { "name": "City of London", "center": [-0.0825, 51.5138], "radius": 520, "cars": 2.0, "taxis": 0.42, "parked": 0.8, "people": 3.0 },
+    { "name": "London Bridge & Southwark", "center": [-0.0865, 51.5050], "radius": 440, "cars": 1.9, "taxis": 0.35, "parked": 0.8, "people": 2.6 },
+    { "name": "Canary Wharf", "center": [-0.0195, 51.5050], "radius": 480, "cars": 1.7, "taxis": 0.30, "parked": 0.7, "people": 2.4 }
+  ],
+  "landmarks": [
+    { "name": "22 Bishopsgate", "lat": 51.5145, "lon": -0.0825, "height": 278, "floors": 62, "origin": true, "suppressOnly": true },
+    { "name": "The Shard", "lat": 51.5045, "lon": -0.0865, "height": 310, "floors": 72, "suppressOnly": true },
+    { "name": "30 St Mary Axe (The Gherkin)", "lat": 51.5145, "lon": -0.0803, "height": 180, "floors": 41, "suppressOnly": true },
+    { "name": "One Canada Square", "lat": 51.5050, "lon": -0.0195, "height": 235, "floors": 50, "suppressOnly": true },
+    { "name": "The Leadenhall Building", "lat": 51.5138, "lon": -0.0820, "height": 225, "floors": 48, "suppressOnly": true },
+    { "name": "Landmark Pinnacle", "lat": 51.5029, "lon": -0.0252, "height": 233, "floors": 75, "radius": 42 },
+    { "name": "Heron Tower (110 Bishopsgate)", "lat": 51.5162, "lon": -0.0810, "height": 230, "floors": 46, "radius": 42 },
+    { "name": "Newfoundland Canary Wharf", "lat": 51.5044, "lon": -0.0259, "height": 220, "floors": 60, "radius": 40 },
+    { "name": "8 Bishopsgate", "lat": 51.5133, "lon": -0.0836, "height": 204, "floors": 51, "radius": 38 },
+    { "name": "Citigroup Centre", "lat": 51.5049, "lon": -0.0175, "height": 200, "floors": 45, "radius": 45 },
+    { "name": "HSBC Tower (8 Canada Sq)", "lat": 51.5055, "lon": -0.0173, "height": 200, "floors": 45, "radius": 45 },
+    { "name": "The Scalpel", "lat": 51.5129, "lon": -0.0817, "height": 190, "floors": 38, "radius": 38 },
+    { "name": "20 Fenchurch St (Walkie-Talkie)", "lat": 51.5113, "lon": -0.0836, "height": 160, "floors": 38, "radius": 45 },
+    { "name": "Tower 42", "lat": 51.5153, "lon": -0.0840, "height": 183, "floors": 47, "radius": 42 }
+  ]
+}

@@ -1,35 +1,34 @@
-// Istanbul — Levent / Maslak race course ("Buyukdere Run"), in the shape of
-// course.js and manhattan.js. Distances are metres in Istanbul's local metric
-// frame (origin at Istanbul Sapphire, +Z north toward Maslak, +X east toward
-// the Bosphorus). This file has no imports.
+// Istanbul — Levent / Maslak / Büyükdere race course ("Buyukdere Run"),
+// in the streamed island metric frame (origin at Istanbul Sapphire, +X north
+// toward Maslak, +Z east toward the Bosphorus). This file has no imports.
 
 export const physics = '2.6'
-export const version = 'istanbul-1-p2.6'
+export const version = 'istanbul-2-p2.6'
 export const title = 'Buyukdere Run'
-export const north = [0, 1]
+export const north = [1, 0]
 
-// Starts on the observation deck rooftop of Istanbul Sapphire (261 m).
-export const start = { x: 0, y: 261.2, z: 0, r: 16 }
+// Starts atop Istanbul Sapphire (STREET -19.2 + WORLD_CITY_SCALE 261 m ≈ 254.9 m).
+export const start = { x: 0, y: 254.9, z: 0, r: 16 }
 
 const S = 'sphere'
-// Checkpoints sweep south down Buyukdere Caddesi past QNB Kristal Kule,
-// Levent 199, Is Kuleleri, Kanyon, OzdilekPark and Metrocity, then arc back
-// over Levent Plaza and Sabanci Center.
+// Sweeps south down Büyükdere Caddesi (-X, +Z) past Soyak Kristalkule,
+// QNB Kristal Kule, İş Kuleleri, Levent 199, Kanyon, ÖzdilekPark and Metrocity,
+// then arcs back north along Levent & Sabancı Center to finish near Sapphire.
 export const rings = [
-  [70, 155, -110, 13, S],
-  [165, 78, -265, 13, S],
-  [255, 62, -430, 13, S],
-  [355, 55, -610, 13, S],
-  [445, 48, -780, 13, S],
-  [540, 58, -960, 13, S],
-  [650, 72, -1120, 13, S],
-  [730, 88, -890, 13, S],
-  [640, 76, -640, 13, S],
-  [565, 86, -420, 13, S],
-  [430, 95, -180, 13, S],
-  [310, 84, 60, 13, S],
-  [225, 92, 260, 13, S],
-  [95, 70, 195, 13, S]
+  [-110, 145, 75, 13, S],
+  [-265, 65, 170, 13, S],
+  [-420, 52, 265, 13, S],
+  [-610, 48, 365, 13, S],
+  [-780, 45, 445, 13, S],
+  [-960, 54, 535, 13, S],
+  [-1120, 68, 645, 13, S],
+  [-890, 82, 725, 13, S],
+  [-640, 72, 635, 13, S],
+  [-420, 80, 560, 13, S],
+  [-180, 88, 425, 13, S],
+  [60, 78, 305, 13, S],
+  [255, 84, 215, 13, S],
+  [185, 62, 90, 13, S]
 ]
 
 export const legs = [
@@ -42,7 +41,7 @@ export const legs = [
   ['Sabanci Finish', rings.length - 1]
 ].map(([name, end]) => ({ name, end }))
 
-export const windows = { novice: [70, 115], expert: [45, 70] }
+export const windows = { novice: [75, 125], expert: [48, 75] }
 export const margin = 3
 export const topSpeed = 200
 export const pace = 150

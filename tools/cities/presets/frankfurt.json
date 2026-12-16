@@ -1,0 +1,42 @@
+{
+  "id": "frankfurt",
+  "label": "Frankfurt — Mainhattan Skyline",
+  "origin": [8.6743, 50.1110],
+  "bbox": [8.645, 50.095, 8.712, 50.128],
+  "bearingDeg": 0,
+  "autoBearing": false,
+  "bounds": [-1900, -2200, 2000, 2800],
+  "defaultHeight": [14, 24],
+  "minWaterM2": 2500,
+  "maxStreets": 8500,
+  "bands": [
+    { "name": "Sachsenhausen & Main", "from": -1900 },
+    { "name": "Bankenviertel", "from": -400 },
+    { "name": "Westend & Messe", "from": 400 }
+  ],
+  "zones": [
+    { "name": "Bankenviertel", "center": [8.6725, 50.1115], "radius": 480, "cars": 1.9, "taxis": 0.28, "parked": 1.1, "people": 2.4 },
+    { "name": "Zeil & Innenstadt", "center": [8.6835, 50.1145], "radius": 420, "cars": 1.8, "taxis": 0.26, "parked": 1.0, "people": 2.8 },
+    { "name": "Messe & Europaviertel", "center": [8.6540, 50.1110], "radius": 440, "cars": 1.7, "taxis": 0.24, "parked": 1.0, "people": 1.8 }
+  ],
+  "landmarks": [
+    { "name": "Commerzbank Tower", "lat": 50.1110, "lon": 8.6743, "height": 259, "floors": 56, "origin": true, "suppressOnly": true },
+    { "name": "Messeturm", "lat": 50.1125, "lon": 8.6527, "height": 257, "floors": 55, "suppressOnly": true },
+    { "name": "Main Tower", "lat": 50.1125, "lon": 8.6721, "height": 200, "floors": 55, "suppressOnly": true },
+    { "name": "European Central Bank", "lat": 50.1095, "lon": 8.7024, "height": 185, "floors": 45, "suppressOnly": true },
+    { "name": "FOUR Frankfurt T1", "lat": 50.1123, "lon": 8.6731, "height": 233, "floors": 59, "radius": 42 },
+    { "name": "Westendstrasse 1", "lat": 50.1107, "lon": 8.6624, "height": 208, "floors": 53, "radius": 42 },
+    { "name": "Tower 185", "lat": 50.1095, "lon": 8.6563, "height": 200, "floors": 50, "radius": 42 },
+    { "name": "ONE Frankfurt", "lat": 50.1100, "lon": 8.6539, "height": 191, "floors": 49, "radius": 42 },
+    { "name": "Omniturm", "lat": 50.1118, "lon": 8.6716, "height": 190, "floors": 45, "radius": 38 },
+    { "name": "Trianon", "lat": 50.1128, "lon": 8.6669, "height": 186, "floors": 45, "radius": 40 },
+    { "name": "Grand Tower", "lat": 50.1077, "lon": 8.6540, "height": 180, "floors": 51, "radius": 38 },
+    { "name": "Opernturm", "lat": 50.1161, "lon": 8.6700, "height": 170, "floors": 42, "radius": 40 },
+    { "name": "Taunusturm", "lat": 50.1105, "lon": 8.6730, "height": 170, "floors": 40, "radius": 38 },
+    { "name": "Silberturm", "lat": 50.1095, "lon": 8.6694, "height": 166, "floors": 32, "radius": 40 },
+    { "name": "Deutsche Bank Twin 1", "lat": 50.1136, "lon": 8.6685, "height": 155, "floors": 40, "radius": 38 },
+    { "name": "Skyper", "lat": 50.1100, "lon": 8.6689, "height": 154, "floors": 38, "radius": 38 },
+    { "name": "Eurotower", "lat": 50.1096, "lon": 8.6741, "height": 148, "floors": 40, "radius": 38 },
+    { "name": "Marienturm", "lat": 50.1131, "lon": 8.6708, "height": 155, "floors": 38, "radius": 38 }
+  ]
+}

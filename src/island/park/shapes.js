@@ -3,6 +3,7 @@
 // worker asks only which parks are ours (contains).
 import {Q,data} from './data.js'
 import {inside,area,centroid} from '../polygon.js'
+import {cityProfile} from '../theme.js'
 
 const decode = list => {
   const out = new Float32Array(list.length)
@@ -83,6 +84,7 @@ export function parks() {
 
 // Whether a point is in one of the parks this module draws.
 export function contains(x,z) {
+  if (!cityProfile().manhattan) return false
   for (const p of parks().list) {
     const [x0,z0,x1,z1] = p.box
     if (x < x0 || x > x1 || z < z0 || z > z1) continue
@@ -96,6 +98,7 @@ export {centroid}
 // Whether x,z is in a park; the parks by 64 m cells, built once.
 let cells = null
 export function inPark(x,z) {
+  if (!cityProfile().manhattan) return false
   if (!cells) {
     cells = new Map()
     for (const q of parks().list) {
@@ -119,6 +122,7 @@ export function inPark(x,z) {
 // `far` metres at a quarter, half and three quarters along; Infinity when
 // no park is there.
 export function parkEdge(points,side,near,far) {
+  if (!cityProfile().manhattan) return Infinity
   const p = points, n = p.length
   const dx = p[n-2]-p[0], dz = p[n-1]-p[1], len = Math.hypot(dx,dz)
   if (len < 1) return Infinity

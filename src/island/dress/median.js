@@ -11,6 +11,7 @@ import {TILE} from '../format.js'
 import {ARM} from '../road/posts.js'
 import {STREET,widthOf} from './streets.js'
 import {pave} from '../plazas.js'
+import {cityProfile} from '../theme.js'
 
 const V = LINES.find(l => l.name === 'avenue viaduct')
 // The bents' columns stand .44 of the deck's width off its line (place.js).
@@ -26,6 +27,7 @@ const CROSSWALK = 4
 // right], cut:[at a, at b] (true where a cross street ends it), mid: the
 // span's middle, midway between its two bents, when the piece holds it}].
 export function medianPieces(t) {
+  if (!cityProfile().manhattan) return []
   const x0 = t.i*TILE, z0 = t.j*TILE, p = V.points
   const roads = (t.streets ?? []).filter(s => s.kind === STREET && s.points.length >= 4)
   const pieces = []

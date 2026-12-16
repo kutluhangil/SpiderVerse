@@ -36,7 +36,7 @@ const height = v => Math.asin(Math.min(1,Math.abs(v.y)/v.length()))*180/Math.PI
 export const settings = {sun:null,shadowSun:42,along:false,bearing:8}
 
 export function islandLook(ctx,{sun = settings.sun,shadowSun = settings.shadowSun,along = settings.along,
-  bearing = settings.bearing} = {}) {
+  bearing = settings.bearing,bounds = null} = {}) {
   const {u} = ctx
   let follow = true
   // A capture build can try others from the address (?isun=, ?ishadow=,
@@ -52,7 +52,7 @@ export function islandLook(ctx,{sun = settings.sun,shadowSun = settings.shadowSu
   // The lamps' glow in the air goes wherever the player goes, and the
   // night air over each district takes its own colours.
   if (follow) followGlow(ctx)
-  islandScatter(ctx)
+  islandScatter(ctx,bounds)
   if (Number.isFinite(sun)) u.sun.value.copy(raised(u.sun.value,sun))
   if (Number.isFinite(shadowSun) || along)
     u.shadowSun = {value:raised(u.sun.value,Number.isFinite(shadowSun) ? shadowSun : height(u.sun.value),along,bearing)}

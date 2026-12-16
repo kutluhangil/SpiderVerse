@@ -1,0 +1,48 @@
+{
+  "id": "tokyo",
+  "label": "Tokyo — Shinjuku · Shibuya · Roppongi",
+  "origin": [139.691706, 35.689487],
+  "bbox": [139.675, 35.648, 139.756, 35.706],
+  "bearingDeg": 0,
+  "autoBearing": false,
+  "bounds": [-4700, -1600, 1900, 5900],
+  "defaultHeight": [10, 20],
+  "minWaterM2": 3000,
+  "maxStreets": 8500,
+  "bands": [
+    { "name": "Shibuya & Minato", "from": -4700 },
+    { "name": "Roppongi & Azabudai", "from": -2600 },
+    { "name": "Yoyogi & Harajuku", "from": -1200 },
+    { "name": "Nishi-Shinjuku", "from": -400 },
+    { "name": "Kabukicho & North", "from": 900 }
+  ],
+  "zones": [
+    { "name": "Nishi-Shinjuku & Kabukicho", "center": [139.698, 35.691], "radius": 580, "cars": 2.2, "taxis": 0.35, "parked": 0.9, "people": 3.4 },
+    { "name": "Shibuya Scramble", "center": [139.701, 35.659], "radius": 480, "cars": 2.1, "taxis": 0.32, "parked": 0.8, "people": 3.8 },
+    { "name": "Roppongi & Azabudai", "center": [139.733, 35.662], "radius": 520, "cars": 2.0, "taxis": 0.30, "parked": 0.9, "people": 2.8 }
+  ],
+  "landmarks": [
+    { "name": "Tokyo Metropolitan Government Bldg", "lat": 35.689487, "lon": 139.691706, "height": 243, "floors": 48, "origin": true, "suppressOnly": true },
+    { "name": "Tokyo Tower", "lat": 35.65858, "lon": 139.74543, "height": 333, "suppressOnly": true },
+    { "name": "Mode Gakuen Cocoon Tower", "lat": 35.69158, "lon": 139.69689, "height": 204, "suppressOnly": true },
+    { "name": "Azabudai Hills Mori JP Tower", "lat": 35.6606, "lon": 139.7408, "height": 325, "floors": 64, "radius": 45 },
+    { "name": "Toranomon Hills Station Tower", "lat": 35.6694, "lon": 139.7483, "height": 266, "floors": 49, "radius": 45 },
+    { "name": "Toranomon Hills Mori Tower", "lat": 35.6668, "lon": 139.7496, "height": 255, "floors": 52, "radius": 45 },
+    { "name": "Midtown Tower Roppongi", "lat": 35.6657, "lon": 139.7310, "height": 248, "floors": 54, "radius": 45 },
+    { "name": "Roppongi Hills Mori Tower", "lat": 35.6605, "lon": 139.7292, "height": 238, "floors": 54, "radius": 50 },
+    { "name": "NTT DoCoMo Yoyogi Building", "lat": 35.6844, "lon": 139.7033, "height": 240, "floors": 27, "radius": 45 },
+    { "name": "Shinjuku Park Tower", "lat": 35.6856, "lon": 139.6908, "height": 235, "floors": 52, "radius": 50 },
+    { "name": "Tokyo Opera City Tower", "lat": 35.6833, "lon": 139.6869, "height": 234, "floors": 54, "radius": 45 },
+    { "name": "Shibuya Scramble Square", "lat": 35.6585, "lon": 139.7022, "height": 229, "floors": 47, "radius": 45 },
+    { "name": "Shinjuku Mitsui Building", "lat": 35.6922, "lon": 139.6939, "height": 225, "floors": 55, "radius": 42 },
+    { "name": "Tokyu Kabukicho Tower", "lat": 35.6957, "lon": 139.7005, "height": 225, "floors": 48, "radius": 42 },
+    { "name": "Shinjuku Center Building", "lat": 35.6914, "lon": 139.6956, "height": 223, "floors": 54, "radius": 42 },
+    { "name": "Shinjuku Sumitomo Building", "lat": 35.6913, "lon": 139.6923, "height": 210, "floors": 52, "radius": 45 },
+    { "name": "Shinjuku Nomura Building", "lat": 35.6924, "lon": 139.6949, "height": 209, "floors": 50, "radius": 42 },
+    { "name": "Sompo Japan Building", "lat": 35.6925, "lon": 139.6968, "height": 200, "floors": 43, "radius": 40 },
+    { "name": "Shinjuku i-Land Tower", "lat": 35.6932, "lon": 139.6932, "height": 189, "floors": 44, "radius": 42 },
+    { "name": "Cerulean Tower Shibuya", "lat": 35.6563, "lon": 139.6995, "height": 184, "floors": 41, "radius": 42 },
+    { "name": "Shibuya Hikarie", "lat": 35.6590, "lon": 139.7034, "height": 182, "floors": 34, "radius": 42 },
+    { "name": "Shibuya Stream", "lat": 35.6572, "lon": 139.7029, "height": 180, "floors": 35, "radius": 42 }
+  ]
+}

@@ -5,19 +5,17 @@
 // tools and the film pick a city with it), and with ?proof and no map keeps
 // Sunset City, the city its tools were made for. Changing city reloads the
 // page, so only one city is ever in memory.
+import { CITY_LIST, CITY_BY_CODE, isStreamCity } from './cities/registry.js'
+
 const key = 'swing-map'
-export const cities = [
-  {name:'manhattan',label:'New York — Manhattan'},
-  {name:'sunset',label:'Sunset City'},
-  {name:'istanbul',label:'İstanbul — Levent / Maslak'}
-]
+export const cities = CITY_LIST.map(({ name, label }) => ({ name, label }))
 const names = cities.map(c=>c.name)
 const capture = () => typeof __CAPTURE__ !== 'undefined' && !!__CAPTURE__
 const here = () => typeof location === 'undefined' ? '' : location.search
 const fragment = () => typeof location === 'undefined' ? '' : location.hash
-// The city of a course in a link: its first letters, `#c=1m.`, `#c=1s.` or `#c=1i.`.
-const course = /^#c=1([msi])\./
-export const linkedMap = (hash=fragment()) => ({m:'manhattan',s:'sunset',i:'istanbul'})[course.exec(hash)?.[1]] ?? null
+// The city of a course in a link: its first letter, `#c=1m.`, `#c=1s.`, `#c=1i.`, etc.
+const course = /^#c=1([a-z])\./
+export const linkedMap = (hash=fragment()) => CITY_BY_CODE[course.exec(hash)?.[1]] ?? null
 
 export function chosenMap(search=here(),hash=fragment()) {
   try {
@@ -57,5 +55,5 @@ export function chooseMap(name) {
 }
 
 export const mapName = chosenMap()
-export const island = mapName === 'manhattan'
+export const island = isStreamCity(mapName)
 export const cityName = (name=mapName)=>cities.find(c=>c.name === name)?.label ?? ''

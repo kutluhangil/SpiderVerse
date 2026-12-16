@@ -35,7 +35,12 @@ export const REACH = 20000, LOW = -30, HIGH = 600
 // the start the link holds.
 export const FEET = 1
 
-export const cities = {m:'manhattan', s:'sunset', i:'istanbul'}
+export const cities = {
+  m: 'manhattan', s: 'sunset', i: 'istanbul',
+  t: 'tokyo', p: 'paris', r: 'rotterdam',
+  a: 'amsterdam', f: 'frankfurt', b: 'berlin',
+  c: 'chicago', h: 'hongkong', d: 'dubai', l: 'london'
+}
 const letters = Object.fromEntries(Object.entries(cities).map(([k,v])=>[v,k]))
 const DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 const VALUE = new Map([...DIGITS].map((c,i)=>[c,i]))

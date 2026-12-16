@@ -28,6 +28,7 @@ import {commerce} from '../../world/manhattan/commerce.js'
 import {fresco as quarterFresco} from '../../world/manhattan/fresco.js'
 import {alleys} from '../../world/manhattan/alleys.js'
 import {cafe} from '../../world/manhattan/fixtures/cafe.js'
+import {cityProfile} from '../theme.js'
 import {WALKUP,LOFT,PREWAR} from '../classify.js'
 import {area,inside,reverse} from '../polygon.js'
 import {PARTY} from '../format.js'
@@ -187,6 +188,7 @@ function fans(points) {
 // its top tier; yaw: its frame's. Returns the roof's box in its turned
 // frame, or null. The same for every caller (the raised tanks keep off it).
 export function tankRoof(b,rings,yaw) {
+  if (!cityProfile().roofTanks) return null
   if (!ENGINE.has(b.family) || rings.length !== 1) return null
   const real = b.real ?? b.height, old = !b.year || b.year < 1946
   const f = turned(rings[0],yaw)

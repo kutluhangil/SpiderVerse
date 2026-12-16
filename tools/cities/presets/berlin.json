@@ -1,0 +1,33 @@
+{
+  "id": "berlin",
+  "label": "Berlin — Mitte · Potsdamer Platz · Spree",
+  "origin": [13.4094, 52.5208],
+  "bbox": [13.358, 52.498, 13.455, 52.536],
+  "bearingDeg": 0,
+  "autoBearing": false,
+  "bounds": [-2600, -3600, 1800, 3200],
+  "defaultHeight": [16, 23],
+  "minWaterM2": 1800,
+  "maxStreets": 8500,
+  "bands": [
+    { "name": "Kreuzberg & Potsdamer Platz", "from": -2600 },
+    { "name": "Mitte & Spree", "from": -800 },
+    { "name": "Alexanderplatz", "from": 0 }
+  ],
+  "zones": [
+    { "name": "Alexanderplatz & Mitte", "center": [13.4115, 52.5218], "radius": 520, "cars": 2.0, "taxis": 0.28, "parked": 1.1, "people": 2.8 },
+    { "name": "Potsdamer Platz", "center": [13.3759, 52.5094], "radius": 440, "cars": 1.9, "taxis": 0.26, "parked": 1.0, "people": 2.4 },
+    { "name": "Friedrichstrasse & Unter den Linden", "center": [13.3890, 52.5170], "radius": 460, "cars": 1.8, "taxis": 0.26, "parked": 1.0, "people": 2.6 }
+  ],
+  "landmarks": [
+    { "name": "Berliner Fernsehturm", "lat": 52.5208, "lon": 13.4094, "height": 368, "floors": 60, "origin": true, "suppressOnly": true },
+    { "name": "Brandenburg Gate", "lat": 52.51627, "lon": 13.37770, "height": 26, "floors": 4, "suppressOnly": true },
+    { "name": "Kollhoff-Tower", "lat": 52.5092, "lon": 13.3759, "height": 103, "floors": 25, "suppressOnly": true },
+    { "name": "Park Inn Alexanderplatz", "lat": 52.5229, "lon": 13.4128, "height": 125, "floors": 41, "radius": 45 },
+    { "name": "Edge East Side Tower", "lat": 52.5056, "lon": 13.4465, "height": 142, "floors": 36, "radius": 45 },
+    { "name": "BahnTower Potsdamer Platz", "lat": 52.5097, "lon": 13.3746, "height": 103, "floors": 26, "radius": 40 },
+    { "name": "Beisheim Center", "lat": 52.5112, "lon": 13.3747, "height": 95, "floors": 22, "radius": 42 },
+    { "name": "Atrium Tower", "lat": 52.5072, "lon": 13.3744, "height": 106, "floors": 24, "radius": 40 },
+    { "name": "Grandaire", "lat": 52.5189, "lon": 13.4184, "height": 66, "floors": 21, "radius": 38 }
+  ]
+}

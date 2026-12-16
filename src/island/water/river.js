@@ -29,6 +29,7 @@ uniform float time, night, paint;
 uniform sampler2D tide, shore;
 uniform vec4 field;
 uniform vec4 wakes[${WAKES}];
+uniform float uHorizonFade;
 ${air}
 float soft(float x) { return exp2(-x*x); }
 float hash(float n) { return fract(sin(n*12.9898)*43758.5453); }
@@ -135,8 +136,9 @@ void main() {
   c += deck*(1.-smoothstep(1500.,3000.,dist));
   if (dist > 585.) {
     float haze = smoothstep(585.,4200.,dist);
-    vec3 sky = air(c,water)+vec3(.121,.071,.014)*(1.-night);
-    c = mix(c,sky,.8*haze);
+    float farFade = smoothstep(3600.,10800.,dist)*uHorizonFade;
+    vec3 sky = air(c,water)+vec3(.121,.071,.014)*(1.-night)*(1.-farFade);
+    c = mix(c,sky,mix(.8,1.,farFade)*haze);
   }
   gl_FragColor = vec4(max(c,vec3(.002)),1.);
 }
@@ -182,7 +184,7 @@ export function shoreField(waterAt,[x0,z0,w,d],cell=16) {
 // as its sea, in place of its own water).
 // wakes: the boats' uniform (boats.js), or none; glass: the mirror's
 // texture (mirror.js), or none.
-export function river(ctx,air,bounds,{margin=7000,cell=16,add=true,wakes,glass} = {}) {
+export function river(ctx,air,bounds,{margin=7000,cell=16,add=true,wakes,glass,horizonFade=false} = {}) {
   const [x0,z0,x1,z1] = bounds
   const fx = x0-1200, fz = z0-1200, fw = x1-x0+2400, fd = z1-z0+2400
   const blank = new T.DataTexture(new Uint8Array([255]),1,1,T.RedFormat)
@@ -195,7 +197,7 @@ export function river(ctx,air,bounds,{margin=7000,cell=16,add=true,wakes,glass} 
     name:'Island rivers',vertexShader,fragmentShader:fragment(air),
     uniforms:{sun:u.sun,night:u.night,paint:u.paint,time:u.time,...u.mist ? {mist:u.mist} : {},
       tide:{value:ripples()},shore:{value:blank},field:{value:field},
-      mirror:{value:glass ?? clear},
+      mirror:{value:glass ?? clear},uHorizonFade:{value:horizonFade ? 1 : 0},
       wakes:wakes ?? {value:Array.from({length:WAKES},() => new T.Vector4())}}
   })
   const w = x1-x0+2*margin, d = z1-z0+2*margin

@@ -16,9 +16,10 @@ test('the land mask answers inside and out',() => {
   assert.ok(!land(-50,10) && !land(1200,10))
 })
 
-test('the map is Manhattan, and the address does not change it',() => {
+test('the map defaults to Manhattan, allows known ?map= cities, and ignores unknown ones',() => {
   assert.equal(chosenMap(''),'manhattan')
-  assert.equal(chosenMap('?map=sunset'),'manhattan')
+  assert.equal(chosenMap('?map=sunset'),'sunset')
+  assert.equal(chosenMap('?map=istanbul'),'istanbul')
   assert.equal(chosenMap('?map=atlantis'),'manhattan')
 })
 

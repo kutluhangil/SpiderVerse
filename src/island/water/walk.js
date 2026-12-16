@@ -30,13 +30,35 @@ const glass = x => x < -2400 ? 0xffad7d : x > 6500 ? 0xabe9df : 0xffd092
 const WORKS = {portal:[38,30],loft:[38,60],taxi:[36,37],park:[56,53],club:[28,68]}
 
 // The shore's straight runs [ax, az, bx, bz], the land to the left of a
-// to b, from the plan's shore rows (one ring), leaving out the piers'
-// sides and runs too short for a walk.
+// to b, from the plan's shore rows (one or more closed loops / chains),
+// leaving out the piers' sides and runs too short for a walk.
 export function shoreRuns(shore,piers) {
-  let area = 0
-  for (const [x0,z0,x1,z1] of shore) area += x0*z1-x1*z0
-  // Inward is to the left of travel, (-dz, dx): walk the ring that way.
-  const rows = area > 0 ? shore : shore.map(([x0,z0,x1,z1]) => [x1,z1,x0,z0]).reverse()
+  if (!shore?.length) return []
+  // Split into connected contiguous chains/loops and orient each closed loop
+  // counter-clockwise (land on the left of travel, (-dz, dx)).
+  const chains = []
+  let cur = null
+  for (const seg of shore) {
+    if (cur && Math.hypot(cur.at(-1)[2]-seg[0],cur.at(-1)[3]-seg[1]) < .05) {
+      cur.push(seg)
+    } else {
+      chains.push(cur = [seg])
+    }
+  }
+  const rows = []
+  for (const chain of chains) {
+    const first = chain[0], last = chain.at(-1)
+    const closed = chain.length >= 3 && Math.hypot(last[2]-first[0],last[3]-first[1]) < .5
+    if (closed) {
+      let a = 0
+      for (const [x0,z0,x1,z1] of chain) a += x0*z1-x1*z0
+      const oriented = a >= 0 ? chain : chain.map(([x0,z0,x1,z1]) => [x1,z1,x0,z0]).reverse()
+      for (const s of oriented) rows.push(s)
+    } else {
+      // Open shoreline segment (already oriented CCW / land-on-left by compiler).
+      for (const s of chain) rows.push(s)
+    }
+  }
   const onPier = (x,z) => piers.some(([px,pz,length,width,yaw]) => {
     const c = Math.cos(yaw), s = Math.sin(yaw), dx = x-px, dz = z-pz
     return Math.abs(dx*c-dz*s) < width/2+3 && Math.abs(dx*s+dz*c) < length/2+3

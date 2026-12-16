@@ -1,0 +1,38 @@
+{
+  "id": "dubai",
+  "label": "Dubai — Downtown · Burj Khalifa · DIFC",
+  "origin": [55.2744, 25.1972],
+  "bbox": [55.252, 25.178, 55.298, 25.224],
+  "bearingDeg": 0,
+  "autoBearing": false,
+  "bounds": [-2200, -2300, 3100, 2500],
+  "defaultHeight": [14, 34],
+  "minWaterM2": 3000,
+  "maxStreets": 8500,
+  "bands": [
+    { "name": "Business Bay", "from": -2200 },
+    { "name": "Downtown & Burj Khalifa", "from": -500 },
+    { "name": "Sheikh Zayed & DIFC", "from": 900 }
+  ],
+  "zones": [
+    { "name": "Downtown Dubai", "center": [55.2762, 25.1972], "radius": 580, "cars": 2.1, "taxis": 0.34, "parked": 1.0, "people": 2.4 },
+    { "name": "DIFC & Sheikh Zayed Rd", "center": [55.2800, 25.2115], "radius": 560, "cars": 2.4, "taxis": 0.38, "parked": 0.9, "people": 2.0 },
+    { "name": "Business Bay", "center": [55.2650, 25.1865], "radius": 520, "cars": 1.9, "taxis": 0.28, "parked": 1.0, "people": 1.7 }
+  ],
+  "landmarks": [
+    { "name": "Burj Khalifa", "lat": 25.1972, "lon": 55.2744, "height": 828, "floors": 163, "origin": true, "suppressOnly": true },
+    { "name": "Emirates Tower One", "lat": 25.2176, "lon": 55.2830, "height": 355, "floors": 54, "suppressOnly": true },
+    { "name": "Emirates Tower Two", "lat": 25.2179, "lon": 55.2842, "height": 309, "floors": 56, "suppressOnly": true },
+    { "name": "Museum of the Future", "lat": 25.2192, "lon": 55.2819, "height": 77, "floors": 7, "suppressOnly": true },
+    { "name": "Address Boulevard", "lat": 25.2007, "lon": 55.2760, "height": 370, "floors": 73, "radius": 45 },
+    { "name": "Gevora Hotel", "lat": 25.2121, "lon": 55.2767, "height": 356, "floors": 75, "radius": 42 },
+    { "name": "JW Marriott Marquis 1", "lat": 25.1856, "lon": 55.2582, "height": 355, "floors": 77, "radius": 45 },
+    { "name": "JW Marriott Marquis 2", "lat": 25.1850, "lon": 55.2575, "height": 355, "floors": 77, "radius": 45 },
+    { "name": "The Index", "lat": 25.2073, "lon": 55.2785, "height": 326, "floors": 80, "radius": 48 },
+    { "name": "Address Downtown", "lat": 25.1942, "lon": 55.2788, "height": 302, "floors": 63, "radius": 45 },
+    { "name": "Burj Vista 1", "lat": 25.2004, "lon": 55.2720, "height": 272, "floors": 65, "radius": 42 },
+    { "name": "Il Primo", "lat": 25.1965, "lon": 55.2726, "height": 356, "floors": 77, "radius": 38 },
+    { "name": "Address Sky View 1", "lat": 25.2016, "lon": 55.2708, "height": 261, "floors": 61, "radius": 42 },
+    { "name": "Rose Rayhaan", "lat": 25.2116, "lon": 55.2764, "height": 333, "floors": 72, "radius": 38 }
+  ]
+}

@@ -15,6 +15,7 @@ import {tankRoof} from '../facade/blocks.js'
 import {crownSite} from '../facade/crowns.js'
 import {area,centroid} from '../polygon.js'
 import {underViaduct} from './median.js'
+import {cityProfile} from '../theme.js'
 
 export const ANCHOR_KINDS = ['tank-raised','tank-stand','steeple','crane-mast','crane-top','sign-frame','clock-tower']
 
@@ -56,6 +57,7 @@ function freeSpot(rings,f,rnd,r,taken,edge=.9,tries=18) {
 const hash = (i,j,salt) => { const r = random(((i*73856093)^(j*19349663)^salt)>>>0); r(); return r() }
 
 export function placeAnchors(t,bands,{street = -19.2,heightAt = h => h,suppressed = null} = {}) {
+  const profile = cityProfile()
   const band = bandAt(bands,(t.i+.5)*TILE)
   const lowBand = LOW_BANDS.has(band)
   const out = Object.fromEntries(ANCHOR_KINDS.map(k => [k,new Instances()]))
@@ -108,7 +110,7 @@ export function placeAnchors(t,bands,{street = -19.2,heightAt = h => h,suppresse
     // the narrow triangles where the avenue cuts across the grid. Kept
     // apart, a few to a tile.
     const civic = 'PYW'.includes(b.cls?.[0] ?? '-')
-    if (band === VILLAGE && towers.length < 4 && b.real < 40 && b.area > 80 && (civic || acute(b.rings[0]) < 50)
+    if (profile.manhattan && band === VILLAGE && towers.length < 4 && b.real < 40 && b.area > 80 && (civic || acute(b.rings[0]) < 50)
       && (civic || nearestAvenue(avenues,f,roof.rings[0])?.distance < 20)) {
       // Its tip real, through the lift; as slender as a clock tower is,
       // so its faces stay round however tall it stands over the roof.
@@ -126,8 +128,8 @@ export function placeAnchors(t,bands,{street = -19.2,heightAt = h => h,suppresse
       }
     }
     const walkup = b.family === WALKUP || b.family === PREWAR || b.family === LOFT || b.family === HOUSING || b.family === SMALL
-    // A tank raised on a steel tower, where the roof has none.
-    if (walkup && roofReal < 55 && b.area > 110 && !tanked && rnd() < (lowBand ? .5 : .22)) {
+    // A tank raised on a steel tower, where the roof has none (NYC / Chicago style only).
+    if (profile.roofTanks && walkup && roofReal < 55 && b.area > 110 && !tanked && rnd() < (lowBand ? .5 : .22)) {
       const r = 1.9+rnd()*1.2, stand = storey*(2+rnd()*1.6)
       const at = freeSpot(roof.rings,f,rnd,r+.4,taken)
       if (at) {

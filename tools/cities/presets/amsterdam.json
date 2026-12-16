@@ -1,0 +1,36 @@
+{
+  "id": "amsterdam",
+  "label": "Amsterdam — Zuidas & Kanallar",
+  "origin": [4.8732, 52.3372],
+  "bbox": [4.855, 52.326, 4.922, 52.387],
+  "bearingDeg": 0,
+  "autoBearing": false,
+  "bounds": [-1300, -1400, 5600, 3500],
+  "defaultHeight": [10, 16],
+  "minWaterM2": 1200,
+  "maxStreets": 8500,
+  "bands": [
+    { "name": "Zuidas Skyscrapers", "from": -1300 },
+    { "name": "De Pijp & Amstel", "from": 1000 },
+    { "name": "Grachtengordel Canals", "from": 2400 },
+    { "name": "Centraal & IJ", "from": 4400 }
+  ],
+  "zones": [
+    { "name": "Zuidas", "center": [4.8735, 52.3375], "radius": 420, "cars": 1.6, "taxis": 0.22, "parked": 0.9, "people": 2.0 },
+    { "name": "Centrum & Dam", "center": [4.8925, 52.3728], "radius": 500, "cars": 1.5, "taxis": 0.24, "parked": 1.1, "people": 2.9 },
+    { "name": "De Pijp & Amstel", "center": [4.8960, 52.3535], "radius": 420, "cars": 1.4, "taxis": 0.20, "parked": 1.1, "people": 2.2 }
+  ],
+  "landmarks": [
+    { "name": "Ito Tower Zuidas", "lat": 52.3372, "lon": 4.8732, "height": 100, "floors": 25, "origin": true, "suppressOnly": true },
+    { "name": "Rembrandt Tower", "lat": 52.3444, "lon": 4.9162, "height": 135, "floors": 35, "suppressOnly": true },
+    { "name": "A'DAM Tower", "lat": 52.3840, "lon": 4.9022, "height": 100, "floors": 22, "suppressOnly": true },
+    { "name": "New Amsterdam Tower", "lat": 52.3374, "lon": 4.8746, "height": 105, "floors": 25, "radius": 38 },
+    { "name": "Symphony Tower 1", "lat": 52.3369, "lon": 4.8758, "height": 105, "floors": 29, "radius": 38 },
+    { "name": "World Trade Center Amsterdam", "lat": 52.3401, "lon": 4.8734, "height": 105, "floors": 27, "radius": 45 },
+    { "name": "ABN AMRO HQ Zuidas", "lat": 52.3368, "lon": 4.8772, "height": 105, "floors": 24, "radius": 42 },
+    { "name": "Valley Amsterdam", "lat": 52.3365, "lon": 4.8707, "height": 100, "floors": 27, "radius": 40 },
+    { "name": "Vinoly Tower", "lat": 52.3376, "lon": 4.8721, "height": 95, "floors": 24, "radius": 38 },
+    { "name": "Mondriaan Tower", "lat": 52.3455, "lon": 4.9163, "height": 123, "floors": 30, "radius": 38 },
+    { "name": "Breitner Center", "lat": 52.3463, "lon": 4.9166, "height": 95, "floors": 23, "radius": 38 }
+  ]
+}

@@ -5,6 +5,7 @@ node_modules/
 # scene pack, audio, builds, screenshots and replays.
 out/
 assets/renderpeople/
+assets/city-raw/
 
 # Cloudflare
 .wrangler/

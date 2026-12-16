@@ -8,12 +8,13 @@ import {sidewalk} from '../../world/sidewalk.js'
 import {walkY} from '../../world/street/map.js'
 import {PAVEMENT} from '../seams.js'
 import {zoneAt} from '../plan.js'
+import {cityProfile} from '../theme.js'
 
 // Metres of a block's round per person, by district (the plan's bands,
 // downtown first): the middle of town busiest, as in the city's quarter.
 const SPACING = [15,20,19,18,14,22,25,30]
 // The theatre blocks round Broadway and Seventh, 42nd to 50th Street.
-const theatre = (x,z) => x > 640 && x < 1300 && z > -620 && z < -250
+const theatre = (x,z) => cityProfile().manhattan && x > 640 && x < 1300 && z > -620 && z < -250
 // Who walks where: the city's quarter's casts downtown, midtown, uptown.
 const CASTS = [
   [0,1,2,3,5,6,7,9,10,11,13,17,18,21,23,24,25,28,31,31,33],
@@ -72,7 +73,7 @@ export function blocks(plan,{low = false} = {}) {
     cx /= perimeter; cz /= perimeter
     const band = plan.streets[edges[0].street].band
     const first = edges[0]
-    first.busy = band === 4 || theatre(cx,cz)
+    first.busy = (cityProfile().manhattan ? band === 4 : band <= 1) || theatre(cx,cz)
     // A zone's crowd (plan.zones) is its times the district's.
     const more = phone(zoneAt(plan,cx,cz).people,low)
     first.crowd = Math.max(4,Math.min(60*Math.max(1,more),Math.round(perimeter/(SPACING[band] ?? 22)*(theatre(cx,cz) ? 1.5 : 1)*more)))

@@ -43,45 +43,67 @@ export const districts = [
 const AVENUES = [-1592,-1452,-1312,-1172,-1032,-892,-752,-612,-472,-332,-192,-52,88,213,338,463,588,688,788,888,988]
 const STREETS = 80
 
-export function islandPlan() {
-  const n = Math.round((AREA.x1-AREA.x0)/CELL), rows = Math.round((AREA.z1-AREA.z0)/CELL)
-  const span = n*CELL
+export function islandPlan(bounds = null) {
+  const area = bounds ? {x0:bounds[0]-400,x1:bounds[2]+400,z0:bounds[1]-400,z1:bounds[3]+400} : AREA
+  const spanX = Math.max(2000,area.x1-area.x0), spanZ = Math.max(2000,area.z1-area.z0)
+  const cell = bounds ? Math.max(CELL,Math.ceil(Math.max(spanX,spanZ)/1024)) : CELL
+  const n = Math.round(spanX/cell), rows = Math.round(spanZ/cell)
+  const span = n*cell
   const {ink,light} = plan(n,rows,span)
   // The plan counts x from its middle and z from the middle of a square one.
-  const cx = (AREA.x0+AREA.x1)/2, cz = AREA.z0+span/2
+  const cx = (area.x0+area.x1)/2, cz = area.z0+span/2
   const paint = (x,z,r,w,dye,level) => light(x-cx,z-cz,r,w,dye,level)
   let seed = 7735411
   const rand = () => ((seed = Math.imul(16807,seed)+1|0)>>>0)/4294967296
-  const district = x => districts.findLast(d => x >= d.from)
-  for (const d of districts) for (const p of d.pools) paint(...p)
-  for (let x = AREA.x0+40; x < AREA.x1; x += STREETS) {
-    const d = district(x)
-    for (const z of AVENUES) {
-      if (rand() < .6) continue
-      if (d.park && x > d.park[0] && x < d.park[1] && z > d.park[2] && z < d.park[3]) continue
-      // North of the park the island narrows: no pools out over the river.
-      if (d.east != null && z > d.east) continue
-      const dye = d.street[Math.floor(rand()*d.street.length)]
-      const r = 92+111*rand()
-      const along = rand() < .48
-      paint(x,z,r*(along ? .66 : 1.27),r*(along ? 1.3 : .57),dye,1.35*d.level*(.18+.74*rand()))
-      if (rand() < .39) paint(x,z,along ? 25 : 93,along ? 166 : 23,dye,.62)
+  if (!bounds) {
+    const district = x => districts.findLast(d => x >= d.from)
+    for (const d of districts) for (const p of d.pools) paint(...p)
+    for (let x = area.x0+40; x < area.x1; x += STREETS) {
+      const d = district(x)
+      for (const z of AVENUES) {
+        if (rand() < .6) continue
+        if (d.park && x > d.park[0] && x < d.park[1] && z > d.park[2] && z < d.park[3]) continue
+        // North of the park the island narrows: no pools out over the river.
+        if (d.east != null && z > d.east) continue
+        const dye = d.street[Math.floor(rand()*d.street.length)]
+        const r = 92+111*rand()
+        const along = rand() < .48
+        paint(x,z,r*(along ? .66 : 1.27),r*(along ? 1.3 : .57),dye,1.35*d.level*(.18+.74*rand()))
+        if (rand() < .39) paint(x,z,along ? 25 : 93,along ? 166 : 23,dye,.62)
+      }
+    }
+  } else {
+    // Dynamic soft evening/night city glow pools spread across the entire city bbox.
+    const palette = [apricot,peach,rose,blue,cyan,violet]
+    const step = 220
+    paint(0,0,900,900,apricot,1.0)
+    paint(0,0,480,480,rose,.85)
+    for (let x = area.x0+step/2; x < area.x1; x += step) {
+      for (let z = area.z0+step/2; z < area.z1; z += step) {
+        if (rand() < .52) continue
+        const dist = Math.hypot(x,z)
+        const level = Math.max(.35,1.0-dist/Math.max(spanX,spanZ))
+        const dye = palette[Math.floor(rand()*palette.length)]
+        const r = 120+140*rand()
+        const along = rand() < .5
+        paint(x,z,r*(along ? .7 : 1.2),r*(along ? 1.2 : .7),dye,1.05*level*(.25+.7*rand()))
+      }
     }
   }
   const map = new DataTexture(ink,n,rows)
   map.magFilter = map.minFilter = LinearFilter
   map.name = 'Island light on haze'
   map.needsUpdate = true
-  return {map,centre:[cx,cz-span/2+rows*CELL/2],size:[span,rows*CELL]}
+  return {map,centre:[cx,cz-span/2+rows*cell/2],size:[span,rows*cell]}
 }
 
 // Give the atmosphere pass the island's plan (a capture build can keep the
 // old city's to compare: ?iplan=0).
-export function islandScatter(ctx) {
+export function islandScatter(ctx,bounds = null) {
   const off = typeof __CAPTURE__ !== 'undefined' && __CAPTURE__ && typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('iplan') === '0'
   if (off || !ctx.lightPlan) return null
-  const p = islandPlan()
+  const p = islandPlan(bounds)
   ctx.lightPlan(p.map,p.centre,p.size)
   return p
 }

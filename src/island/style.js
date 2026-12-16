@@ -5,6 +5,7 @@
 // knows any one building.
 import {WALKUP,PREWAR,SETBACK,MODERN,SUPERTALL,LOFT,CIVIC,HOUSING,SMALL} from './classify.js'
 import {skin} from './facade/curtain.js'
+import {cityTheme,cityProfile} from './theme.js'
 
 // Window types of the facade shader: atlas row, bay width, storey height,
 // aperture across and up, and the wall's surface kind.
@@ -107,11 +108,14 @@ export function style(b,band=4) {
   // is (scale.js lifts its lowest most): one built over 12 m is drawn as a
   // walk-up, in its brick with its windows, not as a blank painted block.
   const grown = f === SMALL && b.height > 12
-  const list = f === MODERN && type === 'suite' ? walls[HOUSING] : grown ? walls[WALKUP] : walls[f]
+  const theme = cityTheme()
+  const wallSet = theme?.walls ?? walls
+  const roofSet = theme?.roofs ?? roofs
+  const list = f === MODERN && type === 'suite' ? wallSet[HOUSING] : grown ? wallSet[WALKUP] : (wallSet[f] ?? walls[f])
   // Neighbourhood leans: warmer brick downtown and in the Village, paler
   // stone along the park and in Midtown.
   let pick = Math.floor(rnd()*list.length)
-  if ((band === 2 || band === 1) && f === PREWAR && rnd() < .5) pick = Math.floor(rnd()*3)+7
+  if (cityProfile().manhattan && (band === 2 || band === 1) && f === PREWAR && rnd() < .5) pick = Math.floor(rnd()*3)+7
   const color = list[pick]
   const shade = .84+.3*rnd()
   // Storeys from the data when it is plausible, else from the window type.
@@ -140,7 +144,7 @@ export function style(b,band=4) {
     yFill:yFill*(1+.05*(rnd()-.5)),
     kind:face,wall:sk?.spandrel != null ? dye(sk.spandrel) : dye(color,shade),
     trim:dye(glassy ? 0x8c9298 : color,glassy ? 1 : 1.14),
-    roof:dye(roofs[b.id%6]),roofKind:glassy && rnd() < .4 ? 'zinc' : 'tar',
+    roof:dye(roofSet[b.id%roofSet.length]),roofKind:glassy && rnd() < .4 ? 'zinc' : 'tar',
     coat:glassy ? warmCoat(rnd(),b.id) : [1,1,1,0],
     key:[b.id%17,b.id%31],seed:b.id%2371,
     cornice:(f === PREWAR || f === SETBACK || f === CIVIC || (f === WALKUP || grown) && b.height > 9 || f === LOFT && year && year < 1930) && rnd() < .92,

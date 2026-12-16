@@ -20,6 +20,9 @@ import {lightMedian,medianPieces} from './median.js'
 import {measureKerbs,walkSide,widthOf,STREET} from './streets.js'
 import {dressParks,PARK_KINDS} from '../park/dress.js'
 import {contains} from '../park/shapes.js'
+import {cityProfile} from '../theme.js'
+import {inside} from '../polygon.js'
+import {treeTone} from './trees.js'
 
 // The share of blocks with a steaming vent, by band.
 const steamy = [.18,.1,.1,.12,.22,.08,.05,.03]
@@ -38,7 +41,7 @@ export function records(t,heightAt = h => h) {
 
 // t: a decoded tile; bands: the index's bands; street: the street height.
 // plan: the island's street plan (../plan.js), for the city's lamps and signals.
-export function dressTile(t,bands,{street = -19.2,low = false,heightAt,suppressed = null,plan = null} = {}) {
+export function dressTile(t,bands,{street = -19.2,low = false,heightAt,suppressed = null,plan = null,parks = []} = {}) {
   const began = typeof performance === 'undefined' ? 0 : performance.now()
   const band = bandAt(bands,(t.i+.5)*TILE)
   const out = Object.fromEntries(KINDS.map(k => [k,new Instances()]))
@@ -100,7 +103,11 @@ export function dressTile(t,bands,{street = -19.2,low = false,heightAt,suppresse
   dressLots(streets,footprints,street,stream(10),out,shapes,{near,lit:stream(11)})
   lightMedian(medianPieces(t),street,stream(12),out,shapes)
   dressHighway(streets,band,street,stream(9),out,shapes)
-  dressParks(bounds,street,out,shapes)
+  if (cityProfile().manhattan) {
+    dressParks(bounds,street,out,shapes)
+  } else if (parks?.length) {
+    dressCityParks(parks,bounds,street,footprints,near,stream(16),out,shapes,low)
+  }
   const kinds = {}, extras = {}
   for (const k of KINDS) if (out[k].count) {
     kinds[k] = out[k].array()
@@ -110,9 +117,52 @@ export function dressTile(t,bands,{street = -19.2,low = false,heightAt,suppresse
     ms:typeof performance === 'undefined' ? 0 : performance.now()-began}
 }
 
+// Light organic grove + park lamps inside a world city's real Overture parks.
+function dressCityParks(parks,bounds,street,footprints,near,rnd,out,shapes,low) {
+  const [x0,z0,x1,z1] = bounds
+  const step = low ? 22 : 16
+  const onRoad = (x,z) => {
+    for (const s of near) {
+      const r = (s.width || 10)/2 + 3.5, p = s.points
+      for (let k = 0; k+3 < p.length; k += 2) {
+        const ax = p[k], az = p[k+1], dx = p[k+2]-ax, dz = p[k+3]-az, l2 = dx*dx+dz*dz || 1
+        const t = Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/l2))
+        if ((x-ax-dx*t)**2+(z-az-dz*t)**2 < r*r) return true
+      }
+    }
+    return false
+  }
+  const forms = [14,15,12,13,2,3], hues = [4,0,4,1,5,2]
+  for (const rings of parks) {
+    const r0 = rings?.[0]
+    if (!r0 || r0.length < 6) continue
+    let px0 = Infinity, pz0 = Infinity, px1 = -Infinity, pz1 = -Infinity
+    for (let k = 0; k < r0.length; k += 2) {
+      px0 = Math.min(px0,r0[k]); px1 = Math.max(px1,r0[k])
+      pz0 = Math.min(pz0,r0[k+1]); pz1 = Math.max(pz1,r0[k+1])
+    }
+    const sx0 = Math.max(x0,Math.floor(px0/step)*step), sx1 = Math.min(x1,px1)
+    const sz0 = Math.max(z0,Math.floor(pz0/step)*step), sz1 = Math.min(z1,pz1)
+    for (let gx = sx0; gx < sx1; gx += step) for (let gz = sz0; gz < sz1; gz += step) {
+      const x = gx+(rnd()-.5)*step*.75, z = gz+(rnd()-.5)*step*.75
+      if (x < x0 || x >= x1 || z < z0 || z >= z1) continue
+      if (rnd() > .55 || !inside(rings,x,z) || !footprints.clear(x,z,3.2) || onRoad(x,z)) continue
+      const form = forms[Math.floor(rnd()*forms.length)]
+      const hue = hues[Math.floor(rnd()*hues.length)]
+      const tall = 11+rnd()*9, w = .82+rnd()*.34
+      out.tree.push(x,street+.06,z,rnd()*6.283,w,tall,w,treeTone(form,hue,.93+rnd()*.14))
+      shapes.push(x,street+tall*.38,z,.6,tall*.76,.6,0,.3)
+      if (rnd() < .09) {
+        out['park-lamp'].push(x+3.5,street+.06,z,rnd()*6.283,1,1,1,0)
+        out.pool.push(x+3.5,street+.14,z,0,4.5,1,4.5,rnd())
+      }
+    }
+  }
+}
+
 // The seam's dresser: (tile, options) => {instances, colliders}.
-export function dresser(tile,{bands = [],heightAt,STREET = -19.2,low = false,suppressed = null,plan = null} = {}) {
-  const r = dressTile(tile,bands,{street:STREET,low,heightAt,suppressed,plan})
+export function dresser(tile,{bands = [],parks = [],heightAt,STREET = -19.2,low = false,suppressed = null,plan = null} = {}) {
+  const r = dressTile(tile,bands,{street:STREET,low,heightAt,suppressed,plan,parks})
   const colliders = []
   for (let k = 0; k < r.shapes.length; k += 8) colliders.push(Array.from(r.shapes.subarray(k,k+8)))
   return {instances:Object.entries(r.kinds).map(([kind,data]) => group(kind,data,STRIDE,r.extras[kind])),colliders}

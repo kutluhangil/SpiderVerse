@@ -26,6 +26,7 @@ import {closet} from './game/closet.js'
 import {webs,swatch} from './game/fiber/webs.js'
 import {racePanel} from './game/routes/panel.js'
 import {island,remember,linkedMap,mapName} from './map.js'
+import {loadStreamConfig} from './cities/registry.js'
 import {splitMode} from './island/perf/runs.js'
 import {earlyMode,androidPhone} from './island/perf/early.js'
 import {livePill,citySwitch,hold} from './game/live.js'
@@ -60,10 +61,8 @@ if(early?.drawn)report?.early(early.on?'on':'off')
 // its build.
 const islandModule=island?import('./island/index.js').then(m=>{if(early.on)m.hire(low);return m}):null
 const builder=island
-  ? islandModule.then(m=>m.island)
-  : mapName==='istanbul'
-    ? import('./istanbul/index.js').then(m=>m.istanbul)
-    : import('./world.js').then(m=>m.city)
+  ? Promise.all([islandModule,loadStreamConfig(mapName)]).then(([m,cfg])=>(ctx,prog)=>m.island(ctx,prog,cfg))
+  : import('./world.js').then(m=>m.city)
 
 function progress(value){
   const v=Math.max(Number(dial.getAttribute('aria-valuenow')),Math.round(value*100))
@@ -664,7 +663,7 @@ async function start(){
   // The figures' shadows from fewer triangles, now that loading is over:
   // in Manhattan, where the city's shade hides most of the difference, and
   // never in a capture, which must draw the same every time.
-  if(!proof&&mapName==='manhattan')figureShadows.begin()
+  if(!proof&&island)figureShadows.begin()
   // From here a shadow bake is small enough to go to the card in one piece
   // again (render/portions.js).
   ctx.portions=false

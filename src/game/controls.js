@@ -4,7 +4,7 @@ import { gamepad } from './input/gamepad.js'
 
 const shortcuts = {
   KeyP:'togglePause', Escape:'togglePause', Slash:'togglePause',
-  KeyR:'reset', KeyV:'reset', KeyF:'face', KeyT:'face', KeyH:'hide', KeyM:'toggleMusic'
+  KeyR:'reset', KeyV:'reset', KeyF:'face', KeyT:'face', KeyH:'hide', KeyM:'toggleMusic', KeyG:'photo'
 }
 const actions = {
   KeyE:'grip', Space:'jump', KeyQ:'dive', ControlLeft:'dive', ControlRight:'dive'
@@ -45,7 +45,7 @@ export function controls(canvas, config) {
   }
   // `assist` and `haptics` are a touch screen's two settings: the view that
   // looks after itself, and the pulse under a pressed button.
-  const state = { paused:false, sound:false, music:false, night:false, hide:false, boundary:false, summit:false,
+  const state = { paused:false, sound:false, music:false, night:false, hide:false, boundary:false, summit:false, comfort:false, fov:'normal',
     board:false, quality:'auto', assist:false, haptics:false }
   // The saved settings, so the first frame does not announce them.
   state.sound = !!config.sound?.on
@@ -125,8 +125,8 @@ export function controls(canvas, config) {
     let dirty = false
     for (const key in state) {
       if (next[key] === undefined) continue
-      // Every option is a switch except the graphics mode, which has a name.
-      const value = key === 'quality' ? next[key] : !!next[key]
+      // Every option is a switch except the graphics mode and the field of view, which have names.
+      const value = key === 'quality' || key === 'fov' ? next[key] : !!next[key]
       if (value === state[key]) continue
       state[key] = value
       dirty = true

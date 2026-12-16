@@ -64,11 +64,11 @@ test('the island start faces the first sphere',()=>{
   assert.ok(along>Math.cos(Math.PI/180),'facing '+yaw.toFixed(3)+', off by '+(Math.acos(Math.min(1,along))*180/Math.PI).toFixed(1)+' deg')
 })
 
-test('only the island turns the course on, and only the island hands over its course',()=>{
+test('only a streamed city turns the course on, handing over its own course or the island\'s',()=>{
   const source=readFileSync(new URL('../src/island/index.js',import.meta.url),'utf8')
   assert.doesNotMatch(source,/ctx\.course\s*=\s*false/)
   assert.match(source,/import \* as course from '\.\.\/game\/routes\/manhattan\.js'/)
-  assert.match(source,/choose\(course\)/)
+  assert.match(source,/choose\(cityConfig\?\.course \?\? course\)/)
   // The other city's page never carries the island's course: nothing it
   // loads names it, only the island's own module does.
   const chosen=readFileSync(new URL('../src/game/routes/chosen.js',import.meta.url),'utf8')

@@ -31,6 +31,8 @@ export const SETTINGS = [
   {do:'toggleNight', name:'Sky', choice:true,
     show:s=>({on:!!s.night, value:s.night?'Dusk':'Sunset', icon:s.night?'moon':'sun'})},
   {do:'quality', name:'Graphics', choice:true, show:s=>({value:title(s.quality||'auto'), icon:'gauge'})},
+  {do:'toggleComfort', name:'Comfort', label:'Motion comfort', show:onOff('comfort','calm','motion')},
+  {do:'cycleFov', name:'View', label:'Field of view', choice:true, show:s=>({value:title(s.fov||'normal'), icon:'wide'})},
   {do:'toggleAssist', name:'Assist', label:'Camera assist', only:['touch'], show:onOff('assist','auto','manual')},
   // One switch for the phone's pulse and the gamepad's rumble: shown where
   // the phone can vibrate (navigator.vibrate, which an iPhone lacks) or the
@@ -69,6 +71,7 @@ export function markup({signup=false, state={}, device={}, mode='keys'}={}) {
           <h2 id="pause-title">Paused</h2>
           ${button('resume','Resume','play','Esc')}
         </header>
+        <p class="pause-progress" hidden></p>
         <div class="actions">
           ${button('reset','Restart','reset','R')}
           ${button('board','Leaderboard','trophy','Tab')}

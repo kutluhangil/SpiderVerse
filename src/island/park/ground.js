@@ -14,7 +14,8 @@ import {plantPark,meadowRings,wallStretches,archBlocks,ARCH,WALL} from './plant.
 import {kinds} from '../dress/kit.js'
 import {features} from './features.js'
 import {addWalks} from './walks.js'
-import {hues} from '../../world/trees.js'
+import {hues as homeHues} from '../../world/trees.js'
+import {treeHues} from '../theme.js'
 
 // The home map's park colours: its turf and the meadow's longer grass;
 // the gravel of the walks and the darker setts along their edges.
@@ -104,6 +105,7 @@ const CELL = 20
 function canopy(chunks,y,material) {
   const b = new Batch()
   const tint = new Color()
+  const hues = treeHues() ?? homeHues
   for (const c of chunks) {
     // The chunk's crowns are a run of the index.
     const from = b.indexCount

@@ -28,7 +28,8 @@ import {commerce} from '../../world/manhattan/commerce.js'
 import {fresco as quarterFresco} from '../../world/manhattan/fresco.js'
 import {alleys} from '../../world/manhattan/alleys.js'
 import {cafe} from '../../world/manhattan/fixtures/cafe.js'
-import {cityProfile} from '../theme.js'
+import {cityProfile,fireEscapes,cityRoofs} from '../theme.js'
+import {dormers} from '../../world/borough/mint/roofs.js'
 import {WALKUP,LOFT,PREWAR} from '../classify.js'
 import {area,inside,reverse} from '../polygon.js'
 import {PARTY} from '../format.js'
@@ -200,6 +201,15 @@ export function tankRoof(b,rings,yaw) {
   const chance = b.family === WALKUP ? (real >= 12 && b.area > 90 ? .6 : 0) :
     b.family === PREWAR ? (real >= 16 && real < 110 ? .82 : 0) : old && real >= 14 ? .58 : .15
   return old && random((b.id ^ 0x5bd1e995) >>> 0)() < chance ? {f,u0,u1,v0,v1} : null
+}
+
+// Whether a building can wear a mansard (world/borough/mint/roofs.js):
+// one roof ring that its top mass covers almost exactly, so the zinc
+// slopes stand on its walls and never overhang the street.
+function mansard(o,top) {
+  const rings = o.tiers.at(-1).rings
+  if (rings.length !== 1 || top.w < 12 || top.d < 12) return false
+  return Math.abs(area(rings[0]))/(top.w*top.d) >= .93
 }
 
 // The tile's engine. add() each building of the families, then finish().
@@ -496,7 +506,8 @@ export function blockEngine({walls,direct,tiers,reach,plan = null,streetAt = () 
       for (const o of list) count.set(o.b.family,(count.get(o.b.family) ?? 0)+(o.b.area ?? 1))
       const family = [...count.entries()].sort((a,b) => b[1]-a[1])[0][0]
       const old = list.filter(o => !o.b.year || o.b.year < 1935).length*2 >= list.length
-      const each = old ? ESCAPES[family]?.[DENSE.has(local.site.band) ? 0 : 1] ?? .5 : .12
+      const each = (old ? ESCAPES[family]?.[DENSE.has(local.site.band) ? 0 : 1] ?? .5 : .12)*fireEscapes()
+      if (!each) continue
       const from = p.draws.length
       iron(Object.create(p,{masses:{value:list.flatMap(o => o.masses)},
         seed:{value:(list[0].b.id*2246822519) >>> 0},
@@ -530,6 +541,7 @@ export function blockEngine({walls,direct,tiers,reach,plan = null,streetAt = () 
       const one = Object.create(p,{masses:{value:o.masses},seed:{value:(o.b.id*2246822519) >>> 0}})
       const top = o.masses.at(-1)
       if (!o.roofOnly && (o.box = tankRoof(o.b,o.tiers.at(-1).rings,o.st.yaw ?? 0))) timber(p,o,top,local)
+      else if (!o.roofOnly && cityRoofs() === 'mansard' && mansard(o,top)) dormers(one,top)
       else if (QUARTER.has(local.site.band)) rooftops(one)
       else attic(one)
     }

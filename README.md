@@ -1,152 +1,198 @@
 <div align="center">
 
-# 🕷️ SPIDERVERSE
+<img src="docs/media/hero.svg" width="100%" alt="SpiderVerse — a painterly open-world web-swinging game across 13 world cities">
 
-**Gün batımında boyanmış gökdelenler arasında ağla sallan — 13 Dünya Şehri, Manhattan Kalitesinde Tile Streaming.**
+[![Three.js](https://img.shields.io/badge/Three.js-0.180-e2384d?style=for-the-badge&logo=threedotjs&logoColor=white&labelColor=0c091c)](https://threejs.org/)
+[![WebGL 2](https://img.shields.io/badge/WebGL_2-painterly_shaders-ffd23f?style=for-the-badge&labelColor=0c091c)](#how-a-city-is-drawn)
+[![Cities](https://img.shields.io/badge/cities-13_playable-3de0ff?style=for-the-badge&labelColor=0c091c)](#thirteen-cities)
+[![License](https://img.shields.io/badge/license-MIT-e2384d?style=for-the-badge&labelColor=0c091c)](LICENSE)
 
-[![Three.js](https://img.shields.io/badge/Three.js-0.180-e63946?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
-[![WebGL 2](https://img.shields.io/badge/WebGL_2-Painterly_Shaders-1d3557?style=for-the-badge)](https://www.khronos.org/webgl/)
-[![13 World Cities](https://img.shields.io/badge/World_Cities-13_Playable-e76f51?style=for-the-badge)](#13-oynanabilir-dünya-şehri)
-[![8 Characters](https://img.shields.io/badge/Characters-8_Spider--Verse-e63946?style=for-the-badge)](#8-oynanabilir-karakter)
-[![PS5 DualSense](https://img.shields.io/badge/PS5_DualSense-Spider--Man_Layout-003791?style=for-the-badge&logo=playstation&logoColor=white)](#gamepad-kontrolleri-ps5-dualsense--xbox)
-[![Xbox Controller](https://img.shields.io/badge/Xbox_Gamepad-Analog_+_Rumble-107C10?style=for-the-badge&logo=xbox&logoColor=white)](#gamepad-kontrolleri-ps5-dualsense--xbox)
-[![License: MIT](https://img.shields.io/badge/License-MIT-f4a261?style=for-the-badge)](LICENSE)
+*An open-world web-swinging game that runs in the browser at 60 FPS.*<br>
+*Thirteen real cities, built from open 3D building data and painted like a comic at sunset.*
 
-*Tarayıcıda 60 FPS çalışan açık dünya, çizgi-roman / boyanmış gün batımı atmosferli 3. şahıs ağ sallanma ve parkur oyunu.*
+<img src="docs/media/shot-manhattan.webp" width="100%" alt="Swinging over Manhattan with a THWIP! and a ×2 combo">
 
 </div>
 
----
+<img src="docs/media/divider.svg" width="100%" alt="">
 
-## 🕸️ Hakkında
+## What if every city was a page from the same comic?
 
-**SpiderVerse**, dünyanın 13 farklı metropolünde gerçek coğrafi 3B bina poligonları arasında serbestçe ağ atıp sallanabildiğin, duvarlarda koşabildiğin, köşelerden ivmeyle savrulabildiğin ve zamana karşı yarışabildiğin açık kaynaklı bir WebGL 2 oyunudur.
+SpiderVerse drops you on the tallest roof of a real city and hands you a web line. Manhattan, Istanbul, Tokyo, Paris, Dubai, London and seven more are built from public 3D building data, streamed around you in 256 m tiles, and drawn with the same ink, halftone and misprint passes. Each city keeps its own look: Tokyo leans into manga screentone and neon, London into crosshatching, Paris into watercolour haze.
 
-Tüm dünya şehirleri aynı **Web Worker 256 m karo akış (tile-streaming)** motorunu, 3 kademeli cephe LOD sistemini (`coarse / mid / fine`), gerçek `plan.json` yol/kavşak/kaldırım/trafik/yaya ağlarını, şehre özgü taksi & otobüs renklerini, boyanmış gün batımı suyunu (`river.js`), uzak ufuk şehir halkasını (`backdrop.json`), özel 3B simge yapıları, 8 oynanabilir Spider-Verse karakterini ve tam analog **PS5 DualSense / Xbox** kontrolcü desteğini paylaşır.
+The swinging is physics, not canned animation. The line is a real constraint, momentum carries through every release, and walls, ledges and vaults all come from the same motor. On top of that sit a timed race in every city, a style combo, twenty lost sketch pages per city and a photo mode.
 
-> Projenin orijinal kaynaktan nasıl alındığı, REA analiz süreci, kullanılan tüm açık 3B veri kaynakları ve faz faz geliştirme planı için: **[DEVELOPMENT.md](DEVELOPMENT.md)**.
+> Everything you see and hear is made in code: the shaders, the city dressing, the score and the city sounds. No stock textures, no sample packs.
 
----
+<table>
+<tr>
+<td width="33%"><img src="docs/media/shot-tokyo.webp" alt="Racing through Shinjuku"></td>
+<td width="33%"><img src="docs/media/shot-paris.webp" alt="Paris from the top of the Eiffel Tower"></td>
+<td width="33%"><img src="docs/media/shot-istanbul.webp" alt="Istanbul from the top of Istanbul Sapphire"></td>
+</tr>
+<tr>
+<td><code>?map=tokyo</code> · the Shinjuku Sky Run</td>
+<td><code>?map=paris</code> · the start, on the Eiffel Tower</td>
+<td><code>?map=istanbul</code> · Levent from Istanbul Sapphire</td>
+</tr>
+<tr>
+<td><img src="docs/media/shot-dubai.webp" alt="Dubai from the Burj Khalifa"></td>
+<td><img src="docs/media/shot-photo.webp" alt="A photo-mode frame from Tokyo"></td>
+<td><img src="docs/media/shot-manhattan.webp" alt="A combo in progress over Manhattan"></td>
+</tr>
+<tr>
+<td><code>?map=dubai</code> · the start, on the Burj Khalifa</td>
+<td><kbd>G</kbd> · a photo-mode frame, saved as PNG</td>
+<td><code>?map=manhattan</code> · a combo in progress</td>
+</tr>
+</table>
 
-## 🦸 8 Oynanabilir Karakter
+<img src="docs/media/divider.svg" width="100%" alt="">
 
-Duraklat menüsündeki **Character** panelinden dilediğin an karakter, kostüm rengi ve ağ ipi rengi değiştirebilirsin:
+## Features
 
-- **Rook** — Orijinal ana karakter (kulaklıklı sokak tarzı, 6 kıyafet paleti)
-- **Spider-Man** — Klasik kırmızı-lacivert dar kostüm, analitik siyah ağ, göğüs/sırt örümcek amblemi, bilek ağ-atıcıları, dinamik beyaz lensler
-- **Miles** — Siyah-kırmızı örümcek maskesi + beyaz lensler, kapüşonlu sokak ceketi, sırtta sprey grafiti örümcek, 6 kıyafet paleti
-- **Gwen** — Ghost-Spider; 3B pembe ağ astarlı beyaz kapüşon, beyaz-siyah-pembe kostüm, elektrik turkuaz şeritler & bale-sneaker
-- **Symbiote** — Kaslı simsiyah likit-parlak kostüm, göğüs/sırta sarılan dev beyaz örümcek, el sırtı beyaz yamalar, büyük keskin beyaz lensler
-- **2099** — Kobalt-lacivert & parlayan kızıl fütüristik kostüm, kızıl kafatası-örümcek, kırmızı V-lensler, 3B ön kol bıçakları & sırt ağ-pelerin
-- **Atlas** — Özgün erkek karakter; kıvırcık koyu saç, kısa bakımlı sakal, altın halka küpe, sırtta altın pusula grafitisi, 6 kıyafet paleti
-- **Sora** — Özgün kadın karakter; gümüş-lavanta katlı bob saç, alında 3B pilot gözlüğü, sırtta neon origami vinç, 6 kıyafet paleti
+| | |
+| :--- | :--- |
+| **13 cities** | Manhattan, Sunset City, Istanbul, Tokyo, Paris, Rotterdam, Amsterdam, Frankfurt, Berlin, Chicago, Hong Kong, Dubai and London, each with a race and a landmark start. |
+| **8 heroes** | Spider-Man, Miles, Gwen, Symbiote and 2099, plus Rook, Atlas and Sora. Change hero, suit colour and web colour from the pause menu. |
+| **Swing physics** | Rope constraint, wall runs, wall kicks, vaults, dives and zip to point. Tricks (flips, twists, barrel rolls) are picked from your speed and height. |
+| **Style combo** | Swings, wall runs, vaults, dives, tricks and long flights chain into a score. The multiplier climbs every two moves, up to ×10. Half a second on the ground banks it. The best chain per city is kept. |
+| **Sketch pages** | Twenty per city along the race route, each under a thin column of light. Found pages stay found in this browser. |
+| **Photo mode** | <kbd>G</kbd> saves the current frame in a comic-panel border with the city's name and the date. <kbd>H</kbd> hides the HUD. |
+| **Comic look** | Ink outlines, halftone, crosshatching, misprint offset, speed lines, impact panels, and animation on twos for the hero. |
+| **City styles** | Each city has its own preset over the shared look, its own tree palette and its own facade and roof rules. Paris gets zinc mansards and no fire escapes. |
+| **Sound words** | THWIP! on a fast catch, THUD! and WHAM! on hard landings, WHOOSH! on a dive. Never more than one a second. |
+| **Music that follows you** | A synthesised score with a layer that rises with height and speed, and drums that come in with your flow. |
+| **City sounds** | A ferry horn and gulls in Istanbul, a crossing chime in Tokyo, a tower bell in London, an accordion in Paris. All synthesised live in Web Audio. |
+| **Races and courses** | A timed race in every city, a leaderboard, and a course maker to build and share your own. |
+| **Gamepad** | DualSense and Xbox with analog curves and dual rumble, laid out like Marvel's Spider-Man on PS5. |
+| **Comfort settings** | A Comfort switch steadies the speed-driven field of view and turns off speed lines, bursts and sound words. Field of view: Narrow, Normal or Wide. |
+| **Touch** | Plays on phones and tablets, with an optional camera assist. |
+| **Rift transition** | Switching city tears the screen in red and cyan bands before the next city loads. |
 
----
+<img src="docs/media/divider.svg" width="100%" alt="">
 
-## 🌍 13 Oynanabilir Dünya Şehri
+## Thirteen cities
 
-Sağ üstteki şehir seçiciden veya `?map=<şehir>` adresiyle dilediğin an geçiş yapabilirsin (`data/cities` toplam **46 MB**):
+Pick a city from the selector at the top right, or open `?map=<name>`.
 
-| Şehir | Veri Kaynağı & Gerçek Yükseklik | Canlı Yaşam (Araç / Park / Yaya Bloğu) | Başlangıç Zirvesi, Özel 3B Anıtlar & Yarış |
+| City | Building data | Start | Race |
 | :--- | :--- | :--- | :--- |
-| **🗽 New York — Manhattan** | NYC Open Data (Footprints + PLUTO + Shoreline + Parks) | Tam yerel trafik, yaya & nehir | Empire State (443 m) · *Island Run* |
-| **🌉 Sunset City** | Brooklyn esintili gün batımı şehri, asma köprü, tren | Tam yerel trafik, yaya & nehir | Gökdelen Zirvesi · *Summit Run* |
-| **🇹🇷 İstanbul — Levent · Maslak · Boğaz** | Overture + TUM GBA LoD1 (`48.965` bina, **%57.4** gerçek) | `28.522` / `43.268` / `1.324` (sarı taksiler) | **Istanbul Sapphire (261 m)** · 15 Temmuz Şehitler Köprüsü · *Büyükdere Run* |
-| **🇯🇵 Tokyo — Shinjuku · Shibuya · Roppongi** | Japonya MLIT **PLATEAU** (`44.465`) + GBA + Overture (`98.897` bina, **%96.0** gerçek) | `37.742` / `46.878` / `1.229` | **TMG İkiz Kuleler (258 m)** · Tokyo Tower (333 m), Cocoon Tower · *Shinjuku Sky Run* |
-| **🇫🇷 Paris — Eyfel · Champs-Élysées · La Défense** | Fransa **IGN BD TOPO V3** (`51.608`) + GBA + Overture (`56.057` bina, **%97.8** gerçek, 1:1) | `23.079` / `90.980` / `1.836` | **Eyfel Kulesi (330 m)** · Arc de Triomphe, Grande Arche, Tour First · *Eiffel to La Defense* |
-| **🇳🇱 Rotterdam — Manhattan on the Maas** | Hollanda **3DBAG LoD2.2** (`22.985`) + Overture (`19.689` bina, **%96.7** gerçek, 1:1) | `10.005` / `31.848` / `692` | **De Zalmhaventoren (215 m)** · Erasmusbrug (139 m), De Rotterdam · *Maas & Erasmus Run* |
-| **🇳🇱 Amsterdam — Zuidas & Kanallar** | Hollanda **3DBAG LoD2.2** (`53.166`) + Overture (`49.597` bina, **%98.6** gerçek, 1:1) | `16.318` / `54.602` / `1.257` | **Ito Tower (120 m)** · Rembrandttoren, A'DAM Toren · *Zuidas & Canals Run* |
-| **🇩🇪 Frankfurt — Mainhattan Skyline** | Overture + TUM GBA LoD1 (`19.351` bina, **%95.6** gerçek, 1:1) | `9.117` / `31.106` / `636` (bej taksiler) | **Commerzbank Tower (298 m)** · Messeturm, Main Tower, ECB · *Mainhattan Skyline Run* |
-| **🇩🇪 Berlin — Mitte · Potsdamer Platz** | Overture + TUM GBA LoD1 (`14.232` bina, **%98.6** gerçek, 1:1) | `13.359` / `37.699` / `606` (bej taksiler) | **Berliner Fernsehturm (368 m)** · Brandenburg Kapısı, Kollhoff-Tower · *Spree & Mitte Run* |
-| **🇺🇸 Chicago — The Loop & Willis Tower** | Overture + TUM GBA LoD1 (`6.806` bina, **%93.1** gerçek) | `12.358` / `30.398` / `602` | **Willis Tower (470 m)** · Hancock Center, Trump Tower · *Loop & River Run* |
-| **🇭🇰 Hong Kong — Central & Victoria Harbour** | Overture + TUM GBA LoD1 (`8.472` bina, **%86.1** gerçek) | `11.647` / `23.023` / `389` (kırmızı taksiler) | **Two IFC (418 m)** · ICC (484 m), Bank of China, Central Plaza · *Victoria Harbour Run* |
-| **🇦🇪 Dubai — Burj Khalifa & Downtown** | Overture + TUM GBA LoD1 (`10.074` bina, **%50.7** gerçek, 1:1) | `12.138` / `29.001` / `376` | **Burj Khalifa (828 m)** · Emirates Towers, Museum of the Future · *Burj & Sheikh Zayed Run* |
-| **🇬🇧 London — City · The Shard · Canary Wharf** | Overture + TUM GBA LoD1 (`17.700` bina, **%93.2** gerçek, 1:1) | `17.682` / `21.576` / `553` (siyah taksiler) | **22 Bishopsgate (292 m)** · The Shard (310 m), Tower Bridge, Gherkin, Leadenhall, One Canada Sq · *City & Thames Run* |
+| New York — Manhattan | NYC Open Data | Empire State Building | Island Run |
+| Sunset City | Hand-built | Summit tower | Summit Run |
+| Istanbul — Levent · Maslak · Bosphorus | Overture + TUM GBA | Istanbul Sapphire | Buyukdere Run |
+| Tokyo — Shinjuku · Shibuya · Roppongi | MLIT PLATEAU + GBA + Overture | Tokyo Metropolitan Government Building | Shinjuku Sky Run |
+| Paris — Eiffel · Champs-Élysées · La Défense | IGN BD TOPO V3 + GBA + Overture | Eiffel Tower | Eiffel to La Defense |
+| Rotterdam | 3DBAG LoD2.2 + Overture | De Zalmhaventoren | Maas & Erasmus Run |
+| Amsterdam — Zuidas & canals | 3DBAG LoD2.2 + Overture | Ito Tower | Zuidas & Canals Run |
+| Frankfurt — Mainhattan | Overture + TUM GBA | Commerzbank Tower | Mainhattan Skyline Run |
+| Berlin — Mitte · Potsdamer Platz | Overture + TUM GBA | Fernsehturm | Spree & Mitte Run |
+| Chicago — The Loop | Overture + TUM GBA | Willis Tower | Loop & River Run |
+| Hong Kong — Central | Overture + TUM GBA | Two IFC | Victoria Harbour Run |
+| Dubai — Downtown | Overture + TUM GBA | Burj Khalifa | Burj & Sheikh Zayed Run |
+| London — City · Canary Wharf | Overture + TUM GBA | 22 Bishopsgate | City & Thames Run |
 
----
+<img src="docs/media/divider.svg" width="100%" alt="">
 
-## 🎮 Gamepad Kontrolleri (PS5 DualSense & Xbox)
+## How a city is drawn
 
-Oyun bağlı kontrolcüyü otomatik tanır (**PS5 DualSense** veya **Xbox Wireless Controller**), ekrandaki tuş ipuçlarını kontrolcüye göre günceller ve **PS5 *Marvel's Spider-Man*** tuş dizilimini kullanır.
+```mermaid
+flowchart LR
+  D[(data/cities<br/>tiles · plan · skyline)] --> W[Web Workers<br/>256 m tiles]
+  T[theme.js<br/>trees · facades · roofs] --> W
+  W --> F[Facade kits<br/>coarse · mid · fine]
+  F --> S[Scene]
+  P[Swing motor<br/>rope · walls · vaults] --> S
+  S --> L[look.js<br/>ink · halftone · hatch · misprint]
+  C[looks.js<br/>city preset] --> L
+  L --> O[Frame at 60 FPS]
+```
 
-### Analog & Titreşim (Dual-Rumble)
-- **360° Analog Hareket:** Sol analogu hafif ittiğinde yürür, tam ittiğinde koşar; `R2` / `RT` basılı tutulduğunda parkur sprintine geçer.
-- **Hassas Analog Kamera:** Sağ analogda radyal ölü bölge ve karesel hassasiyet eğrisi.
-- **Çift Motorlu Titreşim (`dual-rumble` + `hapticActuators`):** Ağ yakalama, yüksek G salınım gerilimi, köşe savrulması, *Web Zip / Point Launch*, yüksek hızlı dalış rüzgârı, duvar koşusu adımları ve sert iniş darbelerinde hız/gerilim duyarlı titreşim.
+- **Streaming.** The city is cut into 256 m tiles. Web Workers build the tiles around you first, then the rest of the city and a far skyline ring.
+- **One look, many cities.** `src/render/look.js` holds the comic passes. `src/cities/looks.js` scales them per city, so Tokyo's screentone and London's hatching come from the same shader.
+- **Dressing by rule.** `src/island/theme.js` sets each city's tree colours, facade districts, fire-escape rate and roof style. The same rules run on the main thread and in the workers.
+- **Measured.** First playable frame on an Apple M6 in Chrome with an empty cache: Dubai 1.7 s, Istanbul 2.3–2.8 s, Paris 2.6 s, Manhattan 3.6–4.4 s. Manhattan, Paris and Hong Kong average 60 FPS, with a 1% low of 57.
 
-| Hareket | PS5 DualSense | Xbox Controller | Klavye & Fare |
+<img src="docs/media/divider.svg" width="100%" alt="">
+
+## Controls
+
+| Action | Keyboard & mouse | PS5 DualSense | Xbox |
 | :--- | :--- | :--- | :--- |
-| **Hareket (Analog)** | Sol Analog | Sol Analog | `WASD` (`C` yürü) |
-| **Kamera** | Sağ Analog | Sağ Analog | Fare / Yön Tuşları |
-| **Ağla Sallan / Parkur Sprint** | `R2` (basılı tut) | `RT` (basılı tut) | `E` (sallan) · `Shift` (koş) |
-| **Zıpla / Duvar Tekmesi / Havada Zip** | `×` (Çarpı) | `A` | `Space` |
-| **Zip to Point (Noktaya Çekiş)** | `L2 + R2` veya `△` / `□` | `LT + RT` veya `Y` / `X` | Havada `Space` |
-| **Dalış (Hız Kazan)** | `L3` (Sol Analog basılı) veya `○` | `LS` (Sol Analog basılı) veya `B` | `Q` veya `Ctrl` |
-| **Sonraki Hedefe Dön (Spider-Sense)** | `R3` (Sağ Analog tık) | `RS` (Sağ Analog tık) | `F` veya `T` |
-| **Kamera Yakınlaştır / Uzaklaştır** | `L1` / `R1` | `LB` / `RB` | Fare Tekerleği |
-| **Duraklat / Menü** | `Options` | `Menu` | `Esc` / `P` |
-| **Zirveden Yeniden Başlat** | `Create` / `Touchpad` | `View` | `R` |
+| Move | <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> (<kbd>C</kbd> to walk) | Left stick | Left stick |
+| Look | Mouse or arrow keys | Right stick | Right stick |
+| Swing · sprint | <kbd>E</kbd> (hold) · <kbd>Shift</kbd> | R2 (hold) | RT (hold) |
+| Jump · wall kick · air zip | <kbd>Space</kbd> | × | A |
+| Zip to point | <kbd>Space</kbd> in the air | L2 + R2, △ or □ | LT + RT, Y or X |
+| Dive | <kbd>Q</kbd> or <kbd>Ctrl</kbd> | L3 or ○ | LS or B |
+| Face the next checkpoint | <kbd>F</kbd> or <kbd>T</kbd> | R3 | RS |
+| Zoom | Mouse wheel | L1 / R1 | LB / RB |
+| Photo | <kbd>G</kbd> | | |
+| Hide HUD · music | <kbd>H</kbd> · <kbd>M</kbd> | | |
+| Restart from the top | <kbd>R</kbd> | Create or touchpad | View |
+| Pause | <kbd>Esc</kbd> or <kbd>P</kbd> | Options | Menu |
 
----
+<img src="docs/media/divider.svg" width="100%" alt="">
 
-## 🛠️ Kurulum ve Çalıştırma
+## Türkçe özet
 
-### Gereksinimler
-- **Node.js 24+** ve `npm`
-- **FFmpeg** (`libmp3lame` destekli — oyun ses sentezi için)
-- **Blender 5.2+** ve **ImageMagick** (yalnızca 3B karakter `.glb` modelini sıfırdan üretirken)
-- **DuckDB 2.0+** (`spatial` + `httpfs` — yeni dünya şehirlerini Overture Maps / PLATEAU'dan çekerken)
+SpiderVerse, tarayıcıda 60 FPS çalışan açık dünya bir ağ sallanma oyunu. Manhattan, İstanbul, Tokyo, Paris, Dubai ve Londra dahil 13 gerçek şehir, açık 3B bina verisinden kuruluyor ve gün batımında boyanmış bir çizgi roman gibi çiziliyor. Her şehrin kendine özgü çizim stili, ağaç renkleri, cephe ve çatı kuralları, sesleri ve bir yarışı var. Havada art arda yapılan hareketler combo puanı topluyor, her şehirde 20 kayıp eskiz sayfası bekliyor, G tuşu çerçeveli bir fotoğraf kaydediyor. Spider-Man, Miles, Gwen, Symbiote ve 2099 dahil 8 karakter oynanabiliyor; PS5 ve Xbox kolları destekleniyor. Kâr amacı gütmeyen bir hayran projesi; Marvel ya da Sony ile bir bağı yok.
 
-### 1. Bağımlılıkları kur
+<img src="docs/media/divider.svg" width="100%" alt="">
+
+## Development
+
+Needs Node.js 24+, and FFmpeg with `libmp3lame` for the sound build.
 
 ```bash
 npm ci
+npm run pack            # sky paintings and the compressed hero into out/pack.bin
+npm run sound           # synthesise the score and street sounds into out/sound/
+npm run dev             # build, then serve on http://127.0.0.1:4173 with a local SQLite board
+npm run test:activity   # 660 unit tests in 112 files
+npm run capture         # a build for stills: open ?proof&map=<city> and use window.study
 ```
 
-### 2. 3B karakter modelini üret (`out/scans/Carla.glb`)
+The local server (`scripts/serve.mjs`) sends text files with Brotli or gzip and caches hashed assets for a year. `--db out/local/play.sqlite` keeps the leaderboard between runs.
 
-[Renderpeople Free 3D People](https://renderpeople.com/free-3d-people/) sayfasından `rp_carla_rigged_001_FBX.zip` ve `rp_nathan_animated_003_walking_FBX.zip` arşivlerini `assets/renderpeople/` içine koyun ve çalıştırın:
+Adding a city takes a preset in `tools/cities/presets/` and three commands:
 
 ```bash
-mkdir -p out/scans
-blender -b -noaudio -t 4 --factory-startup --disable-autoexec --python-exit-code 1 \
-  -P scripts/rig.py -- assets/renderpeople out/scans
+node tools/cities/fetch-overture.mjs tools/cities/presets/<city>.json
+CITY_RAW=assets/city-raw/<city> node tools/cities/compile.mjs --out data/cities/<city>
+node tools/cities/verify-city.mjs data/cities/<city>
 ```
 
-### 3. Paketle, sesleri üret ve çalıştır
-
-```bash
-npm run pack    # Gökyüzü resimleri ve sıkıştırılmış karakteri out/pack.bin içine paketler
-npm run sound   # FFmpeg ile rooftops.mp3 ve crossings.mp3 üretir
-npm run build   # Üretim derlemesini out/build altına yazar
-npm run preview # http://127.0.0.1:4173/ üzerinde yerel sunucuyu başlatır
+```
+src/
+  cities/        city registry, landmarks, per-city look presets
+  island/        tile workers, facades, trees and parks, city theme rules
+  game/          motor, camera, races, combo, sketch pages, input and menus
+  player/        hero rigs, outfits, acrobatics, animation on twos
+  render/        comic passes, sound words, sky and water
+  sound/         score cues and live city accents
+data/cities/     tiles, street plans and skylines for the data-built cities
+tools/cities/    fetch and compile pipelines (Overture, PLATEAU, IGN, 3DBAG)
+test/            node --test suites
+docs/            development plan, city plan, media
 ```
 
-### Yeni Bir Dünya Şehri Üretmek (Tek Komutluk Boru Hattı)
+Development notes and the phase plan, in Turkish: [`DEVELOPMENT.md`](DEVELOPMENT.md) and [`docs/GELISTIRME-PLANI.md`](docs/GELISTIRME-PLANI.md).
 
-`tools/cities/presets/<şehir>.json` dosyası tanımlayıp şu 3 adımla Manhattan kalitesinde karo seti üretebilirsiniz:
+<img src="docs/media/divider.svg" width="100%" alt="">
 
-```bash
-node tools/cities/fetch-overture.mjs tools/cities/presets/<şehir>.json
-CITY_RAW=assets/city-raw/<şehir> node tools/cities/compile.mjs --out data/cities/<şehir>
-node tools/cities/verify-city.mjs data/cities/<şehir>
-```
+## Credits
 
-Özel resmi zenginleştiriciler: `tools/cities/fetch-tokyo.mjs` (Project PLATEAU), `tools/cities/fetch-paris.mjs` (IGN BD TOPO V3), `tools/cities/fetch-3dbag.mjs` (Hollanda 3DBAG).
+- **Engine, Manhattan and Sunset City:** built on [earthtojake/swingverse](https://github.com/earthtojake/swingverse), © 2026 Thompson Labs LLC, MIT.
+- **Buildings, streets, parks and shorelines:** [Overture Maps Foundation](https://overturemaps.org/) and © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- **Heights:** TU Munich [GlobalBuildingAtlas LoD1](https://source.coop/tge-labs/globalbuildingatlas-lod1).
+- **Tokyo:** MLIT [Project PLATEAU](https://www.mlit.go.jp/plateau/). **Paris:** [IGN BD TOPO V3](https://geoservices.ign.fr/). **Rotterdam and Amsterdam:** [3DBAG](https://3dbag.nl/) (TU Delft / Kadaster, CC BY 4.0). **Manhattan:** [NYC Open Data](https://opendata.cityofnewyork.us/).
+- **Extra hero base meshes:** [MakeHuman MPFB 2](https://github.com/makehumancommunity/mpfb2) (CC0) and [ICT-FaceKit](https://github.com/ICT-VGL/ICT-FaceKit) (MIT).
 
----
+> **Fan project.** SpiderVerse is a free, non-commercial fan project. It is not affiliated with, endorsed by or sponsored by Marvel, Sony Pictures or Insomniac Games. Spider-Man and related characters belong to their owners.
 
-## 🙏 Esinlenme ve Lisans
+<br>
 
-Bu proje, [earthtojake/swingverse](https://github.com/earthtojake/swingverse) (Copyright © 2026 Thompson Labs LLC, **MIT Lisansı**) açık kaynak projesinden esinlenilmiş ve onun Three.js / WebGL 2 boyanmış şehir + tile-streaming + fizik altyapısı temel alınarak çoklu dünya şehirleri ve konsol deneyimiyle yeniden yorumlanmıştır.
+<a href="https://github.com/kutluhangil"><img src="docs/media/signature.svg" width="100%" alt="Built by kutluhangil"></a>
 
-- **Temel motor, Manhattan & Sunset City:** [earthtojake/swingverse](https://github.com/earthtojake/swingverse) (MIT)
-- **Geliştirme günlüğü & kaynak haritası:** [DEVELOPMENT.md](DEVELOPMENT.md)
-- **Ek karakter temel mesh'leri:** [MakeHuman MPFB 2](https://github.com/makehumancommunity/mpfb2) (CC0 1.0) & [ICT-FaceKit](https://github.com/ICT-VGL/ICT-FaceKit) (MIT)
-- **Küresel bina, sokak, park ve kıyı verileri:** [Overture Maps Foundation](https://overturemaps.org/) (ODbL / CDLA-Permissive-2.0) & © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcıları
-- **Küresel uydu LoD1 yükseklikleri:** TU Munich [GlobalBuildingAtlas LoD1](https://source.coop/tge-labs/globalbuildingatlas-lod1)
-- **Tokyo:** Japonya MLIT [Project PLATEAU](https://www.mlit.go.jp/plateau/)
-- **Paris:** Fransa [IGN Géoplateforme BD TOPO V3](https://geoservices.ign.fr/)
-- **Rotterdam & Amsterdam:** Hollanda [3DBAG v20250903 LoD2.2](https://3dbag.nl/) (TU Delft / Kadaster, CC BY 4.0)
-- **Manhattan:** [NYC Open Data](https://opendata.cityofnewyork.us/)
-- **Lisans:** [LICENSE](LICENSE) (MIT)
+<sub>MIT licensed, see <a href="LICENSE">LICENSE</a>. The combo score, page count and city in the banner are invented for the illustration.</sub>

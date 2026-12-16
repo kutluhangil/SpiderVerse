@@ -94,11 +94,11 @@ test('each setting shows only to the players it is for, where the device can do 
   assert.deepEqual(SETTINGS.filter(s=>/sound|music|effects/i.test(s.do)).map(s=>s.do),['toggleSound'])
   // What each player is offered with everything the device can do.
   const shown = (mode, device) => SETTINGS.filter(s=>offered(s,mode,device)).map(s=>s.name)
-  assert.deepEqual(shown('touch',everything),['Sound','Sky','Graphics','Assist','Vibrate'])
-  assert.deepEqual(shown('touch',{pulse:false, fullscreen:true}),['Sound','Sky','Graphics','Assist'])
-  assert.deepEqual(shown('keys',{...everything, rumble:true}),['Sound','Sky','Graphics','Fullscreen'])
-  assert.deepEqual(shown('controller',{...everything, rumble:true}),['Sound','Sky','Graphics','Vibrate','Fullscreen'])
-  assert.deepEqual(shown('controller',{...everything, rumble:false}),['Sound','Sky','Graphics','Fullscreen'])
+  assert.deepEqual(shown('touch',everything),['Sound','Sky','Graphics','Comfort','View','Assist','Vibrate'])
+  assert.deepEqual(shown('touch',{pulse:false, fullscreen:true}),['Sound','Sky','Graphics','Comfort','View','Assist'])
+  assert.deepEqual(shown('keys',{...everything, rumble:true}),['Sound','Sky','Graphics','Comfort','View','Fullscreen'])
+  assert.deepEqual(shown('controller',{...everything, rumble:true}),['Sound','Sky','Graphics','Comfort','View','Vibrate','Fullscreen'])
+  assert.deepEqual(shown('controller',{...everything, rumble:false}),['Sound','Sky','Graphics','Comfort','View','Fullscreen'])
   // The card starts as the first player sees it.
   const hidden = (card, name) => new RegExp('data-do="'+name+'"[^>]* hidden>').test(card)
   const keys = markup({state:{}, device:everything, mode:'keys'})
@@ -131,11 +131,11 @@ test('the menu lists no controls: they are on the strip at the start',()=>{
   assert.doesNotMatch(css,/\.ink-controls \.(guide|extra|more)\b/)
 })
 
-test('the credit ends the card: Made with RenderBoy, and the game\'s source beside it',()=>{
+test('the credit ends the card: who made it, and the game\'s source beside it',()=>{
   const line = html.slice(html.indexOf('class="credit"'))
   const links = [...line.matchAll(/<a ([^>]*)>(.*?)<\/a>/g)].map(([,attrs,inner])=>[attrs.match(/href="([^"]+)"/)[1],inner.replace(/<[^>]+>/g,''),attrs])
   assert.deepEqual(links.map(([href,text])=>[href,text]),
-    [['https://renderboy.dev/?ref=swingverse','Made with RenderBoy'],['https://github.com/earthtojake/swingverse','Code on GitHub']])
+    [['https://github.com/kutluhangil','Made by kutluhangil'],['https://github.com/kutluhangil/SpiderVerse','Code on GitHub']])
   // Each opens apart from the game, without a hold on it.
   for (const [,,attrs] of links) assert.match(attrs,/target="_blank" rel="noopener"/)
   // The mark between them is not read out.

@@ -21,7 +21,7 @@ const spare = new RegExp('^(?:'+spared.join('|')+')')
 // Not a place for adverts, links or pretending to speak for the game.
 const links = /https?|^www|dotcom|dotgg|dotnet|dotorg|discord|telegram|onlyfans|whatsapp/
 const linkEnd = /^www[ _-]|[ _-](?:dot[ _-]?)?(?:com|net|org|gg|io|xyz|ly|tv)$/
-const reserved = /^(?:admin|administrator|mod|moderator|official|owner|staff|system|support|earthtojake)$/
+const reserved = /^(?:admin|administrator|mod|moderator|official|owner|staff|system|support|kutluhangil|spiderverse)$/
 
 // Digits and symbols that stand in for letters, two ways for the ambiguous 1.
 const leet = {0:'o',1:'i',2:'z',3:'e',4:'a',5:'s',6:'g',7:'t',8:'b',9:'g','@':'a','$':'s'}

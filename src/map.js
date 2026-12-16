@@ -1,11 +1,11 @@
-// Which city the page builds: the player's last, kept in this browser, else
-// Manhattan, which is also what a browser that keeps nothing gets. The
-// address names it only in a link to a course a player made, whose city it
-// is (#c=..., game/courses/code.js). A capture build alone takes ?map= (its
-// tools and the film pick a city with it), and with ?proof and no map keeps
-// Sunset City, the city its tools were made for. Changing city reloads the
-// page, so only one city is ever in memory.
+// Which city the page builds: one the address names (?map=paris), else the
+// city of a course in a link (#c=..., game/courses/code.js), else the
+// player's last, kept in this browser, else Manhattan, which is also what a
+// browser that keeps nothing gets. A capture build with ?proof and no map
+// keeps Sunset City, the city its tools were made for. Changing city reloads
+// the page without ?map=, so only one city is ever in memory.
 import { CITY_LIST, CITY_BY_CODE, isStreamCity } from './cities/registry.js'
+import { rift } from './rift.js'
 
 const key = 'swing-map'
 export const cities = CITY_LIST.map(({ name, label }) => ({ name, label }))
@@ -50,8 +50,7 @@ export function chooseMap(name) {
   if (!names.includes(name) || name === mapName) return
   remember(name)
   const next = cityAddress(name)
-  if (next === location.href) location.reload()
-  else location.replace(next)
+  rift(() => next === location.href ? location.reload() : location.replace(next))
 }
 
 export const mapName = chosenMap()

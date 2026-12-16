@@ -189,6 +189,53 @@ export const CITY_THEMES = {
   }
 }
 
+// City-specific crown colours, in the slots of world/trees.js hues (honey,
+// persimmon, red maple, damson, olive, jade, scarlet, saffron, celadon,
+// mulberry), so the districts keep their mix. Manhattan and Chicago keep
+// the home map's autumn.
+const TREE_HUES = {
+  istanbul: [ // plane trees, Judas trees (erguvan) and cypress along the Bosphorus
+    [.62,1.06,.54],[1.16,.56,.98],[.58,.96,.56],[.75,.43,.82],[.93,1.09,.48],
+    [.51,.97,.76],[1.10,.50,.92],[1.16,1.22,.52],[.67,1.16,.81],[.46,.80,.58]],
+  tokyo: [ // cherry blossom, ginkgo and maple
+    [1.40,.82,.95],[1.36,1.22,.42],[1.38,1.04,1.08],[.75,.43,.82],[.78,1.08,.55],
+    [.51,.97,.76],[1.30,.58,.80],[1.28,1.34,.57],[.67,1.16,.81],[1.28,.44,.49]],
+  paris: [ // plane and horse chestnut on the turn
+    [.80,1.10,.50],[1.36,1.16,.47],[.66,1.02,.58],[.75,.43,.82],[.93,1.09,.48],
+    [.51,.97,.76],[1.26,.96,.46],[1.28,1.34,.57],[.67,1.16,.81],[.80,1.04,.52]],
+  netherlands: [ // elm and lime along the canals
+    [.70,1.08,.54],[1.10,1.14,.50],[.64,1.00,.60],[.75,.43,.82],[.93,1.09,.48],
+    [.51,.97,.76],[1.20,1.02,.48],[1.24,1.28,.56],[.67,1.16,.81],[.74,1.02,.56]],
+  germany: [ // linden and chestnut
+    [.76,1.12,.56],[1.24,1.18,.50],[.70,1.04,.60],[.75,.43,.82],[.93,1.09,.48],
+    [.51,.97,.76],[1.30,1.00,.46],[1.28,1.34,.57],[.67,1.16,.81],[.82,1.08,.54]],
+  dubai: [ // date palms, ghaf and bougainvillea
+    [.70,1.00,.50],[.74,.96,.46],[.92,.98,.66],[1.30,.48,.86],[.93,1.09,.48],
+    [.60,.95,.60],[1.30,.48,.86],[1.10,1.08,.60],[.67,1.16,.81],[.80,.92,.52]],
+  london: [ // London planes, mostly green with the first yellows
+    [.60,1.02,.56],[.90,1.10,.50],[.56,.94,.62],[.75,.43,.82],[.93,1.09,.48],
+    [.51,.97,.76],[1.18,1.04,.48],[1.20,1.20,.52],[.67,1.16,.81],[.62,.98,.58]],
+  hongkong: [ // banyan and flame trees
+    [.62,1.00,.58],[1.36,.46,.38],[.50,.90,.64],[.75,.43,.82],[.84,1.08,.50],
+    [.51,.97,.76],[1.36,.46,.38],[1.10,1.16,.52],[.67,1.16,.81],[.44,.84,.60]]
+}
+
+// How each city's buildings read: the share of old fronts that keep
+// Manhattan's fire escapes, and which facade districts (facade/index.js:
+// docks brick, opera masonry, parade painted houses, exchange glass,
+// park pale stone) stand in for the home map's, picked by building.
+const CITY_FACADES = {
+  istanbul: {escapes:0, districts:{docks:['parade','park'], opera:['parade','opera','park']}},
+  tokyo: {escapes:.15, districts:{docks:['parade','exchange'], opera:['exchange','parade'], park:['parade','park','exchange']}},
+  paris: {escapes:0, roofs:'mansard', districts:{docks:['park','opera','park'], parade:['park','opera','parade'], exchange:['exchange','park']}},
+  netherlands: {escapes:0, districts:{park:['docks','parade','park'], opera:['docks','opera'], exchange:['exchange','docks']}},
+  germany: {escapes:0, districts:{docks:['park','opera'], parade:['park','opera','parade']}},
+  dubai: {escapes:0, districts:{docks:['park','exchange'], opera:['park','exchange','park'], parade:['park','parade']}},
+  london: {escapes:.1, districts:{park:['park','opera','docks'], parade:['docks','parade','opera']}},
+  chicago: {escapes:1, districts:{}},
+  hongkong: {escapes:.1, districts:{docks:['parade','exchange'], opera:['exchange','parade'], park:['parade','park']}}
+}
+
 let active = {
   id: 'manhattan',
   manhattan: true,
@@ -232,6 +279,30 @@ export function configureCity(profile) {
 
 export function cityProfile() {
   return active
+}
+
+// The crown colours for the active city, or null for the home map's own.
+export function treeHues() {
+  return active.manhattan ? null : TREE_HUES[active.theme] ?? null
+}
+
+// The share of old fronts that wear fire escapes (1 in Manhattan).
+export function fireEscapes() {
+  return active.manhattan ? 1 : CITY_FACADES[active.theme]?.escapes ?? 1
+}
+
+// How the old fronts' roofs are finished: 'mansard' (zinc with dormers,
+// world/borough/mint/roofs.js) or null for the home map's attics.
+export function cityRoofs() {
+  return active.manhattan ? null : CITY_FACADES[active.theme]?.roofs ?? null
+}
+
+// The facade district a building takes in the active city, for the one
+// the home map gives it; id picks among the city's choices.
+export function cityDistrict(district,id) {
+  if (active.manhattan) return district
+  const list = CITY_FACADES[active.theme]?.districts?.[district]
+  return list ? list[id%list.length] : district
 }
 
 export function cityTheme() {

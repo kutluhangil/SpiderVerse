@@ -65,7 +65,7 @@ test('names: blocklist sees through case, repeats, leetspeak and separators',()=
   for(const link of ['www site','site com','mysite_gg','discord gg','my dot com','httpfoo','telegram-me'])
     assert.equal(check(link).error,'link',link)
   // A reserved name is the server's to allow: it passes the check, marked.
-  for(const taken of ['Admin','moderator','Official','earthtojake','Sup_port'])
+  for(const taken of ['Admin','moderator','Official','kutluhangil','Sup_port'])
     assert.deepEqual(check(taken),{name:taken,reserved:true})
   assert.deepEqual(check('Admins'),{name:'Admins'})
   assert.equal(plain('Bad_Name 1'),'badname1')

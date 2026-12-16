@@ -367,12 +367,11 @@ body:has(>#open-full) .ink-controls .play .corner {top:calc(var(--top) + 50px)}
 .ink-controls .settings .switch[aria-pressed="false"] b {opacity:.8}
 /* The two links sit on one line, and wrap whole when they don't fit. Each
    reaches 8px above and below its line, for a finger, without moving it. */
-/* The credit: Made with RenderBoy over the game's source, each a line of
+/* The credit: who made the game over the game's source, each a line of
    its own, large enough to read and to tap. */
 .ink-controls .credit {grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:0;margin:12px 0 -8px;font-size:16px;line-height:1}
 .ink-controls .credit a {display:inline-flex;align-items:center;gap:8px;margin:0;padding:9px 10px;color:var(--ink);text-decoration:none}
-.ink-controls .credit .renderboy b {font-weight:700}
-.ink-controls .credit .logo {width:28px;height:26px}
+.ink-controls .credit b {font-weight:700}
 .ink-controls .credit .github {width:20px;height:20px;fill:currentColor}
 .ink-controls .credit .dot {display:none}
 .ink-controls .credit a:is(:hover,:focus-visible) {color:var(--ink);text-decoration:underline}
@@ -519,3 +518,21 @@ body:has(>#open-full) .ink-controls .play .corner {top:calc(var(--top) + 50px)}
   .ink-controls * {transition:none!important}
   .ink-controls .cue {animation-timing-function:step-end}
 }
+/* The style chain (input/combo.js). */
+.ink-combo{
+  position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(96px,calc(env(safe-area-inset-bottom) + 80px));z-index:3;
+  display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:.4em;
+  font:italic 800 18px/1 'Barlow Condensed',sans-serif;color:#ffedcf;pointer-events:none;
+  opacity:0;translate:-12px 0;transition:opacity .2s,translate .2s;
+}
+.ink-combo.live,.ink-combo.bank{opacity:1;translate:0 0}
+.ink-combo .mult{grid-row:span 2;font-size:44px;color:#ffe36b;-webkit-text-stroke:2px #1b1030;paint-order:stroke fill;text-shadow:3px 3px 0 #e2384d}
+.ink-combo .points{font-size:24px;font-variant-numeric:tabular-nums;text-shadow:2px 2px 0 #1b1030}
+.ink-combo .moves{font-size:15px;color:#ffcc8d;letter-spacing:.03em;text-shadow:1px 1px 0 #1b1030}
+.ink-combo .banked{grid-column:1 / -1;margin-top:.3em;font-size:22px;color:#8ff0ff;text-shadow:2px 2px 0 #1b1030;opacity:0}
+.ink-combo.bank .banked{animation:banked 1.6s ease-out both}
+.ink-combo.bank:not(.live) .mult,.ink-combo.bank:not(.live) .points,.ink-combo.bank:not(.live) .moves{opacity:0}
+@keyframes banked{0%{opacity:0;scale:.6}12%{opacity:1;scale:1.1}25%{scale:1}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ink-combo{transition:none}.ink-combo.bank .banked{animation:none;opacity:1}}
+/* The city's pages and best chain, under the pause card's heading. */
+.ink-controls .pause-progress{margin:10px 0 0;font:italic 700 16px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.03em;color:#c2263b}

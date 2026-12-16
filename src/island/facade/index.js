@@ -25,6 +25,7 @@ import {base as plinth} from './base.js'
 import {oriels} from './oriels.js'
 import {quoins} from './quoins.js'
 import {Layer} from '../build.js'
+import {cityDistrict} from '../theme.js'
 import {WALKUP,PREWAR,SETBACK,MODERN,SUPERTALL,LOFT,CIVIC,HOUSING} from '../classify.js'
 
 // Bands of the island (see the index): 0 Financial District, 1 Tribeca and
@@ -75,7 +76,7 @@ export function facades({low = false,walls,tiers}) {
       const frame = turned(tiers[0].rings[0],st.yaw)
       kit.frame = frame
       const type = st.type
-      const near = district(type,b.family,band,b.id >>> 3)
+      const near = cityDistrict(district(type,b.family,band,b.id >>> 3),b.id >>> 4)
       const lots = []
       let base = street-.08
       tiers.forEach((t,k) => {

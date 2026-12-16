@@ -15,15 +15,16 @@ const loop=await import('../src/game/routes/course.js')
 const {race}=await import('../worker/race.js')
 const {database}=await import('./d1.mjs')
 
-test('cities: Manhattan for a new player, the last city after, and never the address',()=>{
+test('cities: Manhattan for a new player, the last city after, and a city the address names',()=>{
   stored.clear()
   assert.equal(map.chosenMap(''),'manhattan')
-  assert.equal(map.chosenMap('?map=sunset'),'manhattan')
+  assert.equal(map.chosenMap('?map=sunset'),'sunset')
+  assert.equal(map.chosenMap('?map=paris'),'paris')
+  assert.equal(map.chosenMap('?map=nowhere'),'manhattan')
   map.remember('sunset')
   assert.equal(stored.get('swing-map'),'sunset')
   assert.equal(map.chosenMap(''),'sunset')
-  assert.equal(map.chosenMap('?map=manhattan'),'sunset')
-  assert.equal(map.chosenMap('?proof&map=manhattan'),'sunset')
+  assert.equal(map.chosenMap('?map=tokyo'),'tokyo')
   // An unknown stored value is not a city.
   stored.set('swing-map','brooklyn')
   assert.equal(map.chosenMap(''),'manhattan')
@@ -59,9 +60,10 @@ test('cities: only a capture build picks a city from the address',()=>{
 })
 
 test('cities: names, in sentence case, and a reload with no city in the address',()=>{
-  assert.deepEqual(map.cities.map(c=>c.label),['Manhattan','Sunset City'])
+  assert.equal(map.cities.length,13)
+  assert.deepEqual(map.cities.slice(0,2).map(c=>c.label),['New York — Manhattan','Sunset City'])
   assert.equal(map.cityName('sunset'),'Sunset City')
-  assert.equal(map.cityName('manhattan'),'Manhattan')
+  assert.equal(map.cityName('istanbul'),'İstanbul — Levent · Maslak · Boğaz')
   assert.equal(map.cityAddress('sunset','https://example.com/?ref=1&map=manhattan#x'),'https://example.com/?ref=1#x')
   assert.equal(map.cityAddress('manhattan','https://example.com/'),'https://example.com/')
 })

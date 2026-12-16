@@ -26,10 +26,18 @@ import {closet} from './game/closet.js'
 import {webs,swatch} from './game/fiber/webs.js'
 import {racePanel} from './game/routes/panel.js'
 import {island,remember,linkedMap,mapName} from './map.js'
-import {loadStreamConfig} from './cities/registry.js'
+import {loadStreamConfig,getCity} from './cities/registry.js'
+import {cityLook} from './cities/looks.js'
+import {combo} from './game/combo.js'
+import {photo} from './photo.js'
+import {comfortSettings} from './game/input/comfort.js'
+import {accents} from './sound/accents.js'
+import {sketchPages} from './game/pages.js'
+import {comboHud} from './game/input/combo.js'
+import {feats} from './player/feats.js'
 import {splitMode} from './island/perf/runs.js'
 import {earlyMode,androidPhone} from './island/perf/early.js'
-import {livePill,citySwitch,hold} from './game/live.js'
+import {livePill,citySwitch} from './game/live.js'
 
 let canvas=document.getElementById('scene')
 const screen=document.getElementById('dawn')
@@ -161,6 +169,14 @@ function fastest(){
 function realtime(ctx,game,wardrobe){
   const sound=createSound()
   const assist=cameraAssist(),pulse=haptics()
+  // Motion comfort and field of view (input/comfort.js), set on the lens and the look.
+  const comfort=comfortSettings()
+  const settle=()=>{
+    game.lens.calm=comfort.calm
+    game.lens.widen=comfort.widen
+    ctx.look.calm(comfort.calm)
+  }
+  settle()
   // Sound and music are on by default. Browsers let them start on the first key or tap.
   for(const type of ['keydown','pointerdown','pointerup','touchend'])addEventListener(type,()=>{sound.start()},{capture:true})
   // Both records carry the look played in: three short ids, nothing more.
@@ -172,7 +188,7 @@ function realtime(ctx,game,wardrobe){
     assist:assist.on&&ui.device==='touch',tier:low?'low':'high',veteran:!!savedBest()}),looking)
   // A finished run goes on the board from its results card.
   const board=leaderboard()
-  let card=0,tabbed=false,prize=[]
+  let card=0,tabbed=false,prize=[],snap=false
   // Courses players make (game/courses), once loaded, and the attempts at a
   // published one, recorded as the city's are, under its key.
   let courses=null,coming=null,courseRace=null,courseKey=null,courseAttempts=null
@@ -186,12 +202,14 @@ function realtime(ctx,game,wardrobe){
   const actions={
     sound,
     toggleNight(){state.night=!state.night;sync()},
+    // The next frame drawn is kept as a photo (photo.js).
+    photo(){snap=true},
     togglePause(){
       // The course maker and a course's own cards hold the game until done.
       if(courses?.holds)return
       state.paused=!state.paused
       // Opening the menu is a moment to look for a board that was out of reach.
-      if(state.paused){stats?.idle();board.retry()}
+      if(state.paused){stats?.idle();board.retry();progress()}
       // Closing the results card returns the city to free roam, with no
       // course until a restart.
       else{
@@ -208,6 +226,8 @@ function realtime(ctx,game,wardrobe){
     assist,
     haptics:pulse,
     toggleAssist(){assist.set(!assist.on);sync()},
+    toggleComfort(){comfort.setCalm(!comfort.calm);settle();sync()},
+    cycleFov(){comfort.cycleFov();settle();sync()},
     toggleHaptics(){pulse.set(!pulse.on);sync()},
     board(){tabbed=false;panel.board('menu')},
     // Tab, from play or the pause menu: the leaderboard, and Tab again to leave it.
@@ -313,6 +333,29 @@ function realtime(ctx,game,wardrobe){
     switcher.open(false)
     return true
   })
+  // The style chain: watched on every tick, banked on the ground (game/combo.js).
+  const chainHud=comboHud(mapName)
+  // A banked chain rings an arpeggio that climbs with its multiplier.
+  const chain=combo({bank:b=>{
+    chainHud.bank(b)
+    if(sound.enabled)sound.effect((bell,out)=>chime(bell,out,Math.min(5,b.mult),b.mult>=4))
+  }})
+  // The city's own sounds, now and then (sound/accents.js).
+  const accent=accents(getCity(mapName)?.theme)
+  const cut=ctx.cut
+  ctx.cut=()=>{chain.cancel();cut?.()}
+  // The city's pages and best chain, under the pause card's heading.
+  const progress=()=>{
+    const line=document.querySelector('.pause-progress')
+    if(!line||!pages.total)return
+    line.hidden=false
+    line.textContent=`Sketch pages ${pages.found} / ${pages.total} · Best combo ${chainHud.best().toLocaleString('en-US')}`
+  }
+  // Lost sketch pages along the city's course (game/pages.js).
+  const pages=sketchPages(ctx,{city:mapName,plan:chosen.rings,cast:game.motor.cast,street:game.motor.street,found(n,of){
+    chainHud.note(n===of?'ALL '+of+' SKETCH PAGES':'SKETCH PAGE '+n+' / '+of)
+    if(sound.enabled)sound.effect((bell,out)=>chime(bell,out,n%6,n===of))
+  }})
   if(!proof)remember()
   // Courses players make: the maker, and a course a link brings, loaded the
   // first time either is wanted and never before.
@@ -389,7 +432,7 @@ function realtime(ctx,game,wardrobe){
     sync()
   }
   function sync(){
-    ui.sync({...state,sound:sound.on,music:sound.music,assist:assist.on,haptics:pulse.on,
+    ui.sync({...state,sound:sound.on,music:sound.music,assist:assist.on,haptics:pulse.on,comfort:comfort.calm,fov:comfort.fov,
       boundary:game.motor.action.boundary,quality:quality.mode,board:board.available})
     sound.update(game.listen())
     pending=0;lastStep=prev=performance.now()
@@ -413,6 +456,7 @@ function realtime(ctx,game,wardrobe){
     // The city's name shows in play and on the pause card, which draws no
     // frames, so it is asked here, before a paused frame returns.
     switcher.show(!ui.hide&&(!state.paused||ui.menu.card))
+    chainHud.show(chain,ui.hide||state.paused||!!courses?.holds)
     switcher.name(courses?.title)
     // A queued callback may predate a reset or resume.
     now=Math.max(now,prev)
@@ -454,6 +498,7 @@ function realtime(ctx,game,wardrobe){
       const look=ui.look(beat)
       look.span=due-n
       game.step(input,look)
+      chain.step(game.motor.action,beat,feats)
       ui.feel?.(game.motor.action)
       stats?.step(input,ui.device,game.motor.action,game.challengeOn,game.finished,beat,clock)
       attempts?.step(!!(input.x||input.y||input.jump||input.grip||input.dive),beat)
@@ -461,6 +506,7 @@ function realtime(ctx,game,wardrobe){
       pending-=beat
       n++
       if(sound.enabled)sound.update(game.listen())
+      if(sound.enabled)accent.step(beat,sound)
     }
     const {frame}=perf
     frame.step=perf.now()-began
@@ -488,6 +534,11 @@ function realtime(ctx,game,wardrobe){
     ui.sync({sound:sound.on,music:sound.music,boundary:game.motor.action.boundary})
     const drawing=perf.now()
     game.render(n*beat,ui.hide)
+    if(snap){
+      snap=false
+      photo(ctx.canvas,getCity(mapName)?.label??mapName)
+      ui.rumble?.(.15,.3,40)
+    }
     playing.show(!state.paused&&!ui.hide)
     frame.render=perf.now()-drawing
     if(n){
@@ -544,6 +595,7 @@ async function start(){
   const apple=!proof&&family(opened.renderer.getContext())==='apple'
   const pads=portions&&(apple||!!proof&&params.has('pads'))
   const ctx=makeStage(opened.renderer,{sky,art,low,portions,pads,quality})
+  ctx.look.style(cityLook(getCity(mapName)?.theme))
   // Where the load's time goes (vitals.js): what goes to the card while the
   // city is built counts as uploads.
   if(report){
@@ -681,9 +733,6 @@ async function start(){
     }
   }else{
     screen.classList.add('ready')
-    // "Made with RenderBoy" reads in full through loading, then folds to
-    // its logo as the count of players does (game/live.js).
-    setTimeout(()=>document.getElementById('made-with')?.classList.add('folded'),hold)
     realtime(ctx,game,wardrobe)
     gfx.ready()
   }

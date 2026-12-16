@@ -10,7 +10,7 @@ import { framed, fullGame, newTab, plainClick, tabKey, guardLink } from './src/c
 const site={
   origin:'http://127.0.0.1:4173',
   title:'SpiderVerse',
-  description:'Swing between towers through New York (Manhattan) at sunset. Free in your browser: explore, or race the clock.',
+  description:'Swing between towers across 13 world cities at sunset. Free in your browser: explore, or race the clock.',
   image:'share/card.jpg',
   imageAlt:'Swinging on a line over New York (Manhattan) at sunset, the sun low above the river.',
   // share/icon-16.png, -32.png, -48.png and -512.jpg
@@ -215,6 +215,7 @@ export default defineConfig(({command,mode})=>{
   // The capture build adds a deterministic ?proof clock for replays and tests.
   const capture=target==='capture'
   const signup=process.env.SIGNUP==='on'
+  if(signup&&!process.env.SIGNUP_URL)throw Error('SIGNUP=on needs SIGNUP_URL, the address the form posts to.')
   if(!existsSync('out/pack.bin'))throw Error('Run npm run pack to prepare the scene.')
   if(['rooftops','crossings'].some(name=>!existsSync('out/sound/'+name+'.mp3'))){
     throw Error('Run npm run sound to prepare the audio.')
@@ -249,7 +250,7 @@ export default defineConfig(({command,mode})=>{
       // is built in only with SIGNUP=on, posting to SIGNUP_URL. Without it the
       // form and its words are left out of the build.
       __SIGNUP__:signup,
-      __SIGNUP_URL__:JSON.stringify(signup?process.env.SIGNUP_URL||'https://api.earthtojake.com/subscribe':'')
+      __SIGNUP_URL__:JSON.stringify(signup?process.env.SIGNUP_URL:'')
     },
     // The people's portraits stay files, fetched when the Character panel shows them.
     build:{target:'es2022',outDir:'out/'+target,chunkSizeWarningLimit:6000,

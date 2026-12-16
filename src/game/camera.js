@@ -67,7 +67,7 @@ export function createLens(camera,motor,ctx={}){
   let sag,ease,grab,line,lineAge,heed,regard,slack,bend,duck,roof,roofed,span,below,aloft
   // `assist` is the player's choice to have the view lead in a race, and
   // `lead` how much of the view it holds just now, from 0 to 1.
-  const lens={look,reset,update,yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false,lead:0}
+  const lens={look,reset,update,yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false,lead:0,calm:false,widen:0}
 
   function reset(state={}){
     yaw=lens.yaw=state.yaw??0
@@ -860,8 +860,10 @@ export function createLens(camera,motor,ctx={}){
     camera.rotation.set(-angle+reframe,drawYaw,roll,'YXZ')
     const widen=smoothstep(1-push,.12,.88)*18
     const portraitLens=(1-smoothstep(zoom,1.16,2.97))*(1.-flight)*(1.-portrait)
-    const framing=44+15*portrait+flight*7.4+quick*7.2+widen+11.3*rush+1.8*load-7.5*portraitLens+3.3*sprint
-      +4.6*sag+2.6*grab-4.8*calm
+    // Comfort keeps a third of the widening speed brings (input/comfort.js).
+    const surge=(quick*7.2+widen+11.3*rush+3.3*sprint)*(lens.calm?.35:1)
+    const framing=44+15*portrait+flight*7.4+surge+1.8*load-7.5*portraitLens
+      +4.6*sag+2.6*grab-4.8*calm+lens.widen
     const fov=instant?framing:approach(camera.fov,framing,8,dt)
     if(abs(camera.fov-fov)>.0001){
       camera.fov=fov

@@ -1,4 +1,3 @@
-import { renderboy } from '../../renderboy.js'
 
 const NOTES = '<path d="M7.4 5.7 20.8 2.6l-.4 13.6-2.2.2.2-8.4-8.5 2-.3 8.6-2.3.1zM6.2 15.8c2-.6 3.6.4 3.4 2.2-.3 3.2-6.8 4.4-7 1.2-.1-1.7 1.7-2.9 3.6-3.4Zm10.8-2.2c2-.6 3.6.4 3.4 2.2-.3 3.2-6.8 4.4-7 1.2-.1-1.7 1.7-2.9 3.6-3.4Z"/>'
 // Separate pen shapes for the solid marks and the lighter, broken outlines.
@@ -25,11 +24,21 @@ const marks = {
   auto: '<path class="line" d="M3.2 7.6 14.2 7.2l.3 9.8-11.3.2ZM14.6 10.9 20.8 8l-.2 8.4-5.8-2.8"/><path class="line" style="stroke-width:1.6" d="M6.5 14.5 8.8 9.6l2.3 4.9M7.4 12.9h2.8"/>',
   manual: '<path class="line" d="M3.2 7.6 14.2 7.2l.3 9.8-11.3.2ZM14.6 10.9 20.8 8l-.2 8.4-5.8-2.8M3 2.8l18 18.4"/><path class="line" style="stroke-width:1.6" d="M6.5 14.5 8.8 9.6l2.3 4.9M7.4 12.9h2.8"/>',
   pulse: '<path class="line" d="M8.2 3.4 16 3.2l-.3 17.6-7.4-.2ZM3.6 8.2l-.3 7.6M20.6 8l-.2 7.8"/>',
-  still: '<path class="line" d="M8.2 3.4 16 3.2l-.3 17.6-7.4-.2ZM3 2.8l18 18.4"/>'
+  still: '<path class="line" d="M8.2 3.4 16 3.2l-.3 17.6-7.4-.2ZM3 2.8l18 18.4"/>',
+  // Motion comfort: a calm wave when on, speed lines when off.
+  calm: '<path class="line" d="M2.4 12.2q4.6-4 9.6.2t9.6-.4"/>',
+  motion: '<path class="line" d="M2.6 7.2 14 6.8M5.4 12.2l15.8-.3M2.8 17.2l11.6-.4"/>',
+  // The field of view: a lens's two edges opening out.
+  wide: '<path class="line" d="M12 18.6 2.6 6.4M12 18.6l9.6-12.4"/><path d="M10.4 18.2a1.8 1.8 0 1 0 3.4.6 1.8 1.8 0 0 0-3.4-.6Z"/>'
 }
-// The foot of the pause menu and the race card: "Made with RenderBoy"
-// (renderboy.js), and the game's source beside it, with GitHub's mark.
-export const credit = ''
+// The foot of the pause menu and the race card: who made the game, and its
+// source beside it with GitHub's mark. Each opens in a tab of its own.
+export const AUTHOR = 'https://github.com/kutluhangil'
+export const SOURCE = 'https://github.com/kutluhangil/SpiderVerse'
+export const credit = '<p class="credit">'+
+  `<a href="${AUTHOR}" target="_blank" rel="noopener" data-pad><span>Made by <b>kutluhangil</b></span></a>`+
+  '<span class="dot" aria-hidden="true">·</span>'+
+  `<a href="${SOURCE}" target="_blank" rel="noopener" data-pad><svg class="github" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Code on GitHub</span></a></p>`
 
 export const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24">'+marks[name]+'</svg>'
 

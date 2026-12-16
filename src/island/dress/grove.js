@@ -5,7 +5,8 @@
 // detail and the rest of the near tiles' trees as painted elevations, two
 // draws each, refilled as the player moves.
 import {BufferAttribute,BufferGeometry,Color,DynamicDrawUsage,InstancedBufferAttribute,InstancedMesh,Matrix4,Vector3} from 'three'
-import {grow,bend,flutter,hues} from '../../world/trees.js'
+import {grow,bend,flutter,hues as homeHues} from '../../world/trees.js'
+import {treeHues} from '../theme.js'
 import {studies,nearby} from '../../world/trees/specimens.js'
 import {sprays} from '../../world/trees/sprays.js'
 import {barkPrint} from '../../world/trees/bark.js'
@@ -83,6 +84,7 @@ export function grove(ctx,find,{near = 600,far = 7000} = {}) {
   let signature = '', last = -1, frames = 0
   const ranked = []
   function refill(p) {
+    const hues = treeHues() ?? homeHues
     ranked.length = 0
     for (const m of find()) {
       const a = m.instanceMatrix.array, c = m.instanceColor?.array

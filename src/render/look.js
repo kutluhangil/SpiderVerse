@@ -1,6 +1,8 @@
 import {Vector2,Vector3,Vector4,MathUtils,CustomBlending,AddEquation,OneFactor,DstAlphaFactor,
   SrcAlphaFactor,OneMinusSrcAlphaFactor} from 'three'
 
+import {words} from './words.js'
+
 const {smoothstep,clamp}=MathUtils
 
 // Every printed effect has one gain. A level is a preset of all of them,
@@ -40,8 +42,16 @@ export function look(ctx){
   const panel=u.panel={value:new Vector4(.5,.5,1,0)}
   const marks=[burst,dash,panel].map((uniform,i)=>({uniform,at:new Vector3(),start:-10,life:[.3,.2,.34][i],power:0}))
   const point=new Vector3()
+  // The sound words, off in the capture build so its pictures stay the same.
+  const say=typeof __CAPTURE__!=='undefined'&&__CAPTURE__?()=>{}:words(camera)
+  let dived=false
   let level=2,hold=0,armed=false,holding=false,was='ground',fall=0,sweep=0,auto=true
 
+  // A city's own drawing style (cities/looks.js): each gain scaled, and the
+  // tone groups and layered air lifted, over whatever level is chosen.
+  const scale={},lift={}
+  const g=name=>gain[name]*(scale[name]??1)+(lift[name]??0)
+  let calm=false
   let chosen=2,ceiling=2
   function quality(n){
     chosen=clamp(Math.round(n),0,levels.length-1)
@@ -78,7 +88,7 @@ export function look(ctx){
   // allocated and nothing is drawn while no accent is live.
   function flourish(kind,position,strength=1){
     const mark=marks[kinds[kind]]
-    if(!mark||!(strength>0)||gain.flourish<=0)return
+    if(calm||!mark||!(strength>0)||gain.flourish<=0)return
     if(position)mark.at.copy(position)
     else camera.getWorldDirection(mark.at).multiplyScalar(30).add(camera.position)
     mark.start=u.time.value
@@ -97,12 +107,20 @@ export function look(ctx){
     if(!auto||!a||!ctx.actor)return
     const p=ctx.actor.root.position
     const speed=a.velocity.length()
-    if(a.mode==='swing'&&was!=='swing'&&fall>26)
-      flourish('burst',a.anchor||p,smoothstep(fall,26,58)*.75+.35)
-    if(a.mode==='land'&&was!=='land'&&a.impact>19)
+    const loud=!calm&&gain.flourish*u.paint.value>0
+    if(a.mode==='swing'&&was!=='swing'){
+      if(fall>26)flourish('burst',a.anchor||p,smoothstep(fall,26,58)*.75+.35)
+      // The sound of the line goes up with a quicker swing than the burst.
+      if(loud&&fall>12)say('web',a.anchor||p)
+    }
+    if(a.mode==='land'&&was!=='land'&&a.impact>19){
       flourish('impact',p,smoothstep(a.impact,19,44)*.9+.3)
+      if(loud)say(a.impact>32?'slam':'land',p)
+    }
     const aloft=a.mode==='air'||a.mode==='jump'
     const diving=a.dive&&aloft&&a.velocity.y<-24
+    if(diving&&!dived&&loud&&speed>40)say('dive',null)
+    dived=diving
     const flying=aloft||a.mode==='swing'
     // A dive draws them in full. Any flight or swing at racing pace
     // draws them fainter, and slower than that draws none. A run at its
@@ -134,11 +152,11 @@ export function look(ctx){
     armed=false
     if(dt>0)watch(dt)
     const fov=2*Math.tan(camera.fov*Math.PI/360)
-    tone.value.set(gain.screen*paint,gain.hatch*paint,fov*pitch,gain.rooms*paint)
-    grade.value.set(gain.group*paint,gain.rim*paint,gain.glass*paint,gain.layers*paint)
-    press.value.set(gain.ink,gain.plates,gain.ghost,gain.glow)
-    extra.value.set(gain.flourish*paint,0,0,0)
-    mist.value.set(gain.layers*paint,u.dusk?.value??0)
+    tone.value.set(g('screen')*paint,g('hatch')*paint,fov*pitch,g('rooms')*paint)
+    grade.value.set(g('group')*paint,g('rim')*paint,g('glass')*paint,g('layers')*paint)
+    press.value.set(g('ink'),g('plates'),g('ghost'),g('glow'))
+    extra.value.set(calm?0:gain.flourish*paint,0,0,0)
+    mist.value.set(g('layers')*paint,u.dusk?.value??0)
     for(const mark of marks){
       const age=(t-mark.start)/mark.life
       const live=age>=0&&age<1
@@ -173,7 +191,14 @@ export function look(ctx){
     gain,levels,quality,fit,flourish,
     get level(){return level},
     set(name,value){if(name in gain)gain[name]=+value},
+    // style({scale:{ink:1.2},lift:{layers:.3}}) draws a city its own way;
+    // style() goes back to the plain print.
+    style({scale:s={},lift:l={}}={}){
+      for(const k of Object.keys(gain)){scale[k]=s[k]??1;lift[k]=l[k]??0}
+    },
     auto(on){auto=!!on},
+    // Motion comfort: no accents, no words, no held drawings (input/comfort.js).
+    calm(on){calm=!!on},
     // A landing holds its drawing for two or three frames.
     held:()=>holding,
     // A reset or a teleport: drop the hold and every accent in flight.

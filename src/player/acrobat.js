@@ -4,6 +4,7 @@ import {swimming} from './swim.js'
 import {descent} from './descent.js'
 import {hang,hangShapes} from './hang.js'
 import {flips,room as roomFor} from './tricks.js'
+import {feat} from './feats.js'
 import * as T from 'three'
 import { V, X, Y, Z, PI, TAU, sin, cos, min, max, smooth, sat, mix } from './atelier.js'
 
@@ -1344,6 +1345,7 @@ export function acrobat({rig,root,uniforms}) {
         const n=beat.variation*7.31
         const pick=keen && open.length ? open[Math.floor((n-Math.floor(n))*open.length)] : null
         lastTrick=pick
+        if(pick) feat(pick)
         if(pick==='flip') {
           somersault=1.12-.128*smooth(32,84,Math.hypot(rise,beat.speed))
           nextTurn=t+3.4

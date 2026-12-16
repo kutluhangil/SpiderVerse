@@ -20,6 +20,7 @@ function markup(options) {
           <span>${key('Space')} Jump</span>
           <span>${key('Q')} Dive</span>
           <span class="roomy">${key('F')} Face checkpoint</span>
+          <span class="roomy">${key('G')} Photo</span>
           <span class="menu-key">${key('Esc')} Menu</span>
         </div>
         <div class="gamepad">
@@ -313,7 +314,7 @@ export function overlay(on, state, invoke, canPulse=false) {
     // The buttons on show, in reading order, on the card or the offered
     // panel: none that is hidden or meant for another kind of player. On
     // the card, the kept piece's too, where it shows, and a link marked
-    // for the pad (renderboy.js).
+    // for the pad (ink.js credit).
     const card = panel.hidden ? pauseCard : panel
     const more = card === pauseCard ? kept.buttons() : []
     const buttons = [...card.querySelectorAll('button,a[data-pad]'),...more].filter(b=>b.getClientRects().length && getComputedStyle(b).visibility === 'visible')

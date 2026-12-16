@@ -2,7 +2,7 @@
   "name": "spiderverse",
   "version": "1.0.0",
   "private": true,
-  "description": "SpiderVerse — An open-world, painterly, third-person rope-swinging game set in New York (Manhattan) at sunset.",
+  "description": "SpiderVerse — an open-world, painterly, third-person web-swinging game across 13 world cities at sunset.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -12,7 +12,7 @@
     "pack": "node scripts/pack.mjs",
     "sound": "node scripts/sound/record.mjs",
     "build": "vite build",
-    "dev": "npm run build && npm run preview --",
+    "dev": "npm run build && npm run preview -- --db out/local/play.sqlite",
     "preview": "node scripts/serve.mjs",
     "test": "npm run test:activity && vite build --mode test && node test/browser.mjs --local",
     "test:activity": "node --test \"test/*.test.mjs\"",
@@ -24,8 +24,7 @@
     "capture": "vite build --mode capture",
     "island:fetch": "node tools/island/fetch.mjs",
     "island:data": "node tools/island/build.mjs",
-    "edge": "npm run pack && vite build --mode edge",
-    "deploy": "npm run edge && npx wrangler@4.173.1 deploy"
+    "edge": "npm run pack && vite build --mode edge"
   },
   "dependencies": {
     "@fontsource/barlow": "5.2.6",

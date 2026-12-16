@@ -96,10 +96,10 @@ Tüm 11 şehir için DuckDB (`spatial` + `httpfs`) tabanlı otomatik veri çekme
 - **Frankfurt & Berlin (1:1 gerçek ölçek):** Commerzbank Tower (298 m), Messeturm, Main Tower, ECB; Berliner Fernsehturm (368 m), Brandenburg Kapısı, Kollhoff-Tower (bej taksiler).
 - **Chicago, Hong Kong, Dubai, Londra:** Willis Tower (470 m), Hancock Center, Trump Tower; Two IFC (418 m), ICC (484 m), Bank of China, Central Plaza (kırmızı taksiler); Burj Khalifa (828 m), Emirates Towers, Museum of the Future; 22 Bishopsgate (292 m), The Shard (310 m), Tower Bridge, Gherkin, Leadenhall, One Canada Square (siyah taksiler).
 
-#### B.3 — Görsel Denetim ve Canlı Smoke Test
+#### B.3 — Görsel Denetim ve Yerel Smoke Test
 - 11 dünya şehrinin tamamında Playwright + Metal WebGL 2 ile 4'er açıdan (zirve, ufuk, geniş cadde, simge yapı) ekran görüntüsü alınıp gözle incelendi; serbest düşüş (`dy = 0`) doğrulandı.
 - İncelemede yakalanan 3 görsel detay düzeltildi: Hong Kong `Two IFC` `suppressRadius` (`48 → 90`), Rotterdam `Erasmusbrug` kuzey rampası uzatması ve Amsterdam `Ito Tower` zirve yüksekliği (`112 → 120 m`).
-- Tüm 13 şehir (`manhattan` + `sunset` + 11 dünya şehri) canlı production sunucuda `13/13 PASS` (`0` konsol/HTTP hatası) verdi.
+- Tüm 13 şehir (`manhattan` + `sunset` + 11 dünya şehri) yerel önizleme sunucusunda (`127.0.0.1:4173`) `13/13 PASS` (`0` konsol/HTTP hatası) verdi.
 
 ---
 
@@ -136,7 +136,7 @@ Upstream'deki `Tam`, `Nia`, `Kai` karakterlerini kopyalamak yerine, `Rook` ile b
 
 - **Motor içi gerçek portreler (`art/people/*.webp`):** Tüm 7 yeni karakterin `112×112` WebP menü portresi, tıpkı `rook.webp` gibi oyunun kendi WebGL 2 motorundan gün batımı gökyüzü önünde render alınarak üretildi.
 - **2 turlu görsel kalite kontrolü:** 8 karakterin yakın yüz + tam vücut ön + tam vücut arka kontak sayfaları incelendi; ilk turda tespit edilen omuz/boyun geçişi, maske dudak/burun kabarıklığı, Gwen kapüşon açıklığı, 2099 kırmızı şerit/lens ayrımı, Sora yüz/saç yoğunluğu ve portre arka planı temizlenip ikinci turda doğrulandı.
-- **Canlı üretim doğrulaması:** `http://127.0.0.1:4173/` üzerinde 8/8 karakter menüden seçildi, `0` konsol hatası, `0` HTTP `>= 400`, `npm run test:activity` birim testleri (`640/650` PASS; tüm character/look/closet/history/attempts testleri geçti).
+- **Yerel doğrulama:** `http://127.0.0.1:4173/` üzerinde 8/8 karakter menüden seçildi, `0` konsol hatası, `0` HTTP `>= 400`, `npm run test:activity` birim testleri (`640/650` PASS; tüm character/look/closet/history/attempts testleri geçti).
 
 ---
 

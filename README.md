@@ -142,6 +142,10 @@ SpiderVerse, tarayıcıda 60 FPS çalışan açık dünya bir ağ sallanma oyunu
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
+## Status
+
+Live at **https://spiderverse.kutluhangil.dev**, served from a home server through a Cloudflare Tunnel: the Worker runs in Node (`scripts/serve.mjs`) in Docker, with the leaderboard in SQLite and a daily copy. The deploy files are in `deploy/`; `scripts/deploy-server.sh` tests, builds and publishes.
+
 ## Development
 
 Needs Node.js 24+, and FFmpeg with `libmp3lame` for the sound build.

@@ -1,0 +1,41 @@
+# SpiderVerse on macmini-server: https://spiderverse.kutluhangil.dev
+# Run from the Mac by scripts/deploy-server.sh. tunnel.env stays out of git.
+name: spiderverse
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: spiderverse-web
+    restart: unless-stopped
+    # No ports: the tunnel below is the only way in.
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      # The leaderboard (play.sqlite, WAL) and its daily copies, 14 kept.
+      - /srv/data/apps/spiderverse:/data
+      - /srv/data/backups/spiderverse:/backups
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+    cpus: 2
+    networks: [spiderverse]
+
+  # Cloudflare Tunnel spiderverse → web:8080. Connects out only. Pinned; updated by hand.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.2
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --url http://web:8080
+    env_file: tunnel.env
+    depends_on: [web]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    networks: [spiderverse]
+
+networks:
+  spiderverse:
+    ipam:
+      config:
+        - subnet: 10.200.7.0/28

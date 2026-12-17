@@ -6,7 +6,7 @@ import {attempts,valid} from '../worker/attempts.js'
 import {activity,digest} from '../worker/activity.js'
 import worker from '../worker/index.js'
 import {version,physics,rings,fastest} from '../src/game/routes/course.js'
-import {database} from './d1.mjs'
+import {database} from '../scripts/d1.mjs'
 
 const origin='https://example.com'
 const noon=Date.UTC(2026,11,12,12)

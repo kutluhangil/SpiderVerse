@@ -68,6 +68,8 @@ The swinging is physics, not canned animation. The line is a real constraint, mo
 | **Gamepad** | DualSense and Xbox with analog curves and dual rumble, laid out like Marvel's Spider-Man on PS5. |
 | **Comfort settings** | A Comfort switch steadies the speed-driven field of view and turns off speed lines, bursts and sound words. Field of view: Narrow, Normal or Wide. |
 | **Touch** | Plays on phones and tablets, with an optional camera assist. |
+| **Day and weather** | A day passes in 24 minutes: sunrise, noon, the golden hour, dusk and night. Rain, storms with lightning and fog come and go by each city's climate. Streets, roofs and the hero get wet. Hold any hour or weather from the menu. |
+| **View distance** | Standard, Far or Max. Far and Max stream more of the city and its trees to the horizon. |
 | **Rift transition** | Switching city tears the screen in red and cyan bands before the next city loads. |
 
 <img src="docs/media/divider.svg" width="100%" alt="">
@@ -136,7 +138,7 @@ flowchart LR
 
 ## Türkçe özet
 
-SpiderVerse, tarayıcıda 60 FPS çalışan açık dünya bir ağ sallanma oyunu. Manhattan, İstanbul, Tokyo, Paris, Dubai ve Londra dahil 13 gerçek şehir, açık 3B bina verisinden kuruluyor ve gün batımında boyanmış bir çizgi roman gibi çiziliyor. Her şehrin kendine özgü çizim stili, ağaç renkleri, cephe ve çatı kuralları, sesleri ve bir yarışı var. Havada art arda yapılan hareketler combo puanı topluyor, her şehirde 20 kayıp eskiz sayfası bekliyor, G tuşu çerçeveli bir fotoğraf kaydediyor. Spider-Man, Miles, Gwen, Symbiote ve 2099 dahil 8 karakter oynanabiliyor; PS5 ve Xbox kolları destekleniyor. Kâr amacı gütmeyen bir hayran projesi; Marvel ya da Sony ile bir bağı yok.
+SpiderVerse, tarayıcıda 60 FPS çalışan açık dünya bir ağ sallanma oyunu. Manhattan, İstanbul, Tokyo, Paris, Dubai ve Londra dahil 13 gerçek şehir, açık 3B bina verisinden kuruluyor ve gün batımında boyanmış bir çizgi roman gibi çiziliyor. Her şehrin kendine özgü çizim stili, ağaç renkleri, cephe ve çatı kuralları, sesleri ve bir yarışı var. Havada art arda yapılan hareketler combo puanı topluyor, her şehirde 20 kayıp eskiz sayfası bekliyor, G tuşu çerçeveli bir fotoğraf kaydediyor. Spider-Man, Miles, Gwen, Symbiote ve 2099 dahil 8 karakter oynanabiliyor; PS5 ve Xbox kolları destekleniyor. Gün 24 dakikada dönüyor (gün doğumu, öğle, altın saat, akşam, gece); yağmur, şimşekli fırtına ve sis şehrin iklimine göre gelip gidiyor, sokaklar ve karakter ıslanıyor. Saat, hava ve çizim mesafesi menüden sabitlenebiliyor. Kâr amacı gütmeyen bir hayran projesi; Marvel ya da Sony ile bir bağı yok.
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
@@ -149,11 +151,13 @@ npm ci
 npm run pack            # sky paintings and the compressed hero into out/pack.bin
 npm run sound           # synthesise the score and street sounds into out/sound/
 npm run dev             # build, then serve on http://127.0.0.1:4173 with a local SQLite board
-npm run test:activity   # 660 unit tests in 112 files
+npm run test:activity   # 704 unit tests in 110 files
+npm run audit           # dependency audit, fails on high severity
+scripts/deploy-server.sh  # publish to the home server: https://spiderverse.kutluhangil.dev
 npm run capture         # a build for stills: open ?proof&map=<city> and use window.study
 ```
 
-The local server (`scripts/serve.mjs`) sends text files with Brotli or gzip and caches hashed assets for a year. `--db out/local/play.sqlite` keeps the leaderboard between runs.
+The local server (`scripts/serve.mjs`) sends text files with Brotli or gzip, keeps recent files and their compressed copies in memory, answers repeat visits with ETags and 304s, and caches hashed assets for a year. It limits POSTs per address (429 past the limit). The page carries a strict Content Security Policy built from the hashes of its own inline scripts. `--db out/local/play.sqlite` keeps the leaderboard between runs. Measurements and the full policy: [docs/PERFORMANS-GUVENLIK.md](docs/PERFORMANS-GUVENLIK.md).
 
 Adding a city takes a preset in `tools/cities/presets/` and three commands:
 
@@ -187,6 +191,7 @@ Development notes and the phase plan, in Turkish: [`DEVELOPMENT.md`](DEVELOPMENT
 - **Buildings, streets, parks and shorelines:** [Overture Maps Foundation](https://overturemaps.org/) and © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 - **Heights:** TU Munich [GlobalBuildingAtlas LoD1](https://source.coop/tge-labs/globalbuildingatlas-lod1).
 - **Tokyo:** MLIT [Project PLATEAU](https://www.mlit.go.jp/plateau/). **Paris:** [IGN BD TOPO V3](https://geoservices.ign.fr/). **Rotterdam and Amsterdam:** [3DBAG](https://3dbag.nl/) (TU Delft / Kadaster, CC BY 4.0). **Manhattan:** [NYC Open Data](https://opendata.cityofnewyork.us/).
+- **Rain and thunder:** synthesised live in Web Audio from noise. No recorded samples.
 - **Extra hero base meshes:** [MakeHuman MPFB 2](https://github.com/makehumancommunity/mpfb2) (CC0) and [ICT-FaceKit](https://github.com/ICT-VGL/ICT-FaceKit) (MIT).
 
 > **Fan project.** SpiderVerse is a free, non-commercial fan project. It is not affiliated with, endorsed by or sponsored by Marvel, Sony Pictures or Insomniac Games. Spider-Man and related characters belong to their owners.

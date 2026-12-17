@@ -29,7 +29,14 @@ const marks = {
   calm: '<path class="line" d="M2.4 12.2q4.6-4 9.6.2t9.6-.4"/>',
   motion: '<path class="line" d="M2.6 7.2 14 6.8M5.4 12.2l15.8-.3M2.8 17.2l11.6-.4"/>',
   // The field of view: a lens's two edges opening out.
-  wide: '<path class="line" d="M12 18.6 2.6 6.4M12 18.6l9.6-12.4"/><path d="M10.4 18.2a1.8 1.8 0 1 0 3.4.6 1.8 1.8 0 0 0-3.4-.6Z"/>'
+  wide: '<path class="line" d="M12 18.6 2.6 6.4M12 18.6l9.6-12.4"/><path d="M10.4 18.2a1.8 1.8 0 1 0 3.4.6 1.8 1.8 0 0 0-3.4-.6Z"/>',
+  // The view distance: rows of skyline stepping back to the horizon.
+  far: '<path class="line" d="M2.4 20.4h19.2M3.6 20.2v-6.4h3.6v6.4M9.4 20.2V10.6h3v9.6M14.8 20.2v-4.4h2.2v4.4M19.2 20.2v-2.6h1.4v2.6"/>',
+  // The comic dots: a printer's screen, dots shrinking toward the light.
+  dots: '<circle cx="6" cy="6" r="2.6"/><circle cx="14" cy="6" r="2"/><circle cx="6" cy="14" r="2"/><circle cx="14" cy="14" r="1.5"/><circle cx="20" cy="12" r="1"/><circle cx="12" cy="20" r="1"/><circle cx="20" cy="20" r=".7"/>',
+  // The weather: a cloud, and a cloud with rain slanting from it.
+  cloud: '<path d="M6.5 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 17.4 8a5 5 0 0 1 .9 10z"/>',
+  rain: '<path d="M6.5 13a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 17.4 3a5 5 0 0 1 .9 10z"/><path class="line" d="m7 16-1.5 4m6-4L10 20m6-4-1.5 4"/>'
 }
 // The foot of the pause menu and the race card: who made the game, and its
 // source beside it with GitHub's mark. Each opens in a tab of its own.

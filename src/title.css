@@ -1,0 +1,115 @@
+/* The title page (title.js): a comic page laid over the city while it
+   loads. Cream paper, ink, the red of the logo and a halftone wash, in the
+   type of the game's headings. */
+#title{
+  --ink:#201b34;--sheet:#ffedcf;--pop:#ff5367;--sun:#ffbd75;
+  position:fixed;inset:0;z-index:8;
+  display:grid;place-items:center;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:
+    radial-gradient(circle at 1px 1px,rgba(255,83,103,.22) 1.1px,transparent 1.4px) 0 0/7px 7px,
+    linear-gradient(160deg,rgba(24,21,47,.55),rgba(24,21,47,.88));
+  font:500 16px/1.4 Barlow,'Arial Narrow',sans-serif;
+  color:var(--ink);
+  animation:title-in .5s cubic-bezier(.2,.9,.3,1) both;
+}
+#title.closing{animation:title-out .4s ease-in both;pointer-events:none}
+body.titled #scene{filter:blur(7px) saturate(1.15)}
+body.titled :is(.ink-controls,.sfx-layer){visibility:hidden}
+@keyframes title-in{from{opacity:0}}
+@keyframes title-out{to{opacity:0;transform:scale(1.04)}}
+
+.title-sheet{
+  width:min(1080px,100%);max-height:calc(100dvh - 24px);box-sizing:border-box;
+  display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:14px;
+  padding:clamp(14px,2.4vw,26px);
+  background:var(--sheet);
+  border:3px solid var(--ink);
+  box-shadow:8px 8px 0 var(--pop),8px 8px 0 3px var(--ink);
+  transform:rotate(-.4deg);
+}
+.title-mast{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.title-mast h1{
+  margin:0;
+  font:italic 800 clamp(40px,6.2vw,78px)/.88 'Barlow Condensed',sans-serif;
+  letter-spacing:-.025em;text-transform:uppercase;
+  color:var(--sheet);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;
+  text-shadow:-3px 3px 0 var(--pop),-3px 3px 0 var(--ink);
+}
+.title-mast p{margin:0;font-weight:600;max-width:34ch}
+
+.title-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.title-tabs button{
+  flex:none;
+  font:italic 800 19px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;
+  padding:.5em .9em;border:2.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;
+  clip-path:polygon(0 0,100% 4%,97% 100%,3% 96%);
+}
+.title-tabs [aria-selected="true"]{background:var(--ink);color:var(--sun)}
+
+.title-pages{position:relative;min-height:0;overflow:auto;perspective:1400px;scrollbar-width:thin}
+.title-page{transform-origin:left center}
+.title-page.arriving{animation:page-in .42s cubic-bezier(.2,.85,.3,1) both}
+.title-page.leaving{position:absolute;inset:0;animation:page-out .28s ease-in both;pointer-events:none}
+@keyframes page-in{from{opacity:0;transform:rotateY(28deg) translateX(30px)}}
+@keyframes page-out{to{opacity:0;transform:rotateY(-24deg) translateX(-30px)}}
+
+.title-grid{display:grid;gap:10px}
+.title-grid.heroes{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.title-grid.cities{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.title-grid.settings{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.title-card,.title-city,.title-setting{
+  display:grid;gap:4px;text-align:left;cursor:pointer;
+  font:inherit;color:var(--ink);background:#fff7e6;
+  border:2.5px solid var(--ink);padding:8px;
+  box-shadow:3px 3px 0 var(--ink);
+  transition:transform .12s,box-shadow .12s,background .12s;
+}
+.title-card img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;background:#2c2647;border:2px solid var(--ink)}
+.title-card span,.title-city b,.title-setting b{font:italic 800 20px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.title-city span,.title-setting span{font-size:14px;font-weight:600;opacity:.75}
+:is(.title-card,.title-city,.title-setting):hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+:is(.title-card,.title-city)[aria-pressed="true"]{background:var(--sun);box-shadow:5px 5px 0 var(--pop),5px 5px 0 2px var(--ink)}
+
+.title-keys{width:100%;border-collapse:collapse;font-size:15px}
+.title-keys th,.title-keys td{padding:6px 10px;border-bottom:1.5px solid rgba(32,27,52,.22);text-align:left}
+.title-keys thead th{font:italic 800 17px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.title-keys tbody th{font-weight:700}
+#title[data-pad] .title-keys .pad{background:rgba(255,189,117,.45)}
+.title-note{margin:10px 0 0;font-size:14px;opacity:.75}
+
+.title-go{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;border-top:2.5px solid var(--ink);padding-top:12px}
+.title-face{width:54px;height:54px;object-fit:cover;object-position:top;border:2.5px solid var(--ink);background:#2c2647}
+.title-face:not([src]),.title-face[src=""]{visibility:hidden}
+.title-pick{margin:0;font:italic 800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.title-play{
+  font:italic 800 clamp(24px,3vw,34px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;
+  padding:.38em 1.3em;cursor:pointer;
+  color:var(--sheet);background:var(--pop);border:3px solid var(--ink);
+  box-shadow:4px 4px 0 var(--ink);
+  clip-path:polygon(2% 0,100% 6%,98% 100%,0 94%);
+}
+.title-play:disabled{background:#8a536e;cursor:progress}
+.title-play:not(:disabled):hover{transform:translate(-1px,-1px)}
+
+#title :focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+
+@media (max-width:640px){
+  .title-sheet{transform:none;gap:10px;box-shadow:5px 5px 0 var(--pop),5px 5px 0 2px var(--ink)}
+  .title-grid.heroes{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+  .title-grid.cities{grid-template-columns:1fr 1fr}
+  .title-keys{font-size:13px}
+  .title-keys th,.title-keys td{padding:5px 6px}
+  .title-go{grid-template-columns:auto 1fr;grid-template-areas:"face pick" "play play"}
+  .title-face{grid-area:face;width:44px;height:44px}
+  .title-pick{grid-area:pick;font-size:19px}
+  .title-play{grid-area:play;width:100%}
+}
+/* With reduced motion the pages only fade. */
+@media (prefers-reduced-motion:reduce){
+  .title-page.arriving{animation:title-fade-in .2s both}
+  .title-page.leaving{animation:title-fade-out .15s both}
+  #title.closing{animation:title-fade-out .3s both}
+}
+@keyframes title-fade-in{from{opacity:0}}
+@keyframes title-fade-out{to{opacity:0}}

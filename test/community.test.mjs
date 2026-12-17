@@ -16,7 +16,7 @@ import {edgesOf} from '../src/game/courses/place.js'
 import {DAILY,NAME,routeOf} from '../src/game/courses/net.js'
 import * as loop from '../src/game/routes/course.js'
 import * as island from '../src/game/routes/manhattan.js'
-import {database} from './d1.mjs'
+import {database} from '../scripts/d1.mjs'
 
 // Every city's own course, as the list shows it before anyone finishes one.
 const mains=(finished={})=>[...cities].map(([city,c])=>({city,route:c.version,title:c.title,finished:finished[c.version]??0,best:null}))

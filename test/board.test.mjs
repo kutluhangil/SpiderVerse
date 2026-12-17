@@ -4,7 +4,7 @@ import {race} from '../worker/race.js'
 import {fastest} from '../src/game/routes/course.js'
 import {check,suggest} from '../src/game/routes/names.js'
 import {leaderboard} from '../src/game/routes/board.js'
-import {database} from './d1.mjs'
+import {database} from '../scripts/d1.mjs'
 
 // The game's side of the board against the Worker's own handler, on a
 // database in memory. `down` makes the paths it names unreachable.

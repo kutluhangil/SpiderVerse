@@ -1,0 +1,10 @@
+# The build context is the repository; only these go into the image.
+*
+!package.json
+!package-lock.json
+!scripts/serve.mjs
+!scripts/guard.mjs
+!scripts/d1.mjs
+!worker
+!src
+!out/build

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {live,span,fresh} from '../worker/live.js'
 import worker from '../worker/index.js'
 import {floor,every,hold,least,worth,spoken,ask,poll,fold} from '../src/game/live.js'
-import {database} from './d1.mjs'
+import {database} from '../scripts/d1.mjs'
 
 const now=Date.UTC(2026,11,14,12)
 const seconds=Math.floor(now/1000)

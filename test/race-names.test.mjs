@@ -10,7 +10,7 @@ import {race,save,digest} from '../worker/race.js'
 import * as loop from '../src/game/routes/course.js'
 import * as island from '../src/game/routes/manhattan.js'
 import {plain} from '../src/game/routes/names.js'
-import {database} from './d1.mjs'
+import {database} from '../scripts/d1.mjs'
 
 const origin='https://example.com'
 const day=86400000

@@ -70,6 +70,19 @@ const executablePath=process.env.CHROME||(existsSync(cache)&&readdirSync(cache)
   .map(n=>join(cache,n,'chrome-headless-shell-linux64/chrome-headless-shell')).find(existsSync))||undefined
 const args=['--use-angle=swiftshader','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--enable-webgl']
 const browser=await chromium.launch({executablePath,args})
+// Some headless builds grant no pointer lock to any page (WrongDocumentError
+// on a bare canvas). The capture checks need it; where it is missing they
+// are reported as skipped rather than failed.
+const lockable=await (async()=>{
+  const probe=await browser.newPage()
+  await probe.setContent('<canvas id=c style="position:fixed;inset:0;width:100%;height:100%"></canvas>'+
+    '<script>c.onclick=()=>c.requestPointerLock()?.catch?.(()=>{})</script>')
+  await probe.mouse.click(50,50)
+  await probe.waitForTimeout(300)
+  const granted=await probe.evaluate(()=>!!document.pointerLockElement)
+  await probe.close()
+  return granted
+})()
 const start=performance.now()
 const log=(...items)=>console.log(((performance.now()-start)/1000).toFixed(1)+'s',...items)
 const pathOf=res=>new URL(res.url()).pathname
@@ -135,7 +148,7 @@ function observe(){
 
 async function checkDelivery(page,main,responses){
   const html=await main.text()
-  assert.match(html,/<title>swingverse<\/title>/)
+  assert.match(html,/<title>SpiderVerse<\/title>/)
   assert.doesNotMatch(html,/\/scene\/|\.(?:glb|gltf|bin|fbx)\b/i)
   assert.equal(main.headers()['x-content-type-options'],'nosniff')
   const downloaded=responses.filter(res=>blocks.includes(pathOf(res)))
@@ -184,7 +197,15 @@ const debug=assets.filter(path=>path.startsWith('/assets/hits-')&&path.endsWith(
 // is wanted, which no visit does; and so does the course list, the first
 // time Course is pressed.
 const making=assets.filter(path=>/^\/assets\/(courses|pick|net)-/.test(path))
-const later=path=>own.includes(path)||shared.includes(path)||debug.includes(path)||making.includes(path)
+// Each world city has scripts of its own, fetched only in that city: the
+// visits here open Manhattan and Sunset City, so the others wait.
+const {CITY_LIST}=await import('../src/cities/registry.js')
+const cityScripts=assets.filter(path=>CITY_LIST.some(({name})=>!['manhattan','sunset'].includes(name)&&path.startsWith('/assets/'+name+'-')))
+// And what only those cities import (the entry merely lists it for later).
+const importers=path=>assets.filter(f=>f!==path&&f.endsWith('.js')&&readFileSync(join(build,f),'utf8').includes(path.slice('/assets/'.length)))
+const away=[...cityScripts,...assets.filter(path=>path.endsWith('.js')&&!cityScripts.includes(path)&&
+  importers(path).some(f=>cityScripts.includes(f))&&importers(path).every(f=>cityScripts.includes(f)||f.startsWith('/assets/index-')))]
+const later=path=>own.includes(path)||shared.includes(path)||debug.includes(path)||making.includes(path)||away.includes(path)
 // The scripts the Manhattan visit fetched: a city's own parts load only in
 // that city, so between them the two cities fetch the whole release.
 const fetched=new Set()
@@ -236,6 +257,14 @@ async function still(page){
 const option=(page,name)=>page.locator('dialog article:not(.race) [data-do="'+name+'"]')
 async function pressed(page,name,value){
   assert.equal(await option(page,name).getAttribute('aria-pressed'),String(value),name)
+}
+// The Time of day choice, pressed until it shows the hour asked for.
+async function timeTo(page,hour){
+  for(let i=0;i<9;i++){
+    if((await option(page,'cycleTime').textContent()).toLowerCase().includes(hour))return
+    await option(page,'cycleTime').click()
+  }
+  assert.fail('Time of day never showed '+hour)
 }
 async function pause(page){
   await page.keyboard.press('Escape')
@@ -348,11 +377,11 @@ async function checkShare(){
       assert.equal(response.status(),200,path)
       // The page may be framed, by itself and by X.
       assert.equal(response.headers()['x-frame-options'],undefined,path)
-      assert.match(response.headers()['content-security-policy'],/^frame-ancestors 'self' https:\/\/x\.com /,path)
+      assert.match(response.headers()['content-security-policy'],/(?:^|; )frame-ancestors 'self' https:\/\/x\.com /,path)
       const html=await response.text(),tags={}
       for(const [,key,content] of html.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]*)">/g))tags[key]=content
       tags.canonical=html.match(/<link rel="canonical" href="([^"]+)">/)?.[1]
-      assert.match(html,/<title>swingverse<\/title>/,path)
+      assert.match(html,/<title>SpiderVerse<\/title>/,path)
       return tags
     }
     const tags=await metas('/')
@@ -360,7 +389,7 @@ async function checkShare(){
     assert.match(origin,/^https:\/\/[^/]+$/,'Share origin '+origin)
     for(const key of ['description','og:title','og:description','og:type','og:image:alt','twitter:title',
       'twitter:description','twitter:image:alt'])assert(tags[key],key)
-    assert.equal(tags['og:title'],'swingverse')
+    assert.equal(tags['og:title'],'SpiderVerse')
     assert.equal(tags['og:type'],'website')
     assert.equal(tags['og:image:width'],'1200')
     assert.equal(tags['og:image:height'],'630')
@@ -382,7 +411,7 @@ async function checkShare(){
     while(at<bytes.length&&![0xc0,0xc1,0xc2].includes(bytes[at+1]))at+=2+bytes.readUInt16BE(at+2)
     assert.deepEqual([bytes.readUInt16BE(at+7),bytes.readUInt16BE(at+5)],[1200,630])
     const manifest=await (await page.request.get(new URL('/manifest.webmanifest',root).href)).json()
-    assert.deepEqual([manifest.name,manifest.short_name],['swingverse','swingverse'])
+    assert.deepEqual([manifest.name,manifest.short_name],['SpiderVerse','SpiderVerse'])
     // Every icon is an opaque PNG of its stated size; favicon.ico holds 16, 32 and 48 px.
     const png=async path=>{
       const bytes=await (await page.request.get(new URL(path,root).href)).body()
@@ -463,9 +492,10 @@ async function visit(touch){
     // the game keeps it: as this browser's last city.
     await page.addInitScript(()=>{if(!localStorage.getItem('swing-map'))localStorage.setItem('swing-map','sunset')})
     await page.addInitScript(observe)
+    await page.addInitScript(()=>sessionStorage.setItem('swing-title-skip','1'))
     const main=await nav.goto(root.href)
     assert(main.ok())
-    assert.equal(await page.title(),'swingverse')
+    assert.equal(await page.title(),'SpiderVerse')
     await page.waitForFunction(()=>document.querySelector('#dawn.ready,#dawn.error'))
     assert.deepEqual(errors,[])
     assert.equal(await page.locator('#dawn-message').textContent(),'')
@@ -573,7 +603,9 @@ async function desktop(page,responses){
   await city.click()
   await courses.getByText('Make a course').waitFor()
   assert.deepEqual(await pills(),rest)
-  assert.deepEqual(await courses.locator('[data-city]').evaluateAll(l=>l.map(b=>b.getAttribute('aria-checked'))),['false','true'])
+  const listed=await courses.locator('[data-city]').evaluateAll(l=>l.map(b=>[b.dataset.city,b.getAttribute('aria-checked')]))
+  assert.equal(listed.length,CITY_LIST.length,'every city has its course')
+  assert.deepEqual(listed.filter(([,on])=>on==='true').map(([name])=>name),['sunset'],'this city\'s is marked')
   await city.click()
   await courses.waitFor({state:'hidden'})
   assert.deepEqual(await pills(),rest)
@@ -603,10 +635,10 @@ async function desktop(page,responses){
   await city.waitFor()
   // A touch screen's own switches are not offered to the keyboard.
   for(const name of ['toggleAssist','toggleHaptics'])assert(await option(page,name).isHidden(),name+' shown for the keyboard')
-  // Sunset has no key: the menu's switch turns it.
-  await pressed(page,'toggleNight',false)
-  await option(page,'toggleNight').click()
-  await pressed(page,'toggleNight',true)
+  // The hour has no key: the menu's Time of day turns it. The test build
+  // holds the golden hour the city was painted at.
+  assert.match((await option(page,'cycleTime').textContent()).toLowerCase(),/golden/)
+  await timeTo(page,'night')
   if(await page.evaluate(()=>document.fullscreenEnabled)){
     for(const on of [true,false]){
       // Fullscreen has no key of its own: the menu's button turns it on and off.
@@ -622,7 +654,7 @@ async function desktop(page,responses){
   await option(page,'reset').click()
   await page.waitForFunction(()=>qa.skyNight===1&&qa.night===1&&qa.audible())
   // B no longer switches the painted look off, and M and N are not keys:
-  // sound and the sunset are the menu's switches.
+  // sound and the hour are the menu's.
   await press('b')
   await press('m')
   await press('n')
@@ -631,7 +663,7 @@ async function desktop(page,responses){
   await option(page,'toggleSound').click()
   await page.waitForFunction(()=>!qa.voices.size&&qa.context.state==='suspended')
   await pressed(page,'toggleSound',false)
-  await option(page,'toggleNight').click()
+  await timeTo(page,'golden')
   await option(page,'reset').click()
   await page.waitForFunction(()=>qa.skyNight===0&&qa.night>=0&&qa.night<=.31)
   assert.equal(await page.evaluate(()=>qa.paint),1)
@@ -679,6 +711,7 @@ async function desktop(page,responses){
   // most of a second to where it rests, some centimetres away. Measure the
   // capture from the view at rest, just before the click: the click and
   // the capture must not move it.
+  if(!lockable)return log('Click to capture skipped: this browser grants no pointer lock')
   await still(page)
   const before=await eye(page)
   await mouse.click(480,220)
@@ -797,6 +830,7 @@ async function manhattan(touch=false){
     return route.abort()
   })
   await page.addInitScript(observe)
+  await page.addInitScript(()=>sessionStorage.setItem('swing-title-skip','1'))
   try{
     assert((await nav.goto(root.href)).ok())
     await page.waitForFunction(()=>document.querySelector('#dawn.ready,#dawn.error'))

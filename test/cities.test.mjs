@@ -13,7 +13,7 @@ const share=await import('../src/game/routes/share.js')
 const {leaderboard}=await import('../src/game/routes/board.js')
 const loop=await import('../src/game/routes/course.js')
 const {race}=await import('../worker/race.js')
-const {database}=await import('./d1.mjs')
+const {database}=await import('../scripts/d1.mjs')
 
 test('cities: Manhattan for a new player, the last city after, and a city the address names',()=>{
   stored.clear()

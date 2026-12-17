@@ -553,12 +553,22 @@ export function buildBase(shapes) {
       }
     }
   }
-  const rnd = random(7), replaced = parkFilter()
+  const rnd = random(7), replaced = parkFilter(), greens = []
   for (const s of shapes) if (s.kind === 1 && !replaced?.(s.rings)) {
     const valid = (s.rings ?? []).filter(r => r.length >= 6 && Math.abs(area(r)) >= 1)
     if (!valid.length) continue
-    const g = .85+.3*rnd()
-    lid(parks,valid,STREET+.06,{color:[.17*g,.3*g,.08*g],kind:'leaf'})
+    greens.push({valid,size:Math.abs(area(valid[0])),g:.85+.3*rnd()})
   }
+  for (const [i,{valid,g}] of parkTiers(greens)) lid(parks,valid,parkHeight(i),{color:[.17*g,.3*g,.08*g],kind:'leaf'})
   return {ground:ground.geometry(),parks:parks.geometry()}
+}
+
+// Parks often overlap (a garden inside a park, a square across two
+// blocks) and each has its own green. At one height they would fight for
+// the same pixels and flicker. The largest lies lowest; each smaller one
+// a few millimetres higher, all below the kerbs.
+export const PARK_STEPS = 9
+export const parkHeight = i => STREET+.06+.005*(i%PARK_STEPS)
+export function parkTiers(greens) {
+  return greens.map((p,k) => ({...p,k})).sort((a,b) => b.size-a.size || a.k-b.k).map((p,i) => [i,p])
 }

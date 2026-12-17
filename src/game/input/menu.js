@@ -28,11 +28,18 @@ const title = word => word[0].toUpperCase()+word.slice(1)
 // false leaves it out where the device cannot do it.
 export const SETTINGS = [
   {do:'toggleSound', name:'Sound', show:onOff('sound','sound','muted')},
-  {do:'toggleNight', name:'Sky', choice:true,
-    show:s=>({on:!!s.night, value:s.night?'Dusk':'Sunset', icon:s.night?'moon':'sun'})},
+  // The weather (world/weather.js): Auto, or one kind held.
+  {do:'cycleWeather', name:'Weather', label:'Weather', choice:true,
+    show:s=>({value:title(s.weather||'auto'), icon:['rain','storm'].includes(s.weather)?'rain':'cloud'})},
+  // The hour of the day (world/time.js): the clock running, or one hour held.
+  {do:'cycleTime', name:'Time', label:'Time of day', choice:true,
+    show:s=>({value:title(s.time||'cycle'), icon:['dusk','night'].includes(s.time)?'moon':'sun'})},
   {do:'quality', name:'Graphics', choice:true, show:s=>({value:title(s.quality||'auto'), icon:'gauge'})},
   {do:'toggleComfort', name:'Comfort', label:'Motion comfort', show:onOff('comfort','calm','motion')},
   {do:'cycleFov', name:'View', label:'Field of view', choice:true, show:s=>({value:title(s.fov||'normal'), icon:'wide'})},
+  {do:'cycleDots', name:'Dots', label:'Comic dots', choice:true, show:s=>({value:title(s.dots||'full'), icon:'dots'})},
+  // Changing the view distance loads the city again (distance.js).
+  {do:'cycleDistance', name:'Distance', label:'View distance', choice:true, show:s=>({value:title(s.distance||'standard'), icon:'far'})},
   {do:'toggleAssist', name:'Assist', label:'Camera assist', only:['touch'], show:onOff('assist','auto','manual')},
   // One switch for the phone's pulse and the gamepad's rumble: shown where
   // the phone can vibrate (navigator.vibrate, which an iPhone lacks) or the

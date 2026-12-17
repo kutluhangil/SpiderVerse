@@ -15,7 +15,8 @@ export function firmament(ctx,sky){
         #endif
       }`,
     fragmentShader:`
-      uniform float time,night,paint;
+      uniform float time,night,paint,day;
+      uniform vec4 weather;
       uniform sampler2D dye,leeward;
       uniform vec3 sun;
       varying vec3 direction;
@@ -85,16 +86,30 @@ export function firmament(ctx,sky){
         vec3 blush=(mix(vec3(.135,-.068,-.067),vec3(.183,-.115,-.126),warmth)*rose+
           (.35+.45*west)*vec3(.089,-.043,-.054)*horizonLight);
         air+=.83*blush*(.94-.34*key);
+        // By day a clear sky, pale at the horizon, the painted cloud bank
+        // lit white, and a soft glow round the sun.
+        if(day>.001){
+          vec3 clear=mix(vec3(.80,.86,.94),vec3(.28,.48,.86),smoothstep(-.02,.78,height));
+          float puffs=smoothstep(.36,.72,max(cloud,dot(direct,vec3(.31,.56,.13))))*(1.-smoothstep(.42,.95,height));
+          clear=mix(clear,vec3(1.,.97,.95),.62*puffs);
+          clear+=vec3(1.,.9,.72)*(.3*exp((starward-1.)*30.)+.2*exp((starward-1.)*6.));
+          air=mix(air,clear,day);
+        }
         air=mix(air,evening,night);
         float disc=1.-smoothstep(.000115,.000148,1.-starward);
         vec3 sunset=exp((starward-1.)*19.)*vec3(.223,.117,.068)
           +exp((starward-1.)*85.)*vec3(.406,.195,.055)
           +exp((starward-1.)*570.)*vec3(.531,.34,.116);
-        air+=(sunset+disc*vec3(1.88,1.70,1.27))*(1.-night);
+        air+=(sunset*(1.-.85*day)+disc*vec3(1.88,1.70,1.27))*(1.-night)*(1.-weather.z);
         vec3 real=mix(vec3(.982,.716,.572),vec3(.29,.47,.73),smoothstep(-.04,.65,height));
         real+=vec3(.9,.65,.37)*(pow(max(0.,starward),70.)+disc);
         air=mix(real*(1.-.66*night),air,paint);
         air=mix(air,vec3(.26,.227,.446)*(1.-.68*night),1.-smoothstep(-.16,.012,height));
+        // Overcast: a grey deck, lighter toward the horizon, lit white by lightning.
+        float deck=dot(air,vec3(.3,.59,.11));
+        vec3 grey=vec3(deck)*vec3(.93,.96,1.04)*(1.-.3*weather.z)+.04*(1.-smoothstep(0.,.5,height))*(1.-night);
+        air=mix(air,grey,.85*weather.z);
+        air+=vec3(.55,.6,.82)*weather.w*smoothstep(-.1,.5,height);
         gl_FragColor=vec4(air,1.);
       }`,
     side:T.BackSide,depthWrite:false

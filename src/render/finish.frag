@@ -4,7 +4,7 @@ uniform sampler2D reflected;
 uniform mat4 invProj;
 uniform vec2 shaftPx;
 uniform vec2 stepSize;
-uniform float nearZ,farZ,focus,paint,night,vision,inkLoad;
+uniform float nearZ,farZ,focus,paint,night,vision,inkLoad,depthShade;
 uniform vec3 sunRay;
 uniform vec4 press,extra,burst,dash,panel;
 varying vec2 point;
@@ -159,10 +159,33 @@ vec3 flourishes(vec3 col,vec2 p,float grain){
   return col;
 }
 /* actor */
+// The creases of the city (a wall meeting the street, under a ledge,
+// between parked cars) shaded from the depth buffer: eight taps on a
+// spiral half a metre across. Each tap is measured against the plane of
+// the pixel, so open ground and walls seen at a slant stay clean. The
+// shade takes the violet of the print's shadows rather than grey.
+vec3 occlusion(vec2 p,float z){
+  float ry=clamp(.55/(2.*z*invProj[1].y),3.*stepSize.y,.08);
+  vec2 rad=vec2(ry*stepSize.x/stepSize.y,ry);
+  // A plane is a straight line in reciprocal depth.
+  vec2 gx=vec2(stepSize.x,0.),gy=vec2(0.,stepSize.y);
+  vec2 slope=vec2(1./meters(p+gx)-1./meters(p-gx),1./meters(p+gy)-1./meters(p-gy))*.5/stepSize;
+  float spin=hash(gl_FragCoord.xy)*6.283,shade=0.;
+  for(int i=0;i<8;i++){
+    float a=spin+float(i)*2.39996;
+    vec2 o=vec2(cos(a),sin(a))*rad*sqrt((float(i)+.5)/8.);
+    float plane=1./max(1./z+dot(slope,o),.0001);
+    float d=plane-meters(p+o);
+    shade+=smoothstep(.03,.2,d)*(1.-smoothstep(.8,2.2,d));
+  }
+  shade*=depthShade*(1.-smoothstep(50.,150.,z))/8.;
+  return mix(vec3(1.),vec3(.6,.56,.8),.85*shade);
+}
 void main(){
   vec2 p=point;
   float z=meters(p);
   vec3 col=scan(p,z);
+  if(depthShade>0.&&z<150.)col*=occlusion(p,z);
   if(loadOnWall>.001)col=palmShadows(col,p,z);
   if(rainy && z<36. && paint>.001)col=wetPaper(col,p,z);
   vec3 veil=texture2D(aura1,p).rgb*.13+texture2D(aura2,p).rgb*.24+

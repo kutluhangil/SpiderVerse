@@ -38,6 +38,11 @@ function button() {
   }
 }
 
+// The settings that hold a word (a level, a lens, a share of dots, a
+// distance, an hour); the
+// rest are switches, on or off.
+const WORDS = new Set(['quality','fov','dots','distance','time','weather'])
+
 export function controls(canvas, config) {
   const abort = new AbortController()
   function on(target, type, fn, options) {
@@ -45,7 +50,7 @@ export function controls(canvas, config) {
   }
   // `assist` and `haptics` are a touch screen's two settings: the view that
   // looks after itself, and the pulse under a pressed button.
-  const state = { paused:false, sound:false, music:false, night:false, hide:false, boundary:false, summit:false, comfort:false, fov:'normal',
+  const state = { paused:false, sound:false, music:false, night:false, hide:false, boundary:false, summit:false, comfort:false, fov:'normal', dots:'full', distance:'standard', time:'cycle', weather:'auto',
     board:false, quality:'auto', assist:false, haptics:false }
   // The saved settings, so the first frame does not announce them.
   state.sound = !!config.sound?.on
@@ -125,8 +130,7 @@ export function controls(canvas, config) {
     let dirty = false
     for (const key in state) {
       if (next[key] === undefined) continue
-      // Every option is a switch except the graphics mode and the field of view, which have names.
-      const value = key === 'quality' || key === 'fov' ? next[key] : !!next[key]
+      const value = WORDS.has(key) ? next[key] : !!next[key]
       if (value === state[key]) continue
       state[key] = value
       dirty = true

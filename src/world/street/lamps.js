@@ -727,7 +727,7 @@ function refresh(m) {
 
 function lanternPaint(ctx) {
   return ctx.material({
-    side:DoubleSide,
+    side:DoubleSide,print:false,
     bendDecl:'attribute vec4 alloy; attribute vec3 glassColor;',
     bend:`
       vec3 lateral=instanceMatrix[0].xyz;

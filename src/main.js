@@ -18,6 +18,7 @@ import {perf} from './perf.js'
 import {firstView,atBottom,picked,probe} from './probe.js'
 import {figureShadows} from './player/shade.js'
 import {graphics,returns} from './graphics.js'
+import {viewDistance} from './distance.js'
 import {looker} from './render/fault.js'
 import {vitals,refusal,family} from './vitals.js'
 import {leaderboard,ownBest} from './game/routes/board.js'
@@ -25,7 +26,8 @@ import {savedBest} from './game/routes.js'
 import {closet} from './game/closet.js'
 import {webs,swatch} from './game/fiber/webs.js'
 import {racePanel} from './game/routes/panel.js'
-import {island,remember,linkedMap,mapName} from './map.js'
+import {island,remember,linkedMap,mapName,cities,chooseMap} from './map.js'
+import {createTitle,wantsTitle} from './title.js'
 import {loadStreamConfig,getCity} from './cities/registry.js'
 import {cityLook} from './cities/looks.js'
 import {combo} from './game/combo.js'
@@ -72,7 +74,10 @@ const builder=island
   ? Promise.all([islandModule,loadStreamConfig(mapName)]).then(([m,cfg])=>(ctx,prog)=>m.island(ctx,prog,cfg))
   : import('./world.js').then(m=>m.city)
 
+// The title page (title.js), while it is open.
+let title=null
 function progress(value){
+  title?.progress(value)
   const v=Math.max(Number(dial.getAttribute('aria-valuenow')),Math.round(value*100))
   dial.setAttribute('aria-valuenow',v)
   dial.style.setProperty('--fraction',v/100)
@@ -168,13 +173,16 @@ function fastest(){
 
 function realtime(ctx,game,wardrobe){
   const sound=createSound()
+  ctx.thunder=()=>sound.thunder()
   const assist=cameraAssist(),pulse=haptics()
   // Motion comfort and field of view (input/comfort.js), set on the lens and the look.
   const comfort=comfortSettings()
+  game.lens.flexNear=!ctx.renderer.capabilities.reversedDepthBuffer
   const settle=()=>{
     game.lens.calm=comfort.calm
     game.lens.widen=comfort.widen
     ctx.look.calm(comfort.calm)
+    ctx.look.dots(comfort.dotGain)
   }
   settle()
   // Sound and music are on by default. Browsers let them start on the first key or tap.
@@ -201,7 +209,8 @@ function realtime(ctx,game,wardrobe){
   }
   const actions={
     sound,
-    toggleNight(){state.night=!state.night;sync()},
+    cycleTime(){ctx.clock.next();sync()},
+    cycleWeather(){ctx.weather.next();sync()},
     // The next frame drawn is kept as a photo (photo.js).
     photo(){snap=true},
     togglePause(){
@@ -228,6 +237,10 @@ function realtime(ctx,game,wardrobe){
     toggleAssist(){assist.set(!assist.on);sync()},
     toggleComfort(){comfort.setCalm(!comfort.calm);settle();sync()},
     cycleFov(){comfort.cycleFov();settle();sync()},
+    cycleDots(){comfort.cycleDots();settle();sync()},
+    // The view distance is laid out as a city loads (distance.js): the next
+    // choice is kept and the city loaded again where the player is sent.
+    cycleDistance(){viewDistance({low}).next();location.reload()},
     toggleHaptics(){pulse.set(!pulse.on);sync()},
     board(){tabbed=false;panel.board('menu')},
     // Tab, from play or the pause menu: the leaderboard, and Tab again to leave it.
@@ -277,7 +290,7 @@ function realtime(ctx,game,wardrobe){
   const ui=controls(canvas,actions)
   // The Character panel, offered to the pause menu: a person, an outfit or a
   // rope color applies at once, on the figure behind it.
-  const character=outfitPanel({wardrobe:{
+  const closetPanel={
     get list(){return wardrobe.list},
     get worn(){return wardrobe.worn},
     choose(id){
@@ -308,7 +321,8 @@ function realtime(ctx,game,wardrobe){
       game.web(wardrobe.dye(id))
       refresh=true
     }
-  }})
+  }
+  const character=outfitPanel({wardrobe:closetPanel})
   ui.menu.offer(character)
   const panel=racePanel({host:ui.menu.raceCard,board,view:ui.menu.view,device:()=>ui.device,
     outfits:()=>ui.menu.openPanel('race')})
@@ -399,7 +413,12 @@ function realtime(ctx,game,wardrobe){
 
   let prev=performance.now(),lastStep=prev,pending=0,refresh=false,resize=false,moved=false
   // A streamed city is arriving while it has tiles or layers on their way in.
-  const pace=gfx.pace(ctx.renderer,()=>{resize=true},()=>ctx.island?.pending>0)
+  // Slow with nothing else to shed: the next load draws the city less far
+  // (distance.js), once a visit.
+  let lightened=false
+  const pace=gfx.pace(ctx.renderer,()=>{resize=true},()=>ctx.island?.pending>0,()=>{
+    if(!lightened)lightened=!!viewDistance({low}).lower()
+  })
 
   function fit(){
     const {clientWidth:w,clientHeight:h,width,height}=canvas
@@ -432,7 +451,8 @@ function realtime(ctx,game,wardrobe){
     sync()
   }
   function sync(){
-    ui.sync({...state,sound:sound.on,music:sound.music,assist:assist.on,haptics:pulse.on,comfort:comfort.calm,fov:comfort.fov,
+    // Under the title page the game waits without its pause menu.
+    ui.sync({...state,paused:state.paused&&!title,sound:sound.on,music:sound.music,assist:assist.on,haptics:pulse.on,comfort:comfort.calm,fov:comfort.fov,dots:comfort.dots,distance:viewDistance({low}).name,time:ctx.clock.name,weather:ctx.weather.choice,
       boundary:game.motor.action.boundary,quality:quality.mode,board:board.available})
     sound.update(game.listen())
     pending=0;lastStep=prev=performance.now()
@@ -462,6 +482,8 @@ function realtime(ctx,game,wardrobe){
     now=Math.max(now,prev)
     const elapsed=(now-prev)*.001
     prev=now
+    // The game waits under the title page.
+    if(title)state.paused=true
     if((state.paused||!elapsed)&&!refresh&&!resize)return
     // The course maker, or the way to a course's start, draws the frame.
     if(courses?.holds){
@@ -549,6 +571,23 @@ function realtime(ctx,game,wardrobe){
     }
   }
   requestAnimationFrame(paint)
+  // The city is in: the title page's Play starts it, in the hero picked there.
+  if(title){
+    state.paused=true
+    const choice=(label,act,get)=>({label,get,run:()=>actions[act]()})
+    title.ready([
+      choice('Time of day','cycleTime',()=>ctx.clock.name),
+      choice('Weather','cycleWeather',()=>ctx.weather.choice),
+      choice('View distance','cycleDistance',()=>viewDistance({low}).name),
+      choice('Comic dots','cycleDots',()=>comfort.dots),
+      choice('Motion comfort','toggleComfort',()=>comfort.calm?'on':'off'),
+      choice('Sound','toggleSound',()=>sound.on?'on':'off')
+    ]).then(async({hero})=>{
+      if(hero!==game.playing)await closetPanel.cast(hero)
+      title=null
+      resume()
+    })
+  }
 }
 
 async function start(){
@@ -564,6 +603,11 @@ async function start(){
   // anyone but Rook brings a model of their own.
   const wardrobe=closet({best:fastest})
   const joining=join(wardrobe.person)
+  // The title page, over the loading city; a hero picked there starts to
+  // download at once and is put on when Play is pressed.
+  if(!proof&&wantsTitle({linked:!!linkedMap()}))title=createTitle({
+    people:wardrobe.people.filter(p=>!p.look||__PEOPLE__[p.id]),cities,city:mapName,hero:wardrobe.person.id,
+    onHero:id=>join(wardrobe.cast(id)),onCity:chooseMap})
   let downloaded=0,built=0,loadError
   const loading=load(n=>{
     downloaded=.2*n

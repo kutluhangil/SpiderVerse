@@ -9,6 +9,8 @@ const rays=[[1,0],[-1,0],[0,1],[0,-1],[.707,.707],[-.707,.707],[.707,-.707],[-.7
 // How far the player can tip the view up and down, and how long a turn to
 // the race's mark takes.
 const lowest=-1.02,highest=1.275,faceTime=.3
+// The near plane the stage is made with (render/index.js).
+const NEAR=.097
 
 // The yaw and pitch that put a point in the middle of the picture from an eye.
 export function bearing(eye,point){
@@ -67,7 +69,9 @@ export function createLens(camera,motor,ctx={}){
   let sag,ease,grab,line,lineAge,heed,regard,slack,bend,duck,roof,roofed,span,below,aloft
   // `assist` is the player's choice to have the view lead in a race, and
   // `lead` how much of the view it holds just now, from 0 to 1.
-  const lens={look,reset,update,yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false,lead:0,calm:false,widen:0}
+  // `flexNear`: the screen has no reversed depth buffer, so the near plane
+  // follows the boom out to keep the far ground's layers apart.
+  const lens={look,reset,update,yaw:0,pitch:0,focus:5.24,flight:0,speed:0,assist:false,lead:0,calm:false,widen:0,flexNear:false}
 
   function reset(state={}){
     yaw=lens.yaw=state.yaw??0
@@ -865,8 +869,10 @@ export function createLens(camera,motor,ctx={}){
     const framing=44+15*portrait+flight*7.4+surge+1.8*load-7.5*portraitLens
       +4.6*sag+2.6*grab-4.8*calm+lens.widen
     const fov=instant?framing:approach(camera.fov,framing,8,dt)
-    if(abs(camera.fov-fov)>.0001){
+    const clip=lens.flexNear?clamp(.2*arm,NEAR,1):NEAR
+    if(abs(camera.fov-fov)>.0001||abs(camera.near-clip)>.002){
       camera.fov=fov
+      camera.near=clip
       camera.updateProjectionMatrix()
     }
     lens.focus=max(.6,arm)

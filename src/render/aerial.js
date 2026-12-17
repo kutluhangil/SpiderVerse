@@ -1,7 +1,7 @@
 // Fog follows the light around the compass. Low Brooklyn streets keep their
 // blue fill while the upper stories dissolve into the rose sky.
 export const aerial = /* glsl */`
-uniform vec2 mist;
+uniform vec4 mist;
 vec3 air(vec3 rgb, vec3 worldPoint){
   vec3 rayB = worldPoint - cameraPosition;
   float reachB = length(rayB);
@@ -56,7 +56,8 @@ vec3 air(vec3 rgb, vec3 worldPoint){
   float towerB = deckB*(1.-smoothstep(1080.,2850.,reachB));
   float diveB = smoothstep(.13,.92,-rayB.y);
   float columnB = max(0.,reachB-4.5)*(1.-.475*smoothstep(.41,1.,-rayB.y));
-  float distanceB = columnB*(1.-towerB*(.41+.24*diveB));
+  // mist.z thins the air for a longer view and thickens it for fog.
+  float distanceB = columnB*(1.-towerB*(.41+.24*diveB))*mist.z;
   float horizonB = smoothstep(42.,510.,reachB);
   float depthB=distanceB*(.00357+lowerB*.00228+sunsetB*.00104)/(1.+distanceB*.00129);
   float hazeB = 1.-exp(-depthB*(1.-.235*towerB));
@@ -85,6 +86,13 @@ vec3 air(vec3 rgb, vec3 worldPoint){
   vec3 indigoB = mix(vec3(.044,.061,.194),vec3(.12,.158,.375),layerB);
   indigoB += vec3(.223,.071,.041)*haloB;
   fogB=mix(fogB,mix(sunsetAirB,indigoB,night),deckB*(1.-smoothstep(1170.,2670.,reachB)));
+  // By day (mist.w) the air is a pale, clear blue, whiter toward the
+  // horizon and warmer toward the sun.
+  vec3 dayAirB = mix(vec3(.42,.54,.76),vec3(.58,.66,.84),horizonB);
+  dayAirB = mix(dayAirB,vec3(.78,.72,.70),.3*rakeB*horizonB)+vec3(.1,.08,.06)*haloB;
+  fogB=mix(fogB,dayAirB,mist.w*(1.-night));
+  // Clear air by day: the haze lies thinner over the far city.
+  hazeB*=1.-.32*mist.w*(1.-night);
   float glimmerB=smoothstep(.45,1.31,max(rgb.r,max(rgb.g,rgb.b)));
   float preserveB=.17*clamp(max(rgb.r,max(rgb.g,rgb.b))-1.,0.,1.);
   preserveB+=glimmerB*towerB*(.295+.35*night);

@@ -1,4 +1,5 @@
 @import '@fontsource/barlow-condensed/latin-800-italic.css';
+@import './title.css';
 html,body{
   background:#18152f;
   color:#ffedcf;

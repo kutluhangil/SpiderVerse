@@ -220,6 +220,27 @@ const TREE_HUES = {
     [.51,.97,.76],[1.36,.46,.38],[1.10,1.16,.52],[.67,1.16,.81],[.44,.84,.60]]
 }
 
+// How each city plants its streets, where Manhattan's bands do not say:
+// the chance a pit is planted on [side streets, avenues], the spacing of
+// the pits in metres (least, and how much more at most), and whether a
+// block front is planted as an even row (a boulevard, a canal) rather
+// than more or less as a whole.
+// forms: the tree studies (world/trees/specimens.js) a city plants, a study
+// named twice as often as one named once: 0–7 kerbside trees, 8–11 open
+// spreading forms, 12 ginkgo, 13 maple, 14 wind-blown oak (the plane's
+// broad crown), 15 elm (and the lime's and linden's tall vase).
+export const CITY_TREES = {
+  paris: {odds:[.72,.94], spacing:[7,1.2], rows:true, forms:[14,14,14,2,4]},      // boulevards of planes, 7–8 m apart
+  netherlands: {odds:[.86,.82], spacing:[8,2], rows:true, forms:[15,15,15,1,4]},  // elms and limes along the canals
+  germany: {odds:[.9,.86], spacing:[7.5,2], rows:true, forms:[15,15,4,1,13]},     // linden rows
+  london: {odds:[.86,.6], spacing:[8,3], forms:[14,14,2,3,15]},                   // planes down the side streets
+  istanbul: {odds:[.6,.55], spacing:[8,3], forms:[14,13,13,0,7]},                 // planes, Judas trees, cypress
+  tokyo: {odds:[.52,.8], spacing:[8,2], rows:true, forms:[12,12,15,15,6]},        // zelkova and ginkgo avenues
+  hongkong: {odds:[.42,.58], spacing:[9,3], forms:[8,9,10,11,14]},                // banyans where the street allows
+  dubai: {odds:[.3,.9], spacing:[9,1.5], rows:true, forms:[8,10,10,3]},           // palms' open crowns down the boulevards
+  chicago: {odds:[.74,.48], spacing:[8,3], forms:[13,14,15,2,12]}                 // parkway trees on the side streets
+}
+
 // How each city's buildings read: the share of old fronts that keep
 // Manhattan's fire escapes, and which facade districts (facade/index.js:
 // docks brick, opera masonry, parade painted houses, exchange glass,
@@ -284,6 +305,12 @@ export function cityProfile() {
 // The crown colours for the active city, or null for the home map's own.
 export function treeHues() {
   return active.manhattan ? null : TREE_HUES[active.theme] ?? null
+}
+
+// The active city's street planting (CITY_TREES), or null for Manhattan's
+// own bands.
+export function streetTrees() {
+  return active.manhattan ? null : CITY_TREES[active.theme] ?? null
 }
 
 // The share of old fronts that wear fire escapes (1 in Manhattan).

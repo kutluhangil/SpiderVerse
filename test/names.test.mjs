@@ -84,3 +84,21 @@ test('names: every name the game suggests passes',()=>{
 test('names: a refused word asks for another name',()=>{
   assert.equal(reasons.blocked,'Pick another name.')
 })
+
+test('names: markup, control characters, other scripts and look-alike letters are refused',()=>{
+  for(const name of ['<script>','a"b','Rob\u0000ert','Tab\there','Line\nBreak','Zero\u200bWidth','R\u202eight'])
+    assert.notDeepEqual(check(name),{name},JSON.stringify(name))
+  // Cyrillic letters that look Latin are not let through as a disguise.
+  assert.notDeepEqual(check('\u0420\u043e\u0431\u0435\u0440\u0442'),{name:'\u0420\u043e\u0431\u0435\u0440\u0442'})
+})
+
+test('names: spaces at the ends are dropped and the length is checked after',()=>{
+  assert.deepEqual(check('   Wren   '),{name:'Wren'})
+  assert.deepEqual(check(' '.repeat(40)),{error:'short'})
+  assert.deepEqual(check('a'.repeat(400)),{error:'long'})
+})
+
+test('names: addresses and handles in any spelling are refused',()=>{
+  for(const name of ['site.com','my site dot com','www example','@someone','t.me slash x'])
+    assert.notDeepEqual(check(name),{name},name)
+})

@@ -8,16 +8,16 @@ import { framed, fullGame, newTab, plainClick, tabKey, guardLink } from './src/c
 // HTML and need absolute URLs, so the page head is written for one address:
 // change `origin` in a fork.
 const site={
-  origin:'http://127.0.0.1:4173',
+  origin:'https://spiderverse.kutluhangil.dev',
   title:'SpiderVerse',
-  description:'Swing between towers across 13 world cities at sunset. Free in your browser: explore, or race the clock.',
+  description:'Swing between towers across 13 world cities, from sunrise to a stormy night. Free in your browser: explore, or race the clock.',
   image:'share/card.jpg',
   imageAlt:'Swinging on a line over New York (Manhattan) at sunset, the sun low above the river.',
   // share/icon-16.png, -32.png, -48.png and -512.jpg
   icon:'share/icon',
   color:'#18152f',
   // The X account credited on cards. Optional.
-  handle:'',
+  handle:'@kutluhangil',
   // On X the link plays the game inside the post, framed at this size (the
   // share image's shape). Set it to null for a large image card instead.
   player:{width:1200,height:630}
@@ -242,6 +242,9 @@ export default defineConfig(({command,mode})=>{
     publicDir:false,
     define:{
       __SCENE_PARTS__:JSON.stringify(parts),__PEOPLE__:JSON.stringify(people),__CAPTURE__:capture,__EDGE__:!capture,
+      // The test and capture builds hold the painted hour under a clear sky,
+      // so their pictures, sounds and checks stay the same from run to run.
+      __HELD_SKY__:capture||target==='test',
       // Where the game lives and what it is called, for the race's share card.
       __SITE__:JSON.stringify({origin:site.origin,title:site.title}),
       // Origin allowed to report play counts, e.g. https://example.com. Empty disables it.

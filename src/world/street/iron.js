@@ -134,7 +134,7 @@ export function plate(b) {
 // gullies weather by where they lie.
 export function metalMaterial(ctx,map) {
   return ctx.material({
-    side:FrontSide,map,
+    side:FrontSide,map,print:false,
     bend:map?`
       float hot=length(instanceMatrix[0].xyz)>1.1?2.:
         mod(floor(dot(instanceMatrix[3].xz,vec2(.73,.53))),2.);

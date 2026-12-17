@@ -57,6 +57,22 @@ export const assetTypes={js:'text/javascript',css:'text/css',woff2:'font/woff2',
 // main page must never refuse it. Nothing else may be framed.
 export const embedders="'self' https://x.com https://twitter.com https://*.x.com https://*.twitter.com"
 
+// The page's Content Security Policy: its own scripts and those written
+// into it, by their hashes; WebAssembly for the mesh decoder; styles of its
+// own and those set on elements; pictures, sound and workers it makes
+// itself. Nothing is fetched from anywhere else.
+export async function policy(html){
+  const hashes=[]
+  for(const [,body] of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)){
+    const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body)))
+    hashes.push("'sha256-"+btoa(String.fromCharCode(...digest))+"'")
+  }
+  return ["default-src 'self'",["script-src 'self' 'wasm-unsafe-eval'",...hashes].join(' '),
+    "style-src 'self' 'unsafe-inline'","img-src 'self' data: blob:","font-src 'self' data:",
+    "connect-src 'self' blob: data:","media-src 'self' data: blob:","worker-src 'self' blob:","object-src 'none'",
+    "base-uri 'none'","form-action 'self'",'frame-ancestors '+embedders].join('; ')
+}
+
 const isCityJSON = path => /^\/(?:island|cities\/[a-z0-9-]+)\/(?:index|plan|backdrop)\.json$/.test(path)
 
 async function serve(request,env,url,path){
@@ -69,6 +85,13 @@ async function serve(request,env,url,path){
   const file=Object.hasOwn(fixed,path)?fixed[path]:isCityJSON(path)?[path,'application/json','no-cache']:null
   if(!(entry||asset||tile||file)||!['GET','HEAD'].includes(request.method))return new Response(null,{status:404})
   const source=await env.ASSETS.fetch(file?new Request(new URL(file[0],url),request):request)
+  if(entry&&source.ok){
+    const html=await source.text()
+    const page=new Response(request.method==='HEAD'?null:html,source)
+    page.headers.set('Cache-Control','no-cache')
+    page.headers.set('Content-Security-Policy',await policy(html))
+    return page
+  }
   const response=new Response(source.body,source)
   if(source.ok){
     // Hashed names never change.
@@ -110,8 +133,11 @@ export default {
     const response=await serve(request,env,url,path)
     response.headers.set('X-Content-Type-Options','nosniff')
     response.headers.set('Referrer-Policy','strict-origin-when-cross-origin')
+    response.headers.set('Permissions-Policy','gamepad=(self), fullscreen=(self), pointer-lock=(self), camera=(), microphone=(), geolocation=(), payment=(), usb=()')
+    response.headers.set('Cross-Origin-Opener-Policy','same-origin')
+    if(url.protocol==='https:')response.headers.set('Strict-Transport-Security','max-age=31536000')
     if(path==='/'||path==='/index.html'){
-      response.headers.set('Content-Security-Policy','frame-ancestors '+embedders)
+      if(!response.headers.has('Content-Security-Policy'))response.headers.set('Content-Security-Policy','frame-ancestors '+embedders)
     }else{
       response.headers.set('Content-Security-Policy',"frame-ancestors 'none'")
       response.headers.set('X-Frame-Options','DENY')

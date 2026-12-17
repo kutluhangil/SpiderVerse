@@ -27,6 +27,7 @@ import {bufferOf} from '../render/pad.js'
 import {byQuarter} from '../render/fault.js'
 import {release as letGo} from '../render/release.js'
 import {lodsOf,reachOf} from './perf/lods.js'
+import {viewDistance} from '../distance.js'
 import {chunk,CHUNK,SQUARE,CELL as SIDE,bounds,written} from './perf/chunks.js'
 import {runner} from './perf/runs.js'
 import {sure,settled} from './perf/sure.js'
@@ -244,7 +245,14 @@ export async function island(ctx,progress,cityConfig = null) {
   const planning = loadPlan(path('plan.json'))
   const {grid,bands} = index
   const low = !!ctx.low
-  const reach = low ? REACH.low : REACH.high
+  // The player's view distance (distance.js): Standard keeps each tier's own.
+  const view = viewDistance({low}), standard = view.name === 'standard'
+  const reach = standard ? (low ? REACH.low : REACH.high) : view.reach
+  const farFull = standard ? (low ? FAR_FULL.low : FAR_FULL.high) : view.far
+  const aheadMax = AHEAD_MAX*reach/REACH.high
+  ctx.camera.far = Math.max(ctx.camera.far,view.camera)
+  ctx.camera.updateProjectionMatrix()
+  ;(ctx.air ??= {view:1,fog:1}).view = view.air
   // Whether this page started its workers with it and asks them for its
   // first jobs before its own stages (perf/early.js): then the workers it
   // hired (above); else they are made after the materials, as they were.
@@ -285,7 +293,7 @@ export async function island(ctx,progress,cityConfig = null) {
   function askAhead(land) {
     shop.ahead(ask.far(regions,true),{pin:0,priority:() => -1})
     if (land) shop.ahead(ask.base())
-    if (!low) for (const region of regions) if (span(region,player) <= FAR_FULL.high)
+    if (!low || !standard) for (const region of regions) if (span(region,player) <= farFull)
       shop.ahead(ask.far([region]),{pin:0,priority:() => REACH.high+span(region,player)})
     const n = Math.ceil(reach/TILE)+1, at = new Map(index.tiles.map(e => [e[0]+','+e[1],e]))
     for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
@@ -399,7 +407,8 @@ export async function island(ctx,progress,cityConfig = null) {
       // A kind's reach may differ by graphics setting: {high, low}; the
       // light one's never short of the full one's within the near ring.
       const keep = NEAR_RING
-      const far = reachOf(k?.reach,low,keep)
+      const own = reachOf(k?.reach,low,keep)
+      const far = own === undefined ? undefined : own*(kind === 'tree' ? view.trees : 1)
       const budget = typeof k?.budget === 'object' ? (low ? k.budget.low : k.budget.high) : k?.budget
       models.set(kind,k ? {geometry:k.geometry(),material:pick(k.material),reach:far ?? 400,shadow:!!k.shadow,
         lods:lodsOf(k,low,keep),budget,keep} : null)
@@ -666,7 +675,7 @@ export async function island(ctx,progress,cityConfig = null) {
   }
   // Regions near the player in full outline; let go again well past.
   function farPlan(p) {
-    const near = low ? FAR_FULL.low : FAR_FULL.high
+    const near = farFull
     for (const region of regions) {
       const d = Math.min(span(region,p),span(region,ahead))
       if (d <= near && !region.state) {
@@ -751,7 +760,7 @@ export async function island(ctx,progress,cityConfig = null) {
   }
   // Send meshes' buffers to the card, a frame's worth at a time: a large
   // mesh goes attribute by attribute. (An index goes with its first draw.)
-  const budget = low ? SEND_BYTES.low : SEND_BYTES.high
+  const budget = (low ? SEND_BYTES.low : SEND_BYTES.high)*view.send
   function* sendAll(meshes,parts) {
     let part = null, bytes = 0
     const flush = () => {
@@ -1509,7 +1518,7 @@ export async function island(ctx,progress,cityConfig = null) {
     }
     last.copy(p)
     lastT = t
-    ahead.copy(velocity).setY(0).multiplyScalar(LOOKAHEAD).clampLength(0,AHEAD_MAX).add(p)
+    ahead.copy(velocity).setY(0).multiplyScalar(LOOKAHEAD).clampLength(0,aheadMax).add(p)
     if (cam) { cam.getWorldDirection(facing); facing.y = 0; facing.normalize() }
     if (player.distanceToSquared(planned) > REPLAN*REPLAN || ahead.distanceToSquared(plannedAhead) > 48*48) plan(player)
     if (player.distanceToSquared(shownFrom) > RESHOW*RESHOW) reshow(player)

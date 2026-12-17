@@ -249,12 +249,12 @@ export function graphics(params,proof,{capPhoneHigh=false,city=''}={}){
     // streamed world is still arriving: no step is judged while it does, and
     // on the light tier the render scale and the level wait for it too
     // (quality.js, arrival).
-    pace(renderer,resized,arriving=null){
+    pace(renderer,resized,arriving=null,floored=null){
       // A desktop that started low on climb=on climbs while the world arrives.
       // The world's arrival as the governor last asked about it.
       let late=false
       const ask=arriving&&(()=>late=!!arriving())
-      const governor=createGovernor(quality,{arriving:ask,waits:low,climbs:climb==='on'&&!low})
+      const governor=createGovernor(quality,{arriving:ask,waits:low,climbs:climb==='on'&&!low,floored})
       const hud=params.has('hud')?createHud(quality,renderer,governor):null
       quality.on(resized)
       // With climb, a level and scale held for keep.settle seconds of play

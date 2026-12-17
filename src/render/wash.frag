@@ -1,6 +1,6 @@
 uniform float time, wind, paint, night, coverage, cutoff;
 uniform vec3 sun;
-uniform vec4 tone, grade;
+uniform vec4 tone, grade, weather;
 uniform sampler2D strokeSheet;
 #ifdef MEMBRANE
 uniform sampler2D feltWeather;
@@ -21,8 +21,28 @@ varying vec2 vCard;
 const float tileSize[16]=float[16](2.,2.4,2.,1.6,1.5,1.5,1.5,2.,3.,.6,1.,1.,3.,2.,1.,1.);
 const float finish[16]=float[16](.11,.04,.098,.24,.36,.65,.135,.16,.69,.055,.152,.069,.105,.048,.43,0.);
 
-vec3 lamplight(vec3 p,vec3 n,vec3 eye,vec3 base,float rough){
+float gray(vec3 c){return dot(c,vec3(.265,.61,.125));}
+// Shade of clouds drifting over the city with the wind: a few in fair
+// weather by day, many under a breaking overcast (weather.z).
+float cloudSeed(vec2 c){return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);}
+float cloudField(vec2 q){
+  vec2 i=floor(q),f=fract(q);
+  f=f*f*(3.-2.*f);
+  return mix(mix(cloudSeed(i),cloudSeed(i+vec2(1.,0.)),f.x),mix(cloudSeed(i+vec2(0.,1.)),cloudSeed(i+1.),f.x),f.y);
+}
+float cloudShade(vec3 p){
+  float amount=.2*mist.w+.5*weather.z*(1.-.6*weather.z);
+  if(amount<.01)return 1.;
+  vec2 q=p.xz/380.+vec2(.0032,.0011)*time*(1.+wind);
+  float n=.65*cloudField(q)+.35*cloudField(q*2.3+7.1);
+  return 1.-amount*smoothstep(.48,.68,n);
+}
+
+// The lamps' light on a surface. reach is the diffuse part alone, which
+// does not change as the eye moves, so the rim of a pool keeps its place.
+vec3 lamplight(vec3 p,vec3 n,vec3 eye,vec3 base,float rough,out float reach){
   vec3 lit=vec3(0.);
+  reach=0.;
   for (int i=0;i<6;i++){
     if(i>=lightCount)break;
     vec3 d=lantern[i].xyz-p;
@@ -32,7 +52,9 @@ vec3 lamplight(vec3 p,vec3 n,vec3 eye,vec3 base,float rough){
     float hot=max(dot(n,normalize(eye+l)),0.);
     hot*=hot; hot*=hot; hot*=hot;
     vec3 pool=flare[i].rgb*fang*fang*flare[i].w;
-    lit+=pool*((.18+.82*max(0.,dot(n,l)))*(.10+.67*base)+rough*hot*hot*.75);
+    vec3 diffuse=pool*(.18+.82*max(0.,dot(n,l)))*(.10+.67*base);
+    reach+=gray(diffuse);
+    lit+=diffuse+pool*rough*hot*hot*.75;
   }
   return lit;
 }
@@ -54,7 +76,6 @@ vec3 halftone(vec2 q,vec2 w,float dist){
   float line=abs(g.x-id.x)/(grow*(1.-between*odd.x)+.0001);
   return vec3(spot,line,.6*(w.x+w.y)/(cell*grow));
 }
-float gray(vec3 c){return dot(c,vec3(.265,.61,.125));}
 
 void main(){
   vec3 p = vPoint;
@@ -127,7 +148,7 @@ void main(){
   float peak=max(0.,dot(eye,sun));
   float shadow=1.;
   if(subtle>.001&&night<.999)shadow=sunlit(p,N);
-  float bright=(1.-night)*shadow;
+  float bright=(1.-night)*shadow*(1.-.7*weather.z)*cloudShade(p);
   float edge=1.-clamp(dot(eye,n),0.,1.);
   float rim=edge*edge;
   float facing=max(0.,sunDot);
@@ -152,7 +173,8 @@ void main(){
   float tap=spec*mix(specular,mix(ribbon*.72,specular,.52)+kiss*.18,paint);
   vec3 skyglaze=vec3(.163,.277,.431)*spec*(.125+openSky+.24*night)*(.38+rim);
   float rose=pow(peak,6.);
-  vec3 solar=vec3(1.56,.767,.34)*bright*max(solid,silk*.82);
+  // The evening's copper sun, whiter as the hour is carried toward midday.
+  vec3 solar=mix(vec3(1.56,.767,.34),vec3(1.42,1.2,.94),mist.w)*bright*max(solid,silk*.82);
   vec3 glints=solar*(1.545*tap+rim*rim*(.062+spec*.45+rose*.29));
 #if defined(CARD) && !defined(CARD_TRANSPARENT)
   if(k==8)glints*=smoothstep(.62,1.,mark.a);
@@ -195,6 +217,21 @@ void main(){
   vec3 flakes=mix(vec3(.98,.365,.21),vec3(.29,.74,.73),step(.04,b.g-.5));
   lit=mix(felt,flakes*(.46+bright*.53),smoothstep(.32,.49,stain.b+grit*.35));
 #endif
+  // The weather (weather.x the wet of the city, .z the overcast, .w a flash
+  // of lightning): wet surfaces darken and take a glaze of the sky, and
+  // level ground holds puddles that mirror the sky and the sun.
+  if(weather.x>.001){
+    float level=smoothstep(.6,.95,N.y);
+    float soak=weather.x*(.4+.6*level);
+    vec3 glance=reflect(-eye,n);
+    vec3 skyTone=mix(mix(vec3(.30,.34,.5),vec3(.6,.66,.76),mist.w)*(1.-.45*weather.z),vec3(.07,.09,.2),night);
+    float fres=.04+.96*pow(1.-max(0.,dot(eye,n)),5.);
+    float puddle=level*smoothstep(.5,.72,b.g+.45*(s.r-.5)+.25*weather.x)*weather.x;
+    lit*=1.-.3*soak;
+    lit=mix(lit,skyTone,clamp(fres*soak*.32+puddle*.6,0.,1.));
+    lit+=solar*pow(max(0.,dot(glance,sun)),140.)*(soak+puddle)*.9;
+  }
+  lit+=(base+.05)*vec3(.72,.78,1.)*weather.w*(.35+.65*openSky);
   float sunny=solid*bright;
   // Work out where the screens can print before paying for them: the
   // turn of a round form, a cast shadow and the rim of a lamp's pool.
@@ -202,14 +239,25 @@ void main(){
   // Where no screen is printed at all (tone, the same for the whole picture)
   // none of it is worked out.
   vec3 mesh=vec3(1.,1.,.01);
+  // Things that move or stand small in the street (cars, people, birds,
+  // street furniture) take their shade from the tone groups alone: a
+  // screen on a small round form reads as rings that crawl as it turns.
+#ifdef NO_PRINT
+  bool screens=false;
+#else
   bool screens=tone.x+tone.y>0.;
+#endif
   float printed=0.,graze=0.,hatching=0.;
   vec2 pageStep=vec2(0.);
   if(screens){
     printed=(tone.x+tone.y)*(1.-smoothstep(260.,520.,dist))*smoothstep(.07,.3,abs(dot(N,eye)));
     pageStep=fwidth(page);
-    vec3 turnOfForm=fwidth(N);
-    float curved=smoothstep(.0008,.006,turnOfForm.x+turnOfForm.y+turnOfForm.z);
+    // The turn of the form per metre of surface, not per pixel: a far
+    // wall is no rounder than a near one, and the dots stay where they are
+    // as the view swings round.
+    vec3 turnOfForm=fwidth(N),across=fwidth(p);
+    float bend=(turnOfForm.x+turnOfForm.y+turnOfForm.z)/max(length(across),.0005);
+    float curved=smoothstep(.04,.3,bend);
     graze=curved*shadow*smoothstep(-.12,.02,sunDot)*(1.-smoothstep(.0,.6,sunDot));
     graze*=(1.-night)*(1.-.8*glass)*subtle;
     float fallen=solid*(1.-shadow)*(1.-night);
@@ -218,10 +266,12 @@ void main(){
   vec3 lampPool=vec3(0.);
   float poolRim=0.;
   if(lightCount>0 && dist<50.){
-    lampPool=lamplight(p,n,eye,base,spec)*(.49+.69*night)*(1.-smoothstep(30.,50.,dist));
+    float reach;
+    float near=(.49+.69*night)*(1.-smoothstep(30.,50.,dist));
+    lampPool=lamplight(p,n,eye,base,spec,reach)*near;
     if(screens){
-      float pool=gray(lampPool);
-      poolRim=smoothstep(.003,.02,pool)*(1.-smoothstep(.04,.26,pool));
+      float pool=reach*near;
+      poolRim=.5*smoothstep(.003,.02,pool)*(1.-smoothstep(.04,.26,pool));
     }
   }
   if(printed*(tone.x*(graze+poolRim)+tone.y*hatching)>.004)mesh=halftone(page,pageStep,dist);
@@ -287,7 +337,7 @@ void main(){
   if(tone.x>.001&&mesh.z<.5&&poolRim>.01){
     // A pool of lamplight breaks into dots at its rim.
     float r=.52*sqrt(poolRim)*(1.-smoothstep(.22,.5,mesh.z));
-    lampPool*=1.-.8*tone.x*printed*(1.-smoothstep(r-mesh.z,r+mesh.z,mesh.x));
+    lampPool*=1.-.5*tone.x*printed*(1.-smoothstep(r-mesh.z,r+mesh.z,mesh.x));
   }
   lit+=lampPool;
   vec3 raw = base*(vec3(.52,.51,.53)*(.6+.64*openSky)+bright*facing*vec3(.85,.76,.65))+.012+glints*.57;

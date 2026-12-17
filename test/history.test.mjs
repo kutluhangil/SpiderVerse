@@ -8,7 +8,7 @@ import {activity,digest} from '../worker/activity.js'
 import {race,recount} from '../worker/race.js'
 import {fold,archive,archiveKey,gunzip,archiveAfter,keepDays} from '../worker/history.js'
 import {version} from '../src/game/routes/course.js'
-import {database} from './d1.mjs'
+import {database} from '../scripts/d1.mjs'
 import {bucket} from './r2.mjs'
 
 const origin='https://example.com'

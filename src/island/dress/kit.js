@@ -9,6 +9,7 @@ import {plate,gully,metalMaterial} from '../../world/street/iron.js'
 import {form,overview,patterns,pavingAtlas} from '../../world/street/concrete.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {grove} from './grove.js'
+import {viewDistance} from '../../distance.js'
 import {steam} from './steam.js'
 import {fixture,mailbox,subway,shed} from './fixtures.js'
 import {Batch} from '../../world/batch.js'
@@ -42,9 +43,11 @@ export function treeMaterial(ctx) {
       if (o.isGroup && o.visible) for (const c of o.children) look(c)
     }
     return list
-    // (the near ring holds the parks' woods, as close as the home map's, on
-    // both settings: about 900 trees in 170 m; the low setting only thins far)
-  },ctx.low ? {near:900,far:2500} : {near:900})
+    // (the near ring holds the parks' woods, as close as the home map's:
+    // about 900 trees in 170 m on a phone, more on a computer where the
+    // cities' streets are planted more densely; the far layer grows with the
+    // area the view distance reaches, distance.js)
+  },{near:ctx.low ? 900 : 1500,far:Math.round((ctx.low ? 2500 : 7000)*Math.min(4,viewDistance({low:ctx.low}).trees**2))})
   const m = new ShaderMaterial()
   m.visible = false
   return m

@@ -120,6 +120,7 @@ void main(){
 const fragment = common + /* glsl */`
 uniform sampler2D scan, art, twill;
 uniform vec2 damp;
+uniform vec4 weather;
 #ifdef CITY_LIGHTS
 uniform int lightCount;
 uniform vec4 lantern[6], flare[6];
@@ -478,6 +479,16 @@ void main(){
     vec3 waterlight=mix(vec3(.77,.74,.89),vec3(.31,.46,.76),night);
     c=mix(c,waterlight,.63*meniscus);
   }
+  // Rain (weather.x): the suit darkens as it soaks and shines where it
+  // faces the sky; a flash of lightning (weather.w) lights it for a moment.
+  if(weather.x>.001){
+    float soak=weather.x*(hair?.8:skin?.35:metal?.2:1.);
+    vec3 sheen=mix(vec3(.62,.7,.86),vec3(.24,.36,.7),night);
+    c*=1.-.28*soak;
+    c+=soak*sheen*(.10*ss(.1,.8,N.y+.25*edge)+.18*ss(.82,.96,N.y+.3*rim+.12*tooth))*exposure;
+    c+=soak*.4*ss(.93,.99,spec+.05*tooth)*vec3(.9,.92,1.);
+  }
+  c+=weather.w*(.25+.5*c)*vec3(.75,.8,1.);
   float pressure=hair?.44:skin?.42:metal?.28:.65;
   float grain=1.+.114*tooth+.10*fibre*(1.-.63*ss(.11,.82,lamp));
   c*=mix(1.,grain,pressure*paint);

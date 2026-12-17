@@ -10,13 +10,14 @@
 //   shaftDivisor the light-shaft buffer is 1/n of the frame on each side
 //   detail       multiplier on the distance at which small props are drawn
 //   crowd        multiplier on how far away people and traffic are animated
+//   occlusion    shade the creases of the city from the depth buffer
 //   floor        lowest render scale of this level, as a fraction of the way
 //                from full resolution (0) to the pixel floor (1)
 export const levels=[
-  {name:'full',samples:4,softShadows:true,shaftDivisor:3,detail:1,crowd:1,floor:.4},
-  {name:'trim',samples:2,softShadows:true,shaftDivisor:3,detail:.85,crowd:1,floor:.7},
-  {name:'lean',samples:0,softShadows:false,shaftDivisor:5,detail:.7,crowd:.8,floor:1},
-  {name:'bare',samples:0,softShadows:false,shaftDivisor:6,detail:.5,crowd:.6,floor:1.18}
+  {name:'full',samples:4,softShadows:true,shaftDivisor:3,detail:1,crowd:1,occlusion:true,floor:.4},
+  {name:'trim',samples:2,softShadows:true,shaftDivisor:3,detail:.85,crowd:1,occlusion:true,floor:.7},
+  {name:'lean',samples:0,softShadows:false,shaftDivisor:5,detail:.7,crowd:.8,occlusion:false,floor:1},
+  {name:'bare',samples:0,softShadows:false,shaftDivisor:6,detail:.5,crowd:.6,occlusion:false,floor:1.18}
 ]
 export const modes=['auto','high','low']
 // Main-thread effort: a device bound by its CPU rather than its GPU gains
@@ -113,7 +114,9 @@ export const arrival={quiet:1.5,most:10}
 // desktop that needs fewer pixels takes them at once; a phone, whose frames
 // the arrival itself slows, waits. climbs: a step up need not wait for the
 // world either, on clear headroom (for a device that started low).
-export function createGovernor(quality,{goal=50,now=()=>performance.now(),arriving=null,waits=true,climbs=false}={}){
+// floored: called once the device runs slow with nothing left to shed, so
+// what quality cannot reach (how far the city is drawn) can be lightened.
+export function createGovernor(quality,{goal=50,now=()=>performance.now(),arriving=null,waits=true,climbs=false,floored=null}={}){
   // peak is the best rate this device has shown lately. A display capped at
   // 30 Hz, or a frame bound by something quality cannot change, lowers it, so
   // the governor settles for what is achievable instead of shedding forever.
@@ -246,6 +249,7 @@ export function createGovernor(quality,{goal=50,now=()=>performance.now(),arrivi
       if(moved===null&&descent&&descent.misses)return undo(time,pair<descent.start*1.04)
       if(moved===null){
         // Nothing left to shed. Let the expected rate drift down to this one.
+        floored?.(fps)
         peak=Math.max(24,peak-(peak-fps)*.3)
         descent=null
       }else{

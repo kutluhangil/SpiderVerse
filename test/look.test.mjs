@@ -72,11 +72,11 @@ test('one gain can be changed alone and the base rendering turns the print off',
 test('the layered air carries its gain and the hour of the day',()=>{
   const {ctx,style,frame}=stage()
   frame(0)
-  assert.deepEqual(ctx.u.mist.value.toArray(),[0,0],'off until asked for; no hour is given: sunset')
+  assert.deepEqual(ctx.u.mist.value.toArray(),[0,0,1,0],'off until asked for; no hour is given: sunset; the air as drawn; no day')
   ctx.u.dusk={value:.4}
   style.set('layers',.5)
   frame(1/60)
-  assert.deepEqual(ctx.u.mist.value.toArray(),[.5,.4])
+  assert.deepEqual(ctx.u.mist.value.toArray(),[.5,.4,1,0])
   style.set('layers',0)
   frame(2/60)
   assert.equal(ctx.u.mist.value.x,0,'distance flats and haze steps are shed together')

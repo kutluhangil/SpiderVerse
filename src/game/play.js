@@ -5,6 +5,10 @@ import {createLens} from './camera.js'
 import {createFiber} from './fiber.js'
 import {createRoutes} from './routes.js'
 import {canyon} from '../render/canyon.js'
+import {createClock,hourAt} from '../world/time.js'
+import {createWeather} from '../world/weather.js'
+import {cityProfile} from '../island/theme.js'
+import {rainfall} from '../render/rain.js'
 
 export const beat=1/60
 
@@ -32,6 +36,35 @@ export function play(ctx,asset,first){
   const standoff=onSigns(ctx)
   const state={paused:false,paint:true,night:false,summit:false}
   let frame=0,t=0,twilight=0,origin=0
+  // The hour of the day (world/time.js). The test and capture builds hold
+  // the hour the city was painted at, so their pictures stay the same.
+  const held=typeof __HELD_SKY__!=='undefined'&&__HELD_SKY__
+  const clock=ctx.clock=createClock(held?{hold:'golden',storage:()=>null}:{})
+  // The sun as the city was painted. The baked shadows keep being cast
+  // from it (render/shadows.js) while the light and the sky follow the hour.
+  const painted=u.sun.value.clone()
+  u.shadowSun??={value:painted.clone()}
+  const paintedHeight=Math.asin(Math.min(1,painted.y))*180/Math.PI
+  const paintedBearing=Math.atan2(painted.x,painted.z)
+  const air=ctx.air??={view:1,fog:1}
+  // The weather (world/weather.js); the same builds keep a clear sky.
+  const sky=ctx.weather=createWeather(held?{hold:'clear',storage:()=>null}:{theme:cityProfile().theme})
+  rainfall(ctx)
+  function weather(){
+    const w=sky.now
+    u.weather.value.set(w.wet,w.rain,w.cloud,w.flash)
+    air.fog=w.fog
+  }
+  let hour=hourAt(clock.hour,paintedHeight)
+  // The sun stays a little above the horizon for the light on the walls;
+  // below it the night takes over the picture.
+  function daylight(){
+    hour=hourAt(clock.hour,paintedHeight)
+    const height=Math.max(3,hour.sun)*Math.PI/180,bearing=paintedBearing+hour.turn*Math.PI/180
+    u.sun.value.set(Math.sin(bearing)*Math.cos(height),Math.sin(height),Math.cos(bearing)*Math.cos(height))
+    u.day.value=hour.day
+    air.hour=hour.mist
+  }
 
   function animate(first=false){
     const p=motor.position
@@ -43,7 +76,8 @@ export function play(ctx,asset,first){
     const key=shade(p,motor.velocity,first?0:beat)
     const phase=twilight*twilight*(3-2*twilight)
     u.dusk.value=phase
-    u.night.value=phase+(1-phase)*key
+    // A canyon's shade darkens the evening; at midday it is only shade.
+    u.night.value=phase+(1-phase)*key*(1-.75*u.day.value)
     actor.root.rotation.y=motor.yaw
     actor.update(t,first?0:beat,motor.runSpeed,first,motor.action)
     if(!first&&Math.abs(p.y)<3.1&&actor.feet.contact)
@@ -57,7 +91,9 @@ export function play(ctx,asset,first){
     ctx.scoreOffset=scoreTime-start
     ctx.cut?.()
     frame=0
-    twilight=+state.night
+    daylight()
+    weather()
+    twilight=Math.max(+state.night,hour.dusk)
     routes.reset()
     motor.reset(position,heading,start)
     actor.root.position.copy(motor.position).add(standoff(motor.position,motor.action,0))
@@ -79,7 +115,12 @@ export function play(ctx,asset,first){
     actor.root.position.copy(motor.position).add(standoff(motor.position,motor.action,beat))
     lens.update(beat,input,actor.root.position,routes.target,routes.onward)
     routes.step(t,beat,motor,input)
-    twilight+=Math.min(beat,Math.max(-beat,+state.night-twilight))
+    clock.advance(beat)
+    daylight()
+    // Lightning brings its thunder (audio) a moment later.
+    if(sky.step(beat))ctx.thunder?.()
+    weather()
+    twilight+=Math.min(beat,Math.max(-beat,Math.max(+state.night,hour.dusk)-twilight))
     animate()
   }
 
@@ -93,7 +134,7 @@ export function play(ctx,asset,first){
       water:motor.action.water,splash:motor.action.splash,
       immersion:motor.action.immersion,splashAge:motor.action.splashAge,stroke:actor.feet.stroke??0,
       crossing:ctx.crossing===true,borough:ctx.borough===true,placed:ctx.placedSounds!==false,
-      mark:routes.mark}
+      rain:u.weather.value.y,mark:routes.mark}
   }
 
   function render(dt,hide=false){

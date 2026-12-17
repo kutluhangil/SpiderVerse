@@ -83,7 +83,7 @@ export function film(ctx){
   const output=new T.ShaderMaterial({vertexShader:quad,fragmentShader:surface,depthTest:false,depthWrite:false,
     defines:low?{SHORT_TRACE:1}:{},
     uniforms:{...lens,...gestureLayer.uniforms,...climbing.uniforms,film:value(hdr.texture),stepSize:value(new T.Vector2()),
-      rain:ctx.rain,rainy:value(false),
+      rain:ctx.rain,rainy:value(false),depthShade:value(low?0:1),
       shafts:value(rays.texture),reflected:value(rays.textures[1]),shaftPx:value(new T.Vector2()),
       aura1:value(pyramid[1].texture),aura2:value(pyramid[2].texture),aura3:value(pyramid[3].texture),aura4:value(pyramid[5].texture)}})
   const plane=new T.Mesh(new T.PlaneGeometry(2,2),blit)
@@ -102,9 +102,9 @@ export function film(ctx){
     const list=Array.isArray(o.material)?o.material:[o.material]
     for(const m of list){
       if(!m?.isShaderMaterial||m.uniforms.mist||m.onBeforeCompile===ctx.frame?.compile||
-        !m.fragmentShader.includes('uniform vec2 mist'))continue
+        !m.fragmentShader.includes('uniform vec4 mist'))continue
       m.uniforms.mist=u.mist
-      if(!m.vertexShader.includes('uniform vec2 mist')){
+      if(!m.vertexShader.includes('uniform vec4 mist')){
         m.defines.FACETS=1
         m.needsUpdate=true
       }
@@ -166,7 +166,8 @@ export function film(ctx){
   // Live quality: the scene buffer's sample count and the light-shaft
   // buffer's size can change during play. Both reallocate like a resize.
   let shaft=low?5:3,width=1,height=1
-  function tune({samples:count=hdr.samples,shaftDivisor=shaft}){
+  function tune({samples:count=hdr.samples,shaftDivisor=shaft,occlusion}){
+    if(occlusion!==undefined)output.uniforms.depthShade.value=occlusion&&!low?1:0
     count=test&&(test.has('single')||test.has('two'))?samples:Math.min(count,r.capabilities.maxSamples)
     if(hdr.samples!==count){
       hdr.samples=count

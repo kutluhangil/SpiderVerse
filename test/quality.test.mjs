@@ -15,11 +15,11 @@ import {createQuality,createGovernor,resolution,levels,efforts,arrival} from '..
 // a frame that nothing the governor does shortens (a compositor, another
 // tab), varying by up to `jitter` of itself from one second to the next.
 function device({cpu=3,fixed=3,fill=8,rate=60,noise=.02,tier='high',mode='auto',lowest=.6,share=0,busy=false,
-  streams,stream=0,told=streams!==undefined,waits=true,climbs=false,stall=null,other=0,jitter=0}){
+  streams,stream=0,told=streams!==undefined,waits=true,climbs=false,stall=null,other=0,jitter=0,floored=null}){
   const quality=createQuality({tier,mode})
   let clock=0,seed=7,until=streams??0,frames=0,drift=1,second=0
   const arriving=told?()=>clock<until:undefined
-  const governor=createGovernor(quality,{now:()=>clock*1000,arriving,waits,climbs})
+  const governor=createGovernor(quality,{now:()=>clock*1000,arriving,waits,climbs,floored})
   governor.fit(lowest)
   const random=()=>(seed=(seed*16807)%2147483647)/2147483647
   const log=[],stamps=[]
@@ -280,4 +280,12 @@ test('a fast desktop started low climbs while the world still arrives, only when
   const steps=[]
   for(let i=1;i<climbed.log.length;i++){const a=climbed.log[i-1],b=climbed.log[i];if(a.level!==b.level||a.scale!==b.scale)steps.push(b.t)}
   for(let i=1;i<steps.length;i++)assert(steps[i]-steps[i-1]>=5,'steps '+steps.join())
+})
+
+test('a device slow with nothing left to shed says so; a fast one never does',()=>{
+  let slow=0,fast=0
+  device({cpu:3,fixed:30,fill:40,floored:()=>slow++}).run(120)
+  device({cpu:2,fixed:2,fill:5,floored:()=>fast++}).run(60)
+  assert(slow>0,'never floored')
+  assert.equal(fast,0)
 })

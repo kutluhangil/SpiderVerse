@@ -7,6 +7,7 @@
 import {inPlaza} from './plaza.js'
 import {BAND} from './common.js'
 import {STREET,avenue,walkSide,onOtherStreet} from './streets.js'
+import {streetTrees} from '../theme.js'
 
 // The chance a pit is planted, by band, on [side streets, avenues].
 const planted = {
@@ -45,23 +46,28 @@ export const treeTone = (form,hue,light) => form+hue/100+Math.round((light-.9)*9
 
 // streets: the tile's; band: its band; footprints: a Footprints of its
 // buildings; y: the street; rnd: the tile's generator. low thins them out.
-export function plantTrees(streets,band,footprints,y,rnd,out,shapes,{low = false,near = streets} = {}) {
+// city: the active city's planting (theme.js, CITY_TREES); Manhattan's
+// bands, or the plain default, when there is none.
+export function plantTrees(streets,band,footprints,y,rnd,out,shapes,{low = false,near = streets,city = streetTrees()} = {}) {
   const corner = onOtherStreet(near)
-  const odds = planted[band] ?? [.5,.3]
+  const odds = city?.odds ?? planted[band] ?? [.5,.3]
+  const [least,more] = city?.spacing ?? [7,4]
   for (const s of streets) {
     if (s.kind !== STREET) continue
     const chance = odds[avenue(s) ? 1 : 0]*(low ? .5 : 1)
     for (const side of [1,-1]) {
-      // Each block front is planted as a whole, more or less.
-      const front = Math.min(1,chance*(.55+.9*rnd()))
+      // Each block front is planted as a whole, more or less; a city of
+      // boulevards and canals plants its rows evenly.
+      const front = Math.min(1,chance*(city?.rows ? .9+.2*rnd() : .55+.9*rnd()))
       if (front < .08) continue
       const {forms,colors,height} = groups[(byBand[band]+(rnd() < .25 ? 1 : 0))%groups.length]
       const g = Math.floor(rnd()*4)
       let place = 0
-      walkSide(s,side,1.1,9,() => 7+rnd()*4,(x,z,ux,uz) => {
+      walkSide(s,side,1.1,9,() => least+rnd()*more,(x,z,ux,uz) => {
         place++
         if (rnd() > front || !footprints.clear(x,z,1.2) || inPlaza(x,z,1) || corner(x,z,s)) return
-        const form = forms[(g+place)&3], hue = colors[(g+(rnd() < .26 ? 1 : 0))&3]
+        const form = city?.forms ? city.forms[Math.floor(rnd()*city.forms.length)] : forms[(g+place)&3]
+        const hue = colors[(g+(rnd() < .26 ? 1 : 0))&3]
         const tall = height-3+rnd()*6
         const yaw = Math.atan2(ux,uz)+(rnd()-.5)*.1
         out.tree.push(x,y,z,yaw,.83+rnd()*.31,tall,.82+rnd()*.21,treeTone(form,hue,.93+rnd()*.18))

@@ -1,4 +1,5 @@
 import { createScene, durations, lengths, starts, song } from './sound/scene.js'
+import { createWeatherSound } from './sound/weather.js'
 
 async function decode(ctx,url,seconds) {
   const response = await fetch(url)
@@ -47,6 +48,7 @@ function tuned(on) {
 // there is no AudioContext, sound download or per-frame audio work.
 export function createSound() {
   const cue = createScene()
+  const weather = createWeatherSound()
   const playing = new Map()
   const heard = stored()
   // Two levels, the score and the rest. Sound is both; Music, the score alone.
@@ -57,6 +59,7 @@ export function createSound() {
   function stop() {
     if (!audible) return
     audible = false
+    weather.stop()
     const end = ctx.currentTime+.075
     master.gain.setTargetAtTime(0,ctx.currentTime,.011)
     for (const {source} of playing.values()) source.stop(end)
@@ -188,6 +191,7 @@ export function createSound() {
     last = state.t
     generation++
     cue(state,submit)
+    weather.update(ctx,mix.effects.level,on.effects ? state.rain ?? 0 : 0)
     for (const [id,voice] of playing) {
       if (voice.tick!==generation) {
         if (voice.source.loop) voice.source.stop()
@@ -195,8 +199,12 @@ export function createSound() {
       }
     }
   }
+  // Thunder after lightning (game/play.js).
+  function thunder() {
+    effect((context,out)=>weather.thunder(context,out))
+  }
   document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop() })
-  return { start, toggle, toggleMusic, set, effect, update, get enabled(){return enabled},
+  return { start, toggle, toggleMusic, set, effect, update, thunder, get enabled(){return enabled},
     get on(){return on.effects},
     get music(){return on.music} }
 }

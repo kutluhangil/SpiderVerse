@@ -22,7 +22,7 @@ Oyunun çekirdeği (upstream swingverse'ten gelen boyalı render, sallanma fizi�
 | Belgeler | Kısmen yanlış | "Canlı production sunucuda 13/13 PASS" ifadesi aslında yerel önizleme; yayın Cloudflare Workers'a göre kurulu (kurala aykırı) |
 | Yayın altyapısı | Yanlış hedef | `wrangler.jsonc` + D1 + R2 + Worker. Hedef: ev sunucusu, Docker, Cloudflare Tunnel |
 
-İyi haber: `scripts/serve.mjs` Worker'ı Node içinde zaten çalıştırıyor ve `test/d1.mjs` Node SQLite üstünde bir D1 taklidi içeriyor. Ev sunucusuna geçiş için gereken parçaların çoğu repoda hazır.
+İyi haber: `scripts/serve.mjs` Worker'ı Node içinde zaten çalıştırıyor ve `scripts/d1.mjs` (eskiden `test/d1.mjs`) Node SQLite üstünde bir D1 taklidi içeriyor. Ev sunucusuna geçiş için gereken parçaların çoğu repoda hazır.
 
 ---
 

@@ -10,7 +10,7 @@ import {live} from '../worker/live.js'
 import {digest} from '../worker/activity.js'
 import * as loop from '../src/game/routes/course.js'
 import * as island from '../src/game/routes/manhattan.js'
-import {database} from './d1.mjs'
+import {database} from '../scripts/d1.mjs'
 
 const origin='https://example.com'
 const noon=Date.UTC(2026,11,14,12)

@@ -4,7 +4,7 @@ import {race,digest,recount,save} from '../worker/race.js'
 import {version,rings,fastest,fastestRun,windows} from '../src/game/routes/course.js'
 import {check,tidy,suggest,plain} from '../src/game/routes/names.js'
 import {shown,counted,everyone} from '../src/game/routes/board.js'
-import {database} from './d1.mjs'
+import {database} from '../scripts/d1.mjs'
 
 const origin='https://example.com'
 const noon=Date.UTC(2026,11,12,12)

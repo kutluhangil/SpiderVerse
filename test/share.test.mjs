@@ -29,8 +29,9 @@ test('the main page must always be frameable by X',async()=>{
     for(const method of ['GET','HEAD']){
       const response=await get(path,method)
       assert.equal(response.status,200,path)
-      assert.equal(response.headers.get('content-security-policy'),
-        "frame-ancestors 'self' https://x.com https://twitter.com https://*.x.com https://*.twitter.com",path)
+      // The page's whole policy ends with who may frame it.
+      assert.match(response.headers.get('content-security-policy'),
+        /; frame-ancestors 'self' https:\/\/x\.com https:\/\/twitter\.com https:\/\/\*\.x\.com https:\/\/\*\.twitter\.com$/,path)
       assert.equal(response.headers.get('x-frame-options'),null,path)
     }
   }

@@ -1,4 +1,4 @@
-import {Vector2,Vector3,Vector4,MathUtils,CustomBlending,AddEquation,OneFactor,DstAlphaFactor,
+import {Vector3,Vector4,MathUtils,CustomBlending,AddEquation,OneFactor,DstAlphaFactor,
   SrcAlphaFactor,OneMinusSrcAlphaFactor} from 'three'
 
 import {words} from './words.js'
@@ -21,8 +21,11 @@ export const levels=[
   {screen:.8,hatch:.8,ink:1,plates:1,ghost:.7,group:0,rim:1,glass:1,rooms:1,layers:0,glow:.7,flourish:1},
   {screen:1,hatch:1,ink:1,plates:1,ghost:1,group:0,rim:1,glass:1,rooms:1,layers:0,glow:1,flourish:1}
 ]
-// Distance between dots as a fraction of the picture height.
+// Distance between dots as a fraction of the picture height, measured
+// through the game's own lens. A wider view or the rush of a dive does
+// not rescale the screen, so the dots never pump with the lens.
 const pitch=1/96
+const LENS=2*Math.tan(44*Math.PI/360)
 const kinds={burst:0,lines:1,impact:2}
 // How strongly a run at its peak draws the speed lines.
 const PEAK=.8
@@ -34,8 +37,12 @@ export function look(ctx){
   const grade=u.grade={value:new Vector4()}
   const press=u.press={value:new Vector4()}
   const extra=u.extra={value:new Vector4()}
-  // The gain of the layered air, and the hour without the shade of a canyon.
-  const mist=u.mist={value:new Vector2()}
+  // The gain of the layered air, the hour without the shade of a canyon,
+  // the thickness of the air (1 as drawn, less for a longer view,
+  // ctx.air.view, more in fog, ctx.air.fog, and at dawn, ctx.air.hour) and
+  // how far the hour is carried toward a clear day (u.day, world/time.js).
+  const mist=u.mist={value:new Vector4(0,0,1,0)}
+  const air=ctx.air??={view:1,fog:1}
   // Screen position, age from 0 to 1 and strength of each flourish.
   const burst=u.burst={value:new Vector4(.5,.5,1,0)}
   const dash=u.dash={value:new Vector4(.5,.5,0,0)}
@@ -51,7 +58,7 @@ export function look(ctx){
   // tone groups and layered air lifted, over whatever level is chosen.
   const scale={},lift={}
   const g=name=>gain[name]*(scale[name]??1)+(lift[name]??0)
-  let calm=false
+  let calm=false,dotGain=1
   let chosen=2,ceiling=2
   function quality(n){
     chosen=clamp(Math.round(n),0,levels.length-1)
@@ -151,12 +158,11 @@ export function look(ctx){
     if(!armed)hold=0
     armed=false
     if(dt>0)watch(dt)
-    const fov=2*Math.tan(camera.fov*Math.PI/360)
-    tone.value.set(g('screen')*paint,g('hatch')*paint,fov*pitch,g('rooms')*paint)
+    tone.value.set(g('screen')*paint*dotGain,g('hatch')*paint*dotGain,LENS*pitch,g('rooms')*paint)
     grade.value.set(g('group')*paint,g('rim')*paint,g('glass')*paint,g('layers')*paint)
     press.value.set(g('ink'),g('plates'),g('ghost'),g('glow'))
     extra.value.set(calm?0:gain.flourish*paint,0,0,0)
-    mist.value.set(g('layers')*paint,u.dusk?.value??0)
+    mist.value.set(g('layers')*paint,u.dusk?.value??0,air.view*air.fog*(air.hour??1),u.day?.value??0)
     for(const mark of marks){
       const age=(t-mark.start)/mark.life
       const live=age>=0&&age<1
@@ -199,6 +205,8 @@ export function look(ctx){
     auto(on){auto=!!on},
     // Motion comfort: no accents, no words, no held drawings (input/comfort.js).
     calm(on){calm=!!on},
+    // Comic dots (input/comfort.js): the share of dots and shadow lines drawn.
+    dots(gain){dotGain=clamp(+gain||0,0,1)},
     // A landing holds its drawing for two or three frames.
     held:()=>holding,
     // A reset or a teleport: drop the hold and every accent in flight.

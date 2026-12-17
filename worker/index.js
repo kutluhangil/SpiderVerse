@@ -88,7 +88,9 @@ async function serve(request,env,url,path){
   if(entry&&source.ok){
     const html=await source.text()
     const page=new Response(request.method==='HEAD'?null:html,source)
-    page.headers.set('Cache-Control','no-cache')
+    // no-transform: the edge (Cloudflare) adds nothing to the page, such as
+    // an analytics script, which its own policy would refuse anyway.
+    page.headers.set('Cache-Control','no-cache, no-transform')
     page.headers.set('Content-Security-Policy',await policy(html))
     return page
   }

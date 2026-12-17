@@ -48,10 +48,10 @@ test('nothing else may be framed',async()=>{
   }
 })
 
-test('the page is revalidated',async()=>{
+test('the page is revalidated, and the edge adds nothing to it',async()=>{
   const response=await get('/')
   assert.equal(await response.text(),files['/index.html'])
-  assert.equal(response.headers.get('cache-control'),'no-cache')
+  assert.equal(response.headers.get('cache-control'),'no-cache, no-transform')
   assert.match(response.headers.get('content-type'),/^text\/html/)
   assert.equal(response.headers.get('x-content-type-options'),'nosniff')
 })

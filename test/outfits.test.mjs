@@ -282,14 +282,15 @@ test('people: Rook first and by default, each named and kept with the outfit, ne
   assert.equal((html.match(/data-person=/g)||[]).length,people.length)
   assert.equal((html.match(/aria-pressed="true"/g)||[]).length,1)
   assert.match(html,new RegExp('data-person="'+other.id+'" aria-pressed="true"'))
-  // Each with their own portrait, a small picture in this repository, loaded with the panel.
+  // Each with their own portrait in this repository, loaded with the panel: 480 by 600, big
+  // enough for the title page's hero frame and still light (scripts/portraits.mjs).
   for(const p of people){
     assert.match(html,new RegExp('data-person="'+p.id+'"[^>]*><i><img src="'+p.picture.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'" alt="" width="56" height="56" loading="lazy"'))
     const file=fileURLToPath(p.picture)
     assert.match(file,new RegExp('/art/people/'+p.id+'\\.webp$'))
     const bytes=readFileSync(file)
     assert.equal(bytes.toString('latin1',8,12),'WEBP')
-    assert.ok(bytes.length<=15000,p.id+' portrait is '+bytes.length+' bytes')
+    assert.ok(bytes.length<=28000,p.id+' portrait is '+bytes.length+' bytes')
   }
 })
 

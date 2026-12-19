@@ -34,7 +34,7 @@ function session(sql,{id,player,at,input='touch',revision=1,challenges=0,finishe
 }
 // A race attempt's record as the Worker stores it (attempts.js): one that
 // waited can be replaced, and may change its look.
-function attempt(sql,{id,player,at,course='island',input='touch',person='miles',end='restart',time=null,revision=1}){
+function attempt(sql,{id,player,at,course='island',input='touch',person='nova',end='restart',time=null,revision=1}){
   sql.prepare(`INSERT INTO race_attempts (attempt_id,session_id,player_id,day,received_at,course,physics,input_type,assist,tier,
       number,veteran,end_reason,rings,splits,time_cs,elapsed_cs,since_ring_cs,breaks,missed,revision,person,outfit,rope)
     VALUES (?,'s',?,?,?,?,'2.6',?,0,'high',1,0,?,0,'[]',?,100,0,0,0,?,?,NULL,NULL)
@@ -160,11 +160,11 @@ test('each pass keeps every total equal to counting every record again',async()=
         const a=waiting.splice(Math.floor(rand()*waiting.length),1)[0]
         const end=pick(['finish','restart','idle'])
         attempt(sql,{...a,at:Math.max(at,a.at),end,time:end==='finish'?3000+Math.floor(rand()*900):null,revision:a.revision+1,
-          person:rand()<.3?pick(['miles','sora','atlas']):a.person})
+          person:rand()<.3?pick(['nova','sora','atlas']):a.person})
       }else if(browsers.length){
         const end=pick(['finish','restart','strayed','idle','hidden'])
         const a={id:'t'+n++,player:pick(browsers),at,course:pick(courses),input:pick(['touch','keyboard']),
-          person:rand()<.1?null:pick(['miles','sora','rook']),end,time:end==='finish'?3000+Math.floor(rand()*900):null,revision:1}
+          person:rand()<.1?null:pick(['nova','sora','rook']),end,time:end==='finish'?3000+Math.floor(rand()*900):null,revision:1}
         attempt(sql,a)
         if(end==='idle'||end==='hidden')waiting.push(a)
       }

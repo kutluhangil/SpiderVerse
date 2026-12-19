@@ -199,7 +199,10 @@ test('in Manhattan a phone\'s High keeps to the light tier\'s pixels and samples
   assert.equal(auto.quality.mode,'high')
   assert.equal(auto.quality.samples,0)
   assert.equal(auto.quality.budget.most,budgets.low.most)
-  // Auto and Low on the phone are as before.
+  // Medium keeps to the cap too; Low on the phone is as before.
+  auto.cycle()
+  assert.equal(auto.quality.mode,'medium')
+  assert.equal(auto.quality.budget.most,budgets.low.most)
   auto.cycle()
   assert.equal(auto.quality.budget,budgets.low)
 })

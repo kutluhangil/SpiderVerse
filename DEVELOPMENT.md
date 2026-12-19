@@ -103,40 +103,47 @@ Tüm 11 şehir için DuckDB (`spatial` + `httpfs`) tabanlı otomatik veri çekme
 
 ---
 
-### Faz C — Çoklu Karakter Motoru ve 8 Kişilik Spider-Verse Kadrosu
+### Faz C — Çoklu Karakter Motoru ve 8 Kişilik Kadro
 
-Upstream'deki `Tam`, `Nia`, `Kai` karakterlerini kopyalamak yerine, `Rook` ile birebir aynı Spider-Verse boyalı render kalitesinde **5 Spider-Verse kostümlü karakter** ve **2 tamamen özgün yüzü açık karakter** eklendi (toplam **8 oynanabilir karakter**, Character panelinde 4×2 düzen):
+Upstream'deki `Tam`, `Nia`, `Kai` karakterleri kopyalanmadı. Rook'un yanına, onunla aynı boyalı render kalitesinde, yüzü açık **7 özgün karakter** eklendi (toplam 8, Character panelinde 4×2 düzen). İlk denemedeki 5 maskeli kostümlü karakter (Spider-Man, Miles, Gwen, Symbiote, 2099) görüntü kalitesi yetersiz bulunduğu için 2026-12-18'de kaldırıldı; yerlerine Atlas ve Sora ayarında Nova, Rafa, Ilse, Deniz ve Juno geldi.
 
-#### C.1 — Açık Kaynak 3B Temel Mesh'ler ve İskelet Hizalama
+#### C.1 — Açık kaynak temel mesh'ler
 - **Veri kaynakları:** [MakeHuman MPFB 2](https://github.com/makehumancommunity/mpfb2) (`src/mpfb/data`, **CC0 1.0**) ve [ICT-FaceKit](https://github.com/ICT-VGL/ICT-FaceKit) (`FaceXModel`, **MIT**).
-- **`scripts/person.py` genişletmeleri:**
-  - Tam spandex kostümlü karakterler için `"full_body": true` modu eklendi (göğüs, omuz ve üst kol üçgenleri kesilmeden korunur).
-  - MakeHuman `spine_03` ve `clavicle_l/r` kemik uçlarının `Carla.glb` ile birebir hizalanması için `MH_TAIL` (`spine_03 → neck_01`, `clavicle → upperarm`) ve köprücük eksen düzeltmesi eklendi; bu sayede tam kostümlü karakterlerde omuz/boyun geçişindeki şişme tamamen giderildi.
-- **`scripts/pack.mjs`:** Alfanümerik karakter ID'leri (`spider2099`) desteklendi; 7 yeni karakter meshopt ile `140–161 KiB` boyutunda `out/people/<id>.bin` olarak paketlendi (yalnızca seçildiğinde lazy-load edilir).
+- **`scripts/person.py`:** `scripts/people/<id>.json` tarifinden (cinsiyet, yaş, kas, köken karışımı, yüz hedefleri, kalınlıklar) gövdeyi kurar, `Carla.glb` iskeletine oturtur. `MH_TAIL` (`spine_03 → neck_01`, `clavicle → upperarm`) omuz/boyun geçişini hizalar. Bir karakter yaklaşık 1 saniyede üretilir:
+  `python3 scripts/person.py assets/people-src/mpfb2/src/mpfb/data out/scans/Carla.glb scripts/people/<id>.json out/scans/people/<id>.glb`
+- **`scripts/pack.mjs`:** her `out/scans/people/*.glb` meshopt ile yaklaşık `140 KiB` `out/people/<id>.bin` olur; yalnız seçildiğinde yüklenir.
 
-#### C.2 — Tam Kostüm, Maske ve Dinamik Lens Motoru
-- **`src/player/figure.js`, `src/player/layers.js`, `src/player/index.js`:**
-  - `Rook` için tek piksel değişmeden, tam kostümlü karakterler için `fullBody`, `fixedSuit`, `noNails`, `print`, `accessories` ve GLSL `suitDye` / `suitSheen` / `fullHeadMask` / `maskCloth` / `suitCloth` kancaları eklendi.
-- **`src/player/people/spider-common.js`:**
-  - **`maskSculpt()`:** Dudak yarığı, burun deliği gölgesi ve kulak çıkıntısını maske kumaşı altında pürüzsüzleştirip göz yuvalarını dışbükey lens yüzeyine çevirir.
-  - **`spiderMaskPortrait()` & `SPIDER_SDF_GLSL`:** Bind-space milimetre koordinatında sonsuz çözünürlüklü anti-aliased radyal örümcek ağı, 8 bacaklı analitik SDF göğüs/sırt örümcek amblemleri (`spiderEmblem`) ve oyunun `look.z` (göz kırpma) + `look.w` (mimik) + `motion.w` (hız) sinyalleriyle canlı kısılıp açılan Spider-Verse göz lensleri.
-  - **3B Aksesuarlar:** Bilek `spool()` çıkışıyla hizalı metalik `webShooter`, atletik `suitSoles`, Gwen için 3B pembe ağ astarlı beyaz `spiderHood`, Spider-2099 için 3B ön kol bıçak yüzgeçleri ve sırt ağ-pelerin şeritleri (`spider2099Gear`), Miles için 1024×1024 sprey boya grafiti örümcek sırt baskısı (`spiderBackPrint`).
+#### C.2 — Karakter modülü (`src/player/people/<id>.js`)
+Her modül bir `look` döndürür: `face` (kafa heykeli), `hair` (saç, aksesuar), `skin`, `shade` (yüzde yere göre renk: sakal gölgesi, saç çizgisi), `portrait` (GLSL boyalı yüz), `print` (ceketin sırt baskısı), `accent`, `noNails`, `noRings`, `height`. Ortak araçlar:
+- **`sculpt.js`:** Atlas/Sora'nın yüz heykelinin parametreli hali (`sculpt({reach, narrow, dome, throat, base, tuck})`), `shaped()`, açı yardımcıları (`at`, `deg`, `curve`, `blend`) ve sakal maskesi `beardOf()`.
+- **`painted.js`:** `paintedFace({ink, blush, iris, brow, liner, freckles, lips, mouth, beard, seed})` boyalı yüz shader'ını üretir (her sayı GLSL float olarak noktalı yazılır).
+- **`stencil.js`:** 1024×1024 sprey boya sırt baskısı için tuval (`spray`, `poly`, `stroke`, `star`).
+- **`scalp.js`, `drape.js`:** kafa yüzeyi (`skull`, `skinOf`, `comb`, `even`), sırta düşen saç için `backOf` ve `hang` ağırlıkları.
 
-#### C.3 — 8 Karakterlik Final Kadro ve Görsel Kalite Turu
-| Karakter | Modül | Özellikler |
+#### C.3 — Kadro
+| Karakter | Modül | Görünüş |
 | :--- | :--- | :--- |
 | **Rook** | Dahili (`pack.bin`) | Orijinal ana karakter (değiştirilmedi) |
-| **Spider-Man** | `src/player/people/spiderman.js` | Klasik kırmızı-lacivert dar kostüm, analitik siyah ağ, göğüs/sırt örümcek amblemi, bilek ağ-atıcıları, dinamik beyaz lensler |
-| **Miles** | `src/player/people/miles.js` | Siyah-kırmızı örümcek maskesi + beyaz lensler, kapüşonlu sokak ceketi, sırtta 1024×1024 kırmızı grafiti örümcek, kırmızı-siyah eldivenler, 6 `OUTFIT` uyumlu |
-| **Gwen** | `src/player/people/gwen.js` | Ghost-Spider; 3B pembe ağ astarlı beyaz kapüşon, beyaz-siyah-pembe kostüm, elektrik turkuaz şeritler & bale-sneaker |
-| **Symbiote** | `src/player/people/symbiote.js` | Kaslı simsiyah likit-parlak organik kostüm, göğüs/sırta sarılan dev beyaz örümcek, el sırtı beyaz yamalar, büyük keskin beyaz lensler |
-| **2099** | `src/player/people/spider2099.js` | Kobalt-lacivert & parlayan kızıl fütüristik kostüm, kızıl kafatası-örümcek amblemi, keskin kırmızı V-lensler, 3B ön kol bıçak yüzgeçleri & sırt ağ-pelerin |
-| **Atlas** | `src/player/people/atlas.js` | Özgün erkek karakter; kıvırcık koyu saç, kısa bakımlı sakal, kaş çentiği, sol kulak altın halka küpe, sırtta altın pusula grafitisi, 6 `OUTFIT` uyumlu |
-| **Sora** | `src/player/people/sora.js` | Özgün kadın karakter; gümüş-lavanta katlı bob saç, alında çift camlı 3B pilot gözlüğü, sırtta neon origami vinç baskısı, 6 `OUTFIT` uyumlu |
+| **Nova** | `nova.js` | Koyu ten, örgü sıraları ve yüksek at kuyruğunda örgüler, altın halka ve boncuklar; sırtta altın yıldız |
+| **Rafa** | `rafa.js` | Yanları kısa, üstü geriye taranmış kabarık saç, kirli sakal ve bıyık, gümüş küpeler; sırtta şimşekli güneş |
+| **Ilse** | `ilse.js` | Bakır kızıl dağınık topuz ve yan kakül, çiller, yeşil gözler; sırtta tilki başı |
+| **Deniz** | `deniz.js` | Kısa fade saç, dolgun kısa sakal, yuvarlak tel gözlük; sırtta İznik laleli çini |
+| **Juno** | `juno.js` | Yanları kazınmış, kökü siyah ucu turkuaz mohikan, kulaklarda dörder gümüş halka; sırtta üç şimşek |
+| **Atlas** | `atlas.js` | Kıvırcık koyu saç, kısa sakal, altın halka küpe; sırtta altın pusula |
+| **Sora** | `sora.js` | Gümüş-lavanta katlı bob, alında pilot gözlüğü; sırtta neon origami turna |
 
-- **Motor içi gerçek portreler (`art/people/*.webp`):** Tüm 7 yeni karakterin `112×112` WebP menü portresi, tıpkı `rook.webp` gibi oyunun kendi WebGL 2 motorundan gün batımı gökyüzü önünde render alınarak üretildi.
-- **2 turlu görsel kalite kontrolü:** 8 karakterin yakın yüz + tam vücut ön + tam vücut arka kontak sayfaları incelendi; ilk turda tespit edilen omuz/boyun geçişi, maske dudak/burun kabarıklığı, Gwen kapüşon açıklığı, 2099 kırmızı şerit/lens ayrımı, Sora yüz/saç yoğunluğu ve portre arka planı temizlenip ikinci turda doğrulandı.
-- **Yerel doğrulama:** `http://127.0.0.1:4173/` üzerinde 8/8 karakter menüden seçildi, `0` konsol hatası, `0` HTTP `>= 400`, `npm run test:activity` birim testleri (`640/650` PASS; tüm character/look/closet/history/attempts testleri geçti).
+Her karakterin varsayılan kıyafeti açık kıyafetlerden biridir (dusk, tide, moss, chalk); ember ve gold yarış ödülü olarak kilitli kalır.
+
+#### C.4 — Portreler (`scripts/portraits.mjs`)
+`npm run pack && npx vite build --mode capture` sonrası `node scripts/portraits.mjs [id ...]` her karakteri oyunun kendi motorunda, Chicago'da gün batımına yarı dönük çeker ve `art/people/<id>.webp` olarak yazar (480×600, kalite 80, karakter başına yaklaşık 20 KB; test sınırı 28 KB). `QA=<klasör>` verilirse yakın yüz, önden ve arkadan tam boy kontrol kareleri de kaydedilir.
+
+---
+
+### Faz D — Animasyonlu ana sayfa (Chromatic Text)
+
+21st.dev'deki [Chromatic Text](https://21st.dev/@hyperiux/components/chromatic-text) bileşeninin fikri (pembe/camgöbeği baskı kayması) React/GSAP olmadan, düz JS ve CSS ile yeniden yazıldı:
+- **`src/title.js`:** sahne iki sütun: solda dev `SPIDER / VERSE` başlığı, sekmeler ve kadro; sağda eğik çizgi roman karesinde seçili karakterin büyük portresi, adı ve `about` satırı, altta Play. `misprint()` imleç hızını `--cx/--cy` renk kaymasına, konumunu `--tx/--ty` 3B eğimine çevirir; 3–7 saniyede bir kendiliğinden "baskı kayması" yapar. Karakter değişince kare silinerek yeniden girer.
+- **`src/title.css`:** mürekkep laciverdi zemin, kayan yarım ton noktalar, dönen hız çizgileri, `mix-blend-mode: screen` ile iki renk katmanı, `play-beat` vuruşu. 860 px altında dikey düzen; `prefers-reduced-motion` tüm hareketi kapatır. Başlık açıkken yarış HUD'u gizlenir.
 
 ---
 

@@ -45,23 +45,86 @@ const el = (tag,attrs = {},...kids) => {
   return node
 }
 
-// people: [{id,name,picture}], cities: [{name,label}], city and hero: the
-// current ones, onHero(id): a hero was picked, onCity(name): Play in
-// another city (the page reloads into it).
+// The misprint: the name's two colour plates and the hero's panel follow
+// the pointer. A fast move pulls the plates apart along it, like a press
+// running out of register, and they settle back once the pointer rests;
+// now and then the press slips on its own. With reduced motion they hold.
+function misprint(page) {
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  let vx = 0, vy = 0, ox = 0, oy = 0, tx = 0, ty = 0, px = 0, py = 0, last = null, prev = 0, next = 2.5, live = !still, timer = 0
+  const clamp = (v,m) => Math.max(-m,Math.min(m,v))
+  function moved(e) {
+    if (last) {
+      const dt = Math.max(8,e.timeStamp-last.t)
+      vx += (e.clientX-last.x)/dt*9
+      vy += (e.clientY-last.y)/dt*9
+    }
+    last = {x:e.clientX,y:e.clientY,t:e.timeStamp}
+    px = e.clientX/innerWidth-.5
+    py = e.clientY/innerHeight-.5
+  }
+  function kick(strength = 1) {
+    if (still) return
+    page.style.setProperty('--slip',strength)
+    page.classList.remove('slip')
+    void page.offsetWidth
+    page.classList.add('slip')
+    clearTimeout(timer)
+    timer = setTimeout(() => page.classList.remove('slip'),260)
+  }
+  function tick(now) {
+    if (!live) return
+    const dt = prev ? Math.min(.05,(now-prev)/1000) : 0
+    prev = now
+    const fade = Math.exp(-dt*7), ease = 1-Math.exp(-dt*12), drift = 1-Math.exp(-dt*4)
+    vx *= fade; vy *= fade
+    ox += (clamp(vx,26)-ox)*ease
+    oy += (clamp(vy,26)-oy)*ease
+    tx += (px-tx)*drift
+    ty += (py-ty)*drift
+    page.style.setProperty('--cx',ox.toFixed(2)+'px')
+    page.style.setProperty('--cy',oy.toFixed(2)+'px')
+    page.style.setProperty('--tx',tx.toFixed(3))
+    page.style.setProperty('--ty',ty.toFixed(3))
+    next -= dt
+    if (next < 0) { kick(.6); next = 3+4*Math.random() }
+    requestAnimationFrame(tick)
+  }
+  if (live) {
+    page.addEventListener('pointermove',moved)
+    requestAnimationFrame(tick)
+  }
+  return {kick, stop() { live = false; clearTimeout(timer) }}
+}
+
+// people: [{id,name,picture,about}], cities: [{name,label}], city and
+// hero: the current ones, onHero(id): a hero was picked, onCity(name): Play
+// in another city (the page reloads into it).
 export function createTitle({people,cities,city,hero,onHero,onCity,root = document.body}) {
   let chosen = {hero,city}, settings = null, resolve = null, loaded = 0, open = true
-  const sheet = el('div',{class:'title-sheet'})
-  const page = el('section',{id:'title',role:'dialog','aria-modal':'true','aria-labelledby':'title-name'},sheet)
+  const stage = el('div',{class:'title-stage'})
+  const page = el('section',{id:'title',role:'dialog','aria-modal':'true','aria-labelledby':'title-name'},stage)
+  // The name is printed three times, ink over two misregistered plates
+  // that shift with the pointer's speed (chroma below).
   const masthead = el('header',{class:'title-mast'},
-    el('h1',{id:'title-name',text:'SpiderVerse'}),
-    el('p',{text:'Swing through thirteen cities painted like a comic.'}))
+    el('h1',{id:'title-name','aria-label':'SpiderVerse'},
+      el('span',{class:'chroma','data-text':'Spider','aria-hidden':'true',text:'Spider'}),
+      el('span',{class:'chroma','data-text':'Verse','aria-hidden':'true',text:'Verse'})),
+    el('p',{text:'Swing through thirteen cities painted like a comic, from sunrise to a stormy night.'}))
   const tabs = el('nav',{class:'title-tabs',role:'tablist','aria-label':'Title pages'})
   const pages = el('div',{class:'title-pages'})
+  const side = el('div',{class:'title-side'},masthead,tabs,pages)
+
+  // The hero in a panel of their own, tilting with the pointer.
   const face = el('img',{alt:'',class:'title-face'})
+  const nameplate = el('span',{class:'chroma title-who'})
+  const about = el('p',{class:'title-about'})
+  const frame = el('figure',{class:'title-frame'},face,el('figcaption',{},nameplate,about))
   const pick = el('p',{class:'title-pick'})
   const play = el('button',{type:'button',class:'title-play',disabled:true})
-  const footer = el('footer',{class:'title-go'},face,pick,play)
-  sheet.append(masthead,tabs,pages,footer)
+  const footer = el('footer',{class:'title-go'},pick,play)
+  stage.append(side,el('aside',{class:'title-hero'},frame,footer))
+  const chroma = misprint(page)
 
   const panels = {}
   for (const [id,label] of PAGES) {
@@ -117,11 +180,21 @@ export function createTitle({people,cities,city,hero,onHero,onCity,root = docume
     for (const card of heroGrid.children) card.setAttribute('aria-pressed',String(card.dataset.hero === chosen.hero))
     for (const card of cityGrid.children) card.setAttribute('aria-pressed',String(card.dataset.city === chosen.city))
     const who = people.find(p => p.id === chosen.hero), where = cities.find(c => c.name === chosen.city)
-    face.src = who?.picture ?? ''
-    pick.textContent = (who?.name ?? '')+' · '+(where?.label.split(' — ')[0] ?? '')
+    const place = where?.label.split(' — ')[0] ?? ''
+    if (who && frame.dataset.hero !== who.id) {
+      frame.dataset.hero = who.id
+      face.src = who.picture
+      nameplate.textContent = nameplate.dataset.text = who.name
+      about.textContent = who.about ?? ''
+      chroma.kick(1)
+      frame.classList.remove('swap')
+      void frame.offsetWidth
+      frame.classList.add('swap')
+    }
+    pick.textContent = place
     const moving = chosen.city !== city
     play.disabled = !moving && !resolve
-    play.textContent = moving ? 'Go to '+(where?.label.split(' — ')[0] ?? '') : resolve ? 'Play' : 'Loading '+Math.round(loaded*100)+'%'
+    play.textContent = moving ? 'Go to '+place : resolve ? 'Play' : 'Loading '+Math.round(loaded*100)+'%'
   }
 
   // Pages turn like a comic's; with reduced motion they only fade.
@@ -159,6 +232,7 @@ export function createTitle({people,cities,city,hero,onHero,onCity,root = docume
 
   function close() {
     open = false
+    chroma.stop()
     page.classList.add('closing')
     document.body.classList.remove('titled')
     removeEventListener('keydown',keys,true)

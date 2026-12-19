@@ -83,7 +83,7 @@ export function graphics(params,proof,{capPhoneHigh=false,city=''}={}){
   // A capture build never guards: its tools pick every setting themselves.
   const step=proof?0:stepAfter(stored(local,loadKey),now)
   const coarse=matchMedia('(pointer:coarse)').matches
-  // ?quality=auto|high|low overrides the saved pause-menu choice for one visit.
+  // ?quality=auto|high|medium|low overrides the saved pause-menu choice for one visit.
   let mode=[params.get('quality'),proof?null:stored(local,modeKey)].find(m=>modes.includes(m))??'auto'
   if(step>=1&&mode==='high'){
     mode='auto'

@@ -30,6 +30,8 @@ Oyunun çekirdeği (upstream swingverse'ten gelen boyalı render, sallanma fizi�
 
 **2026-12-17 kararı:** Proje kâr amacı gütmeyen, herkese açık bir hayran projesi. Ad ve kostüm değişikliği **yapılmıyor**. Proje adı **SpiderVerse**, karakterler (Spider-Man, Miles, Gwen, Symbiote, 2099) ve tasarımları birebir korunur. Kısa bir deneme (WebVerse adı, yeniden çizilmiş kostümler) geri alındı.
 
+**2026-12-18 kararı:** Maskeli beş karakter (Spider-Man, Miles, Gwen, Symbiote, 2099) görüntü kalitesi yetersiz bulunduğu için kaldırıldı. Yerlerine Atlas ve Sora kalitesinde, yüzü açık beş özgün karakter geldi: Nova, Rafa, Ilse, Deniz, Juno. Proje adı SpiderVerse olarak kalır.
+
 README'de upstream (swingverse, Thompson Labs, MIT) atfı ve "hayran projesi, Marvel/Sony ile bağı yok" notu yer alır.
 
 ---

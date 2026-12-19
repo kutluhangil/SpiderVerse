@@ -6,27 +6,18 @@ import {shadowCode} from '../render/shadows.js'
 // A person other than Rook brings their own painted face (features.js).
 // `accent`, for a person other than Rook, recolours the turquoise of the
 // back print as their own colour, keeping its light and dark.
-// `extras` optionally adds full-suit GLSL hooks (suitDye, suitSheen),
-// full-head mask coverage, cloth shading for suits/masks, and bare/gloved hands.
-export function layers(uniforms, portrait = features, accent = null, extras = null) {
+// `noNails` leaves out the painted nails, for a person with bare fingertips.
+export function layers(uniforms, portrait = features, accent = null, noNails = false) {
   const defines = {}
   if(uniforms.lightCount) defines.CITY_LIGHTS=1
   if(uniforms.panelCast) defines.PANELS=1
   if(uniforms.solar_low?.value) defines.SINGLE_SAMPLE=1
-  if(extras?.fullHeadMask) defines.FULL_HEAD_MASK=1
-  if(extras?.maskCloth) defines.MASK_CLOTH=1
-  if(extras?.suitCloth) defines.SUIT_CLOTH=1
-  if(extras?.noNails) defines.NO_NAILS=1
-  let fs = (portrait === features ? fragment : fragment.replace(features,()=>portrait))
-    .replace(printed,()=>accent ? recolour(accent) : printed)
-    .replace('/* suit dye */',()=>extras?.suitDye || '')
-    .replace('/* suit sheen */',()=>extras?.suitSheen || '')
-    .replace('/* key shadow */',uniforms.solar_active ? shadowCode :
-       'float sunlit(vec3 p,vec3 n,out float sky) {sky=1.;return 1.;}')
+  if(noNails) defines.NO_NAILS=1
   return new T.ShaderMaterial({
     name:'Silk & ink', uniforms, side:T.DoubleSide, defines,
     vertexShader:vertex,
-    fragmentShader:fs
+    fragmentShader:(portrait === features ? fragment : fragment.replace(features,()=>portrait)).replace(printed,()=>accent ? recolour(accent) : printed).replace('/* key shadow */',uniforms.solar_active ? shadowCode :
+       'float sunlit(vec3 p,vec3 n,out float sky) {sky=1.;return 1.;}')
   })
 }
 
@@ -162,23 +153,12 @@ void main(){
   vec3 V=normalize(toEye);
   if(kind!=COIL && dot(V,N)<0.) N=-N;
   vec3 dye=swatch.rgb;
-  #ifdef MASK_CLOTH
-  bool skin=false;
-  #else
   bool skin=kind==FACE||kind==HAND;
-  #endif
   bool hair=kind==COIL;
   bool metal=kind==METAL;
-  #ifdef SUIT_CLOTH
-  bool cloth=kind==PRINT||kind==JACKET||kind==DENIM||kind==CLOTH||kind==FACE;
-  #elif defined(MASK_CLOTH)
-  bool cloth=kind==PRINT||kind==JACKET||kind==DENIM||kind==FACE||kind==HAND;
-  #else
   bool cloth=kind==PRINT||kind==JACKET||kind==DENIM;
-  #endif
   bool ink=kind==INK||kind==STROKE;
   float pigment=0., ao=1.;
-  /* suit dye */
   if(kind==PRINT && gl_FrontFacing){
     vec4 design=texture2D(art,tex);
     if(min(min(tex.x,tex.y),min(1.-tex.x,1.-tex.y))>0.){
@@ -405,12 +385,7 @@ void main(){
   if(skin) c+=vec3(.25,.107,.089)*signal*ao*(.57+.48*facingUp+.22*sky);
   if(kind==PRINT) c+=dye*pigment*(.29+.13*night)*signal;
   c=mix(base,c,paint);
-  /* suit sheen */
-  #ifdef FULL_HEAD_MASK
-  if(kind==FACE) c=portrait(c,mark,lamp,sky);
-  #else
   if(kind==FACE && rest.z>53.) c=portrait(c,mark,lamp,sky);
-  #endif
 
   #ifndef NO_NAILS
   if(kind==HAND){

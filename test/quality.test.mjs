@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {createQuality,createGovernor,resolution,levels,efforts,arrival} from '../src/quality.js'
+import {createQuality,createGovernor,resolution,levels,efforts,arrival,budgets,modes} from '../src/quality.js'
 
 // A device model: milliseconds of main-thread work, of GPU work that does
 // not depend on resolution, and of fill at full scale on the full level.
@@ -288,4 +288,16 @@ test('a device slow with nothing left to shed says so; a fast one never does',()
   device({cpu:2,fixed:2,fill:5,floored:()=>fast++}).run(60)
   assert(slow>0,'never floored')
   assert.equal(fast,0)
+})
+
+test('Medium holds the two middle levels and a budget between High and Low',()=>{
+  const medium=createQuality({tier:'high',mode:'medium'})
+  assert.deepEqual(medium.range,[1,2])
+  assert.equal(medium.name,'trim')
+  assert.equal(medium.setLevel(0),false)
+  assert.equal(medium.setLevel(3),true)
+  assert.equal(medium.name,'lean')
+  assert(budgets.low.most<budgets.medium.most&&budgets.medium.most<budgets.high.most)
+  assert.equal(medium.budget,budgets.medium)
+  assert.deepEqual(modes,['auto','high','medium','low'])
 })

@@ -245,5 +245,4 @@ export const look = {
   noNails: true,
   noRings: true,
   height: 1.025,
-  shader: {noNails: true},
 }

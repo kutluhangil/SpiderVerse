@@ -19,6 +19,7 @@ import {firstView,atBottom,picked,probe} from './probe.js'
 import {figureShadows} from './player/shade.js'
 import {graphics,returns} from './graphics.js'
 import {viewDistance} from './distance.js'
+import {fpsCounter} from './fps.js'
 import {looker} from './render/fault.js'
 import {vitals,refusal,family} from './vitals.js'
 import {leaderboard,ownBest} from './game/routes/board.js'
@@ -177,6 +178,7 @@ function realtime(ctx,game,wardrobe){
   const assist=cameraAssist(),pulse=haptics()
   // Motion comfort and field of view (input/comfort.js), set on the lens and the look.
   const comfort=comfortSettings()
+  const fps=fpsCounter()
   game.lens.flexNear=!ctx.renderer.capabilities.reversedDepthBuffer
   const settle=()=>{
     game.lens.calm=comfort.calm
@@ -230,6 +232,7 @@ function realtime(ctx,game,wardrobe){
       sync()
     },
     quality(){gfx.cycle();sync()},
+    toggleFps(){fps.toggle();sync()},
     toggleSound(){sound.toggle();sync()},
     toggleMusic(){sound.toggleMusic();sync()},
     assist,
@@ -453,7 +456,7 @@ function realtime(ctx,game,wardrobe){
   function sync(){
     // Under the title page the game waits without its pause menu.
     ui.sync({...state,paused:state.paused&&!title,sound:sound.on,music:sound.music,assist:assist.on,haptics:pulse.on,comfort:comfort.calm,fov:comfort.fov,dots:comfort.dots,distance:viewDistance({low}).name,time:ctx.clock.name,weather:ctx.weather.choice,
-      boundary:game.motor.action.boundary,quality:quality.mode,board:board.available})
+      boundary:game.motor.action.boundary,quality:quality.mode,fps:fps.on,board:board.available})
     sound.update(game.listen())
     pending=0;lastStep=prev=performance.now()
     refresh=true
@@ -567,6 +570,7 @@ function realtime(ctx,game,wardrobe){
       // The governor sees the wall time between drawn frames and how much
       // of it the main thread used. A new scale applies from the next frame.
       pace.frame(span,frame.step+frame.render,now)
+      fps.frame(span)
       report?.played(span,performance.now()-called)
     }
   }
@@ -576,6 +580,8 @@ function realtime(ctx,game,wardrobe){
     state.paused=true
     const choice=(label,act,get)=>({label,get,run:()=>actions[act]()})
     title.ready([
+      choice('Graphics','quality',()=>quality.mode),
+      choice('FPS counter','toggleFps',()=>fps.on?'on':'off'),
       choice('Time of day','cycleTime',()=>ctx.clock.name),
       choice('Weather','cycleWeather',()=>ctx.weather.choice),
       choice('View distance','cycleDistance',()=>viewDistance({low}).name),

@@ -1,112 +1,192 @@
-/* The title page (title.js): a comic page laid over the city while it
-   loads. Cream paper, ink, the red of the logo and a halftone wash, in the
-   type of the game's headings. */
+/* The title page (title.js): the game's cover over the city while it
+   loads. Ink and cream, the logo's red and a cyan plate printed slightly out
+   of register, a drifting halftone and speed lines, in the type of the
+   game's headings. The misprint offsets (--cx, --cy) and the panel's tilt
+   (--tx, --ty) come from title.js. */
 #title{
-  --ink:#201b34;--sheet:#ffedcf;--pop:#ff5367;--sun:#ffbd75;
-  position:fixed;inset:0;z-index:8;
+  --ink:#15112b;--paper:#ffedcf;--pop:#ff5367;--cyan:#3fd8ff;--sun:#ffbd75;
+  --cx:0px;--cy:0px;--tx:0;--ty:0;--slip:1;
+  position:fixed;inset:0;z-index:8;overflow:hidden;
   display:grid;place-items:center;
-  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
   background:
-    radial-gradient(circle at 1px 1px,rgba(255,83,103,.22) 1.1px,transparent 1.4px) 0 0/7px 7px,
-    linear-gradient(160deg,rgba(24,21,47,.55),rgba(24,21,47,.88));
-  font:500 16px/1.4 Barlow,'Arial Narrow',sans-serif;
-  color:var(--ink);
-  animation:title-in .5s cubic-bezier(.2,.9,.3,1) both;
+    radial-gradient(circle at 1px 1px,rgba(255,83,103,.26) 1.1px,transparent 1.5px) 0 0/8px 8px,
+    radial-gradient(120% 90% at 78% 40%,rgba(255,120,90,.22),transparent 60%),
+    linear-gradient(155deg,rgba(21,17,43,.62),rgba(21,17,43,.94));
+  font:500 16px/1.45 Barlow,'Arial Narrow',sans-serif;
+  color:var(--paper);
+  animation:title-in .6s cubic-bezier(.2,.9,.3,1) both,dots 22s linear infinite;
+}
+/* Speed lines turning slowly behind everything, brightest behind the hero. */
+#title::before{
+  content:'';position:absolute;inset:-50%;z-index:-1;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg at 72% 46%,rgba(255,237,207,.07) 0 1.2deg,transparent 1.2deg 9deg);
+  mask:radial-gradient(closest-side at 72% 46%,transparent 18%,#000 70%);
+  animation:rays 90s linear infinite;
 }
 #title.closing{animation:title-out .4s ease-in both;pointer-events:none}
-body.titled #scene{filter:blur(7px) saturate(1.15)}
-body.titled :is(.ink-controls,.sfx-layer){visibility:hidden}
+body.titled #scene{filter:blur(8px) saturate(1.2)}
+body.titled :is(.ink-controls,.sfx-layer,.ink-route,.ink-combo){visibility:hidden}
 @keyframes title-in{from{opacity:0}}
-@keyframes title-out{to{opacity:0;transform:scale(1.04)}}
+@keyframes title-out{to{opacity:0;transform:scale(1.05)}}
+@keyframes dots{to{background-position:64px 32px,0 0,0 0}}
+@keyframes rays{to{transform:rotate(1turn)}}
 
-.title-sheet{
-  width:min(1080px,100%);max-height:calc(100dvh - 24px);box-sizing:border-box;
-  display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:14px;
-  padding:clamp(14px,2.4vw,26px);
-  background:var(--sheet);
-  border:3px solid var(--ink);
-  box-shadow:8px 8px 0 var(--pop),8px 8px 0 3px var(--ink);
-  transform:rotate(-.4deg);
+.title-stage{
+  width:min(1320px,100%);height:min(820px,100%);box-sizing:border-box;
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.85fr);gap:clamp(18px,3vw,48px);
 }
-.title-mast{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.title-side{display:grid;grid-template-rows:auto auto minmax(0,auto);align-content:start;gap:16px;min-height:0}
+
+/* The name: ink in cream over a red and a cyan plate. */
 .title-mast h1{
-  margin:0;
-  font:italic 800 clamp(40px,6.2vw,78px)/.88 'Barlow Condensed',sans-serif;
-  letter-spacing:-.025em;text-transform:uppercase;
-  color:var(--sheet);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;
-  text-shadow:-3px 3px 0 var(--pop),-3px 3px 0 var(--ink);
+  margin:0;display:grid;justify-items:start;
+  font:italic 800 clamp(64px,10.5vw,168px)/.8 'Barlow Condensed',sans-serif;
+  letter-spacing:-.03em;text-transform:uppercase;
 }
-.title-mast p{margin:0;font-weight:600;max-width:34ch}
+.title-mast h1 .chroma:nth-child(2){margin-left:.42em;animation-delay:.12s}
+.title-mast p{margin:14px 0 0;max-width:40ch;font-weight:600;font-size:17px;color:rgba(255,237,207,.82)}
+.chroma{position:relative;display:inline-block;color:var(--paper);isolation:isolate;animation:chroma-in .9s cubic-bezier(.2,.9,.25,1) both}
+.chroma::before,.chroma::after{
+  content:attr(data-text);position:absolute;inset:0;z-index:-1;pointer-events:none;
+  mix-blend-mode:screen;
+}
+.chroma::before{color:var(--pop);transform:translate(calc(3px + var(--cx)*1.2),calc(-2px + var(--cy)*1.9))}
+.chroma::after{color:var(--cyan);transform:translate(calc(-3px - var(--cx)*1.6),calc(2px + var(--cy)*3.4))}
+@keyframes chroma-in{
+  from{opacity:0;transform:translateX(-.25em) skewX(-12deg);filter:blur(6px)}
+  60%{filter:none}
+}
+/* The press slips: both plates jump and are cut into bands for a moment. */
+#title.slip .chroma::before{animation:slip-a .26s steps(4) both}
+#title.slip .chroma::after{animation:slip-b .26s steps(4) both}
+@keyframes slip-a{
+  0%{clip-path:inset(12% 0 58% 0);translate:calc(var(--slip)*-14px) 0}
+  35%{clip-path:inset(62% 0 8% 0);translate:calc(var(--slip)*10px) 0}
+  70%{clip-path:inset(30% 0 40% 0);translate:calc(var(--slip)*-6px) 0}
+  100%{clip-path:inset(0);translate:0}
+}
+@keyframes slip-b{
+  0%{clip-path:inset(54% 0 14% 0);translate:calc(var(--slip)*16px) 0}
+  35%{clip-path:inset(6% 0 70% 0);translate:calc(var(--slip)*-12px) 0}
+  70%{clip-path:inset(44% 0 26% 0);translate:calc(var(--slip)*7px) 0}
+  100%{clip-path:inset(0);translate:0}
+}
 
-.title-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.title-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .title-tabs button{
   flex:none;
-  font:italic 800 19px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;
-  padding:.5em .9em;border:2.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;
-  clip-path:polygon(0 0,100% 4%,97% 100%,3% 96%);
+  font:italic 800 20px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;
+  padding:.5em 1em;border:2px solid rgba(255,237,207,.55);background:transparent;color:var(--paper);cursor:pointer;
+  clip-path:polygon(0 0,100% 6%,96% 100%,3% 94%);
+  transition:background .15s,color .15s,border-color .15s;
 }
-.title-tabs [aria-selected="true"]{background:var(--ink);color:var(--sun)}
+.title-tabs button:hover{border-color:var(--paper)}
+.title-tabs [aria-selected="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
 
-.title-pages{position:relative;min-height:0;overflow:auto;perspective:1400px;scrollbar-width:thin}
+.title-pages{
+  position:relative;min-height:0;overflow:auto;perspective:1400px;scrollbar-width:thin;
+  padding:14px;background:rgba(21,17,43,.58);border:2px solid rgba(255,237,207,.18);
+  backdrop-filter:blur(6px);
+}
 .title-page{transform-origin:left center}
 .title-page.arriving{animation:page-in .42s cubic-bezier(.2,.85,.3,1) both}
-.title-page.leaving{position:absolute;inset:0;animation:page-out .28s ease-in both;pointer-events:none}
-@keyframes page-in{from{opacity:0;transform:rotateY(28deg) translateX(30px)}}
-@keyframes page-out{to{opacity:0;transform:rotateY(-24deg) translateX(-30px)}}
+.title-page.leaving{position:absolute;inset:14px;animation:page-out .28s ease-in both;pointer-events:none}
+@keyframes page-in{from{opacity:0;transform:rotateY(24deg) translateX(30px)}}
+@keyframes page-out{to{opacity:0;transform:rotateY(-20deg) translateX(-30px)}}
 
 .title-grid{display:grid;gap:10px}
-.title-grid.heroes{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.title-grid.heroes{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
 .title-grid.cities{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .title-grid.settings{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .title-card,.title-city,.title-setting{
-  display:grid;gap:4px;text-align:left;cursor:pointer;
-  font:inherit;color:var(--ink);background:#fff7e6;
-  border:2.5px solid var(--ink);padding:8px;
-  box-shadow:3px 3px 0 var(--ink);
-  transition:transform .12s,box-shadow .12s,background .12s;
+  position:relative;display:grid;gap:5px;text-align:left;cursor:pointer;
+  font:inherit;color:var(--paper);background:rgba(255,237,207,.06);
+  border:2px solid rgba(255,237,207,.28);padding:7px;
+  transition:transform .15s,background .15s,border-color .15s,box-shadow .15s;
 }
-.title-card img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;background:#2c2647;border:2px solid var(--ink)}
-.title-card span,.title-city b,.title-setting b{font:italic 800 20px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
-.title-city span,.title-setting span{font-size:14px;font-weight:600;opacity:.75}
-:is(.title-card,.title-city,.title-setting):hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
-:is(.title-card,.title-city)[aria-pressed="true"]{background:var(--sun);box-shadow:5px 5px 0 var(--pop),5px 5px 0 2px var(--ink)}
+.title-card img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;background:#2c2647;display:block}
+.title-card span,.title-city b,.title-setting b{font:italic 800 19px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.title-city span,.title-setting span{font-size:14px;font-weight:600;opacity:.72}
+:is(.title-card,.title-city,.title-setting):hover{transform:translateY(-3px);border-color:var(--paper);box-shadow:-4px 4px 0 var(--cyan),4px -2px 0 var(--pop)}
+:is(.title-card,.title-city)[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper);box-shadow:-4px 4px 0 var(--cyan),4px -2px 0 var(--pop)}
 
 .title-keys{width:100%;border-collapse:collapse;font-size:15px}
-.title-keys th,.title-keys td{padding:6px 10px;border-bottom:1.5px solid rgba(32,27,52,.22);text-align:left}
-.title-keys thead th{font:italic 800 17px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.title-keys th,.title-keys td{padding:6px 10px;border-bottom:1.5px solid rgba(255,237,207,.16);text-align:left}
+.title-keys thead th{font:italic 800 17px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--sun)}
 .title-keys tbody th{font-weight:700}
-#title[data-pad] .title-keys .pad{background:rgba(255,189,117,.45)}
-.title-note{margin:10px 0 0;font-size:14px;opacity:.75}
+#title[data-pad] .title-keys .pad{background:rgba(63,216,255,.16)}
+.title-note{margin:10px 0 0;font-size:14px;opacity:.72}
 
-.title-go{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;border-top:2.5px solid var(--ink);padding-top:12px}
-.title-face{width:54px;height:54px;object-fit:cover;object-position:top;border:2.5px solid var(--ink);background:#2c2647}
-.title-face:not([src]),.title-face[src=""]{visibility:hidden}
-.title-pick{margin:0;font:italic 800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
-.title-play{
-  font:italic 800 clamp(24px,3vw,34px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;
-  padding:.38em 1.3em;cursor:pointer;
-  color:var(--sheet);background:var(--pop);border:3px solid var(--ink);
-  box-shadow:4px 4px 0 var(--ink);
-  clip-path:polygon(2% 0,100% 6%,98% 100%,0 94%);
+/* The hero's panel: a tilted comic frame with both plates showing. */
+.title-hero{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px;min-height:0;perspective:1100px}
+.title-frame{
+  position:relative;margin:0;min-height:0;
+  border:3px solid var(--paper);background:#2c2647;
+  box-shadow:-10px 10px 0 var(--cyan),10px -8px 0 var(--pop),0 30px 60px rgba(0,0,0,.45);
+  transform:rotate(-1.6deg) rotateY(calc(var(--tx)*9deg)) rotateX(calc(var(--ty)*-7deg));
+  transform-style:preserve-3d;overflow:hidden;
 }
-.title-play:disabled{background:#8a536e;cursor:progress}
-.title-play:not(:disabled):hover{transform:translate(-1px,-1px)}
+.title-face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.title-face:not([src]),.title-face[src=""]{visibility:hidden}
+.title-frame::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 1px 1px,rgba(21,17,43,.28) 1px,transparent 1.4px) 0 0/5px 5px,
+    linear-gradient(to top,rgba(21,17,43,.92),rgba(21,17,43,0) 46%);
+}
+.title-frame figcaption{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:18px 20px;transform:translateZ(40px)}
+.title-who{font:italic 800 clamp(48px,6vw,92px)/.86 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:-.02em}
+.title-about{margin:8px 0 0;max-width:34ch;font-weight:600;color:rgba(255,237,207,.86)}
+.title-frame.swap .title-face{animation:hero-in .5s cubic-bezier(.2,.9,.3,1) both}
+.title-frame.swap .title-who{animation:chroma-in .55s cubic-bezier(.2,.9,.25,1) both}
+@keyframes hero-in{
+  from{clip-path:polygon(0 0,0 0,0 100%,0 100%);transform:scale(1.08) translateX(-4%)}
+  to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+}
 
-#title :focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+.title-go{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px}
+.title-pick{margin:0;font:italic 800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--sun)}
+.title-pick::before{content:'◆ ';color:var(--pop)}
+.title-play{
+  font:italic 800 clamp(28px,3.2vw,42px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;
+  padding:.36em 1.5em;cursor:pointer;
+  color:var(--ink);background:var(--paper);border:none;
+  box-shadow:-6px 6px 0 var(--cyan),6px -4px 0 var(--pop);
+  clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);
+  transition:transform .12s;
+}
+.title-play:not(:disabled){animation:play-beat 2.4s ease-in-out infinite}
+.title-play:not(:disabled):hover{transform:translate(-2px,-2px) scale(1.03)}
+.title-play:disabled{background:rgba(255,237,207,.4);cursor:progress;box-shadow:none}
+@keyframes play-beat{50%{transform:scale(1.04)}}
 
-@media (max-width:640px){
-  .title-sheet{transform:none;gap:10px;box-shadow:5px 5px 0 var(--pop),5px 5px 0 2px var(--ink)}
-  .title-grid.heroes{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+#title :focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+
+@media (max-width:860px){
+  #title{place-items:stretch;overflow:hidden auto}
+  .title-stage{height:auto;grid-template-columns:1fr;gap:18px}
+  .title-side{display:contents}
+  .title-mast{order:1}
+  .title-hero{order:2;grid-template-rows:auto auto}
+  .title-frame{height:min(92vw,440px);transform:rotate(-1deg)}
+  .title-face{object-position:50% 34%}
+  .title-tabs{order:3}
+  .title-tabs button{flex:1 0 auto;font-size:16px;padding:.5em .55em}
+  .title-pages{order:4}
+  .title-mast h1{font-size:clamp(54px,17vw,96px)}
+  .title-who{font-size:clamp(40px,11vw,64px)}
+  .title-grid.heroes{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
   .title-grid.cities{grid-template-columns:1fr 1fr}
   .title-keys{font-size:13px}
   .title-keys th,.title-keys td{padding:5px 6px}
-  .title-go{grid-template-columns:auto 1fr;grid-template-areas:"face pick" "play play"}
-  .title-face{grid-area:face;width:44px;height:44px}
-  .title-pick{grid-area:pick;font-size:19px}
-  .title-play{grid-area:play;width:100%}
+  .title-go{position:sticky;bottom:0;padding:10px 0;background:linear-gradient(to top,rgba(21,17,43,.95) 60%,transparent)}
 }
-/* With reduced motion the pages only fade. */
+/* With reduced motion nothing drifts or slips, and the pages only fade. */
 @media (prefers-reduced-motion:reduce){
+  #title,#title::before,.chroma,.title-play:not(:disabled){animation:none}
+  .title-frame{transform:rotate(-1.6deg)}
+  .title-frame.swap :is(.title-face,.title-who){animation:title-fade-in .2s both}
   .title-page.arriving{animation:title-fade-in .2s both}
   .title-page.leaving{animation:title-fade-out .15s both}
   #title.closing{animation:title-fade-out .3s both}

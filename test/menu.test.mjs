@@ -95,11 +95,11 @@ test('each setting shows only to the players it is for, where the device can do 
   assert.deepEqual(SETTINGS.filter(s=>/sound|music|effects/i.test(s.do)).map(s=>s.do),['toggleSound'])
   // What each player is offered with everything the device can do.
   const shown = (mode, device) => SETTINGS.filter(s=>offered(s,mode,device)).map(s=>s.name)
-  assert.deepEqual(shown('touch',everything),['Sound','Weather','Time','Graphics','Comfort','View','Dots','Distance','Assist','Vibrate'])
-  assert.deepEqual(shown('touch',{pulse:false, fullscreen:true}),['Sound','Weather','Time','Graphics','Comfort','View','Dots','Distance','Assist'])
-  assert.deepEqual(shown('keys',{...everything, rumble:true}),['Sound','Weather','Time','Graphics','Comfort','View','Dots','Distance','Fullscreen'])
-  assert.deepEqual(shown('controller',{...everything, rumble:true}),['Sound','Weather','Time','Graphics','Comfort','View','Dots','Distance','Vibrate','Fullscreen'])
-  assert.deepEqual(shown('controller',{...everything, rumble:false}),['Sound','Weather','Time','Graphics','Comfort','View','Dots','Distance','Fullscreen'])
+  assert.deepEqual(shown('touch',everything),['Sound','Weather','Time','Graphics','FPS','Comfort','View','Dots','Distance','Assist','Vibrate'])
+  assert.deepEqual(shown('touch',{pulse:false, fullscreen:true}),['Sound','Weather','Time','Graphics','FPS','Comfort','View','Dots','Distance','Assist'])
+  assert.deepEqual(shown('keys',{...everything, rumble:true}),['Sound','Weather','Time','Graphics','FPS','Comfort','View','Dots','Distance','Fullscreen'])
+  assert.deepEqual(shown('controller',{...everything, rumble:true}),['Sound','Weather','Time','Graphics','FPS','Comfort','View','Dots','Distance','Vibrate','Fullscreen'])
+  assert.deepEqual(shown('controller',{...everything, rumble:false}),['Sound','Weather','Time','Graphics','FPS','Comfort','View','Dots','Distance','Fullscreen'])
   // The card starts as the first player sees it.
   const hidden = (card, name) => new RegExp('data-do="'+name+'"[^>]* hidden>').test(card)
   const keys = markup({state:{}, device:everything, mode:'keys'})

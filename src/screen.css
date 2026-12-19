@@ -90,3 +90,13 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){
   70%{translate:calc(var(--from)*-.06) 0;box-shadow:-3px 0 0 #e2384d,3px 0 0 #2fd6ff}
   100%{opacity:1;translate:0 0;box-shadow:none}
 }
+
+/* The FPS counter (fps.js), under the corner map of the route HUD. */
+#fps{
+  position:fixed;z-index:2;pointer-events:none;
+  top:calc(env(safe-area-inset-top,0px) + clamp(12px,2.4vh,28px) + clamp(84px,11vw,124px) + 10px);
+  left:calc(env(safe-area-inset-left,0px) + clamp(12px,2vw,36px));
+  padding:3px 8px;border-radius:999px;background:#201b34cc;color:#ffedcf;
+  font:italic 800 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;font-variant-numeric:tabular-nums;
+}
+#fps[hidden],#fps:empty,body.titled #fps{display:none}

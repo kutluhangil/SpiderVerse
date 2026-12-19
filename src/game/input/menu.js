@@ -35,6 +35,8 @@ export const SETTINGS = [
   {do:'cycleTime', name:'Time', label:'Time of day', choice:true,
     show:s=>({value:title(s.time||'cycle'), icon:['dusk','night'].includes(s.time)?'moon':'sun'})},
   {do:'quality', name:'Graphics', choice:true, show:s=>({value:title(s.quality||'auto'), icon:'gauge'})},
+  // A frame-rate readout under the corner map (fps.js).
+  {do:'toggleFps', name:'FPS', label:'FPS counter', show:onOff('fps','gauge','gauge')},
   {do:'toggleComfort', name:'Comfort', label:'Motion comfort', show:onOff('comfort','calm','motion')},
   {do:'cycleFov', name:'View', label:'Field of view', choice:true, show:s=>({value:title(s.fov||'normal'), icon:'wide'})},
   {do:'cycleDots', name:'Dots', label:'Comic dots', choice:true, show:s=>({value:title(s.dots||'full'), icon:'dots'})},

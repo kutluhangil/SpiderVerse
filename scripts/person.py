@@ -299,13 +299,9 @@ def main(rig_path, person_path, out_path, kit=None):
     # Every vertex takes its mapped bones' weights; the head's own helpers are not drawn.
     Wn2 = Wn
     # The jacket covers the chest, shoulders and upper arms: the game never
-    # draws them, so leave out every triangle that moves with them. Full-body
-    # suits keep the entire mesh so tight costumes cover the torso and arms.
+    # draws them, so leave out every triangle that moves with them.
     dominant = np.array([MAP[bones[k]] for k in np.argmax(Wn2, 1)])
-    if person.get('full_body'):
-        hidden = np.zeros(len(out), bool)
-    else:
-        hidden = np.isin(dominant, ['spine_02', 'spine_03', 'shoulder_l', 'shoulder_r', 'upperarm_l', 'upperarm_r'])
+    hidden = np.isin(dominant, ['spine_02', 'spine_03', 'shoulder_l', 'shoulder_r', 'upperarm_l', 'upperarm_r'])
     if 'face' in person:
         # The scanned head and neck replace MakeHuman's.
         if not kit: sys.exit('This person needs the FaceKit directory (FACEKIT)')

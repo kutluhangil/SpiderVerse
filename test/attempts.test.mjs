@@ -370,16 +370,16 @@ test('the Worker turns away anything that is not an attempt',async()=>{
 
 test('an attempt may say who played, in what, with which rope; only the ids the game knows',async()=>{
   const {post,rows}=site()
-  const look={person:'miles',outfit:'tide',rope:'white'}
+  const look={person:'nova',outfit:'tide',rope:'white'}
   assert.equal(await post(record(look)),204)
   assert.equal(await post(record({person:'atlas',outfit:'moss',rope:'blue'})),204)
   assert.equal(await post(record()),204)
   assert.deepEqual(rows().map(r=>[r.person,r.outfit,r.rope]).sort(),
-    [['atlas','moss','blue'],['miles','tide','white'],[null,null,null]].sort())
+    [['atlas','moss','blue'],['nova','tide','white'],[null,null,null]].sort())
   // Unknown ids, or a look that is only part there, are turned away.
   const unknown=[{person:'zed'},{outfit:'cape'},{rope:'silver'},{person:'Tam'},{person:null},{rope:1}]
   for(const change of unknown)assert.equal(await post(record({...look,...change})),400,JSON.stringify(change))
-  for(const part of [{person:'miles'},{person:'miles',outfit:'tide'},{outfit:'tide',rope:'white'}])
+  for(const part of [{person:'nova'},{person:'nova',outfit:'tide'},{outfit:'tide',rope:'white'}])
     assert.equal(await post(record(part)),400,JSON.stringify(part))
   assert.equal(rows().length,3)
 })

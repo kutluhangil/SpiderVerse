@@ -1,7 +1,7 @@
 // Faz 11: the weather over the city.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createWeather, KINDS, WEATHERS, ODDS, pick } from '../src/world/weather.js'
+import { createWeather, KINDS, WEATHERS, ODDS, pick, heldWeather } from '../src/world/weather.js'
 
 const memory = () => { const m = new Map(); return () => ({getItem:k => m.get(k) ?? null, setItem:(k,v) => m.set(k,String(v))}) }
 const counter = (values) => { let i = 0; return () => values[i++ % values.length] }
@@ -13,6 +13,13 @@ test('every city has odds that add up to one', () => {
     for (const kind of Object.keys(odds)) assert.ok(kind in KINDS,city+': '+kind)
   }
   assert.ok(ODDS.dubai.clear > ODDS.london.clear,'Dubai is drier than London')
+})
+
+test('a capture takes its weather from the address, or a clear sky', () => {
+  assert.equal(heldWeather(''),'clear')
+  assert.equal(heldWeather('?proof&weather=rain'),'rain')
+  assert.equal(heldWeather('?weather=toString'),'clear')
+  assert.equal(heldWeather('?weather=auto'),'clear')
 })
 
 test('pick walks the odds', () => {

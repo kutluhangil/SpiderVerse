@@ -10,6 +10,8 @@ import {scatter as streetLight} from './scatter.js'
 import {toneShader} from './tone.js'
 import {edgeActor} from '../player/edge.js'
 import {depthCode,surveyCode,surveyor} from './survey.js'
+import {streetCode} from './street.js'
+import {skyShader} from './hour.js'
 
 const quad=/* glsl */`
 varying vec2 point;
@@ -87,18 +89,26 @@ export function film(ctx){
     .replace('/* gesture */',()=>gestureLayer.pigment)
     .replace('/* contact */',()=>contactInk)
     .replace('/* depth */',()=>depthCode).replace('/* survey */',()=>survey?'#define SURVEY 1\nuniform bool surveying;'+surveyCode:'')
+    .replace('/* street */',()=>survey?'#ifdef SOAKED\nuniform vec3 sun;'+skyShader+streetCode+'\n#endif':'')
   const output=new T.ShaderMaterial({vertexShader:quad,fragmentShader:surface,depthTest:false,depthWrite:false,
     defines:low?{SHORT_TRACE:1}:{},
     uniforms:{...lens,...gestureLayer.uniforms,...climbing.uniforms,film:value(hdr.texture),stepSize:value(new T.Vector2()),
-      rain:ctx.rain,rainy:value(false),surveying:value(!!survey),survey:value(survey?.texture??null),
+      rain:ctx.rain,rainy:value(false),surveying:value(!!survey),survey:value(survey?.texture??null),bounces:value(0),
       shafts:value(rays.texture),reflected:value(rays.textures[1]),shaftPx:value(new T.Vector2()),
       aura1:value(pyramid[1].texture),aura2:value(pyramid[2].texture),aura3:value(pyramid[3].texture),aura4:value(pyramid[5].texture)}})
+  // The same picture over a soaked street (render/street.js): a program of
+  // its own, so that dry weather does not carry the weight of it.
+  const soaked=survey&&new T.ShaderMaterial({vertexShader:quad,fragmentShader:surface,depthTest:false,depthWrite:false,
+    defines:{SOAKED:1},uniforms:output.uniforms})
+  const prints=soaked?[output,soaked]:[output]
   // A city's own technique (render/sign.frag), chosen before the city's
   // programs are built: 0 is the plain print and costs nothing.
   ctx.sign=n=>{
     if((output.defines.CITY_SIGN??0)===n)return
-    output.defines.CITY_SIGN=n
-    output.needsUpdate=true
+    for(const print of prints){
+      print.defines.CITY_SIGN=n
+      print.needsUpdate=true
+    }
   }
   const plane=new T.Mesh(new T.PlaneGeometry(2,2),blit)
   plane.frustumCulled=false
@@ -130,9 +140,11 @@ export function film(ctx){
   // which program is chosen.
   function passes(into){
     if(started)return
-    plane.material=output
     r.setRenderTarget(null)
-    r.compile(plane,frame,scene)
+    for(const print of prints){
+      plane.material=print
+      r.compile(plane,frame,scene)
+    }
     r.setRenderTarget(into)
     for(const material of [scatter,blit,gestureLayer.exposure,...survey?.materials??[]]){
       plane.material=material
@@ -181,10 +193,11 @@ export function film(ctx){
   // Live quality: the scene buffer's sample count and the light-shaft
   // buffer's size can change during play. Both reallocate like a resize.
   let shaft=low?5:3,width=1,height=1
-  function tune({samples:count=hdr.samples,shaftDivisor=shaft,occlusion}){
+  function tune({samples:count=hdr.samples,shaftDivisor=shaft,occlusion,bounces}){
     if(survey&&occlusion!==undefined){
       output.uniforms.surveying.value=occlusion>0
       survey.taps.value=occlusion
+      output.uniforms.bounces.value=bounces
     }
     count=test&&(test.has('single')||test.has('two'))?samples:Math.min(count,r.capabilities.maxSamples)
     if(hdr.samples!==count){
@@ -231,7 +244,8 @@ export function film(ctx){
     if(output.uniforms.surveying.value&&u.paint.value>.001)survey.draw(r,plane,frame)
     gestureLayer.draw(plane,frame)
     climbing.update(actor,camera)
-    plane.material=output
+    const rains=u.weather.value.x*u.glaze.value.y>=.01&&output.uniforms.surveying.value
+    plane.material=rains&&soaked?soaked:output
     output.uniforms.rainy.value=!!ctx.rain.value&&Math.abs(camera.position.x-12)<66&&
       Math.abs(camera.position.z)<64&&camera.position.y> -2.51&&camera.position.y<29
     r.setRenderTarget(null)

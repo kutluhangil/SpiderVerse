@@ -205,6 +205,11 @@ Ayrıntı ve ölçümler planın her fazının "Sonuç" paragrafında ve `docs/a
   - `src/render/survey.js`: derinlikten yarı çözünürlükte yüzey yönü ve ortam gölgesi. Yalnız masaüstü shader'ında kurulur; örnek sayısı `src/quality.js` içindeki `occlusion`.
   - `look.js` kazançları: `crease` (köşe gölgesi), `lean` (ışığa ve şehre göre kalem). İkisi 0 iken eski resim çıkar.
   - `press` kademesi ayarlardaki **Ultra**'dır; yalnız oyuncu seçer, telefonda yoktur. Capture build'de `?level=4`.
+- **Faz 35, cam, su ve ıslak sokak:**
+  - `skyAt` (`src/render/hour.js`): bir yöndeki açık göğün rengi. Cam, nehir ve ıslak zemin buradan okur.
+  - `src/render/street.js`: ıslak zeminin yansıması. `finish.js` içinde `SOAKED` tanımlı ayrı program; yalnız zemin ıslakken seçilir. Işın adımı `src/quality.js` içindeki `bounces`.
+  - `hourWater` (`src/world/river/water.js`): nehirlerin öğle ve gece rengi; adanın nehri ve Sunset City kanalı ortak kullanır.
+  - Kazançlar: `mirror`, `wet`, `tide`. Yağmurlu kare için `npm run looks -- tokyo --weather rain`.
 
 ## 5. Repo Hijyeni ve Hariç Tutulan Ham Veriler
 

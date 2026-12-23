@@ -157,3 +157,57 @@ Kare hızı (2231×1394, `auto full`): Manhattan, İstanbul ve Tokyo 60 FPS, 1% 
 | Berlin | gece | 6,74 | 7,59 | +0,85 |
 
 Yazılımla çizimde (tarayıcı testi, Sunset City) açılış: Faz 33 58,9 sn, Faz 34 59,6 sn.
+
+---
+
+## Faz 35, 2026-12-23
+
+13 şehrin ortalaması, açık hava, Faz 34 → Faz 35. Bu tablo çekildikten sonra gece suyunun derin tonu biraz açıldı; yalnız gece su ve teras görüntüleri yeniden çekildi.
+
+| Kamera | Saat | Parlaklık | Karanlık | Patlamış | Saf mavi | Sıcak | Dikiş | Titreme |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| summit | öğle | 115,1 → 114,7 | 0,52 → 0,52 | 0,00 → 0,00 | 0,00 → 0,00 | 3,62 → 3,66 | 7,30 → 7,27 | 5,26 → 5,37 |
+| summit | altın | 99,60 → 99,66 | 0,44 → 0,43 | 0,00 → 0,00 | 0,00 → 0,00 | 28,88 → 28,81 | 6,48 → 6,50 | 4,80 → 4,80 |
+| summit | gece | 57,52 → 56,93 | 1,14 → 1,74 | 0,00 → 0,00 | 0,01 → 0,01 | 3,23 → 3,22 | 6,72 → 6,74 | 3,86 → 3,83 |
+| fall | öğle | 95,19 → 95,54 | 0,40 → 0,36 | 0,00 → 0,00 | 0,00 → 0,00 | 4,47 → 4,48 | – | – |
+| fall | altın | 69,62 → 69,57 | 0,80 → 0,79 | 0,00 → 0,00 | 0,01 → 0,01 | 5,20 → 5,19 | – | – |
+| fall | gece | 42,24 → 41,52 | 10,01 → 12,05 | 0,00 → 0,00 | 0,00 → 0,00 | 2,96 → 2,93 | – | – |
+| swing | öğle | 99,92 → 99,51 | 0,62 → 0,71 | 0,00 → 0,00 | 0,00 → 0,00 | 2,93 → 2,91 | – | – |
+| swing | altın | 71,18 → 71,10 | 3,53 → 3,64 | 0,00 → 0,00 | 0,14 → 0,14 | 7,01 → 7,01 | – | – |
+| swing | gece | 41,09 → 40,54 | 19,46 → 21,82 | 0,00 → 0,00 | 0,00 → 0,00 | 2,38 → 2,35 | – | – |
+| street | öğle | 74,88 → 75,07 | 5,62 → 5,61 | 0,00 → 0,00 | 0,00 → 0,00 | 5,23 → 5,14 | – | 5,06 → 5,07 |
+| street | altın | 68,45 → 68,46 | 5,13 → 5,11 | 0,00 → 0,00 | 0,00 → 0,00 | 9,25 → 9,25 | – | 4,62 → 4,63 |
+| street | gece | 61,76 → 61,79 | 4,91 → 4,82 | 0,00 → 0,00 | 0,01 → 0,01 | 7,50 → 7,49 | – | 4,10 → 4,10 |
+| close | öğle | 69,41 → 69,49 | 7,49 → 7,47 | 0,00 → 0,00 | 0,00 → 0,00 | 3,89 → 3,86 | – | – |
+| close | altın | 66,40 → 66,43 | 7,08 → 7,05 | 0,00 → 0,00 | 0,01 → 0,01 | 8,49 → 8,49 | – | – |
+| close | gece | 59,87 → 59,90 | 8,69 → 8,57 | 0,00 → 0,00 | 0,15 → 0,15 | 7,53 → 7,53 | – | – |
+| water | öğle | 88,31 → 86,67 | 0,75 → 0,75 | 0,00 → 0,00 | 0,00 → 0,00 | 2,28 → 2,28 | – | – |
+| water | altın | 89,96 → 90,53 | 0,88 → 0,81 | 0,00 → 0,00 | 0,00 → 0,00 | 17,66 → 17,84 | – | – |
+| water | gece (son ton) | 41,97 → 40,57 | 25,84 → 28,41 | 0,00 → 0,00 | 0,03 → 0,03 | 1,70 → 1,65 | – | – |
+
+Gece suyu biraz koyulaştı: eski su gece de gündüzün soluk mavisini taşıyordu.
+
+### GPU maliyeti, kuru hava
+
+1920×1080, teras görüntüsü, eski ve yeni build. Son su tonundan önce ölçüldü; değişen yalnız bir renk sabitidir.
+
+| Şehir | Saat | Önce ms | Sonra ms | Fark |
+| :--- | :--- | :--- | :--- | :--- |
+| Tokyo | öğle | 6,45 | 6,62 | +0,17 |
+| Tokyo | altın | 6,03 | 6,05 | +0,02 |
+| Tokyo | gece | 5,92 | 6,38 | +0,46 |
+| İstanbul | öğle | 5,83 | 5,92 | +0,10 |
+| İstanbul | gece | 5,73 | 5,74 | 0,00 |
+
+Tokyo gece farkı gerçek: eski build kendisiyle ölçüldüğünde fark 0,00–0,03 ms çıkıyor. Cam, duvar boyası ve nehir parçaları tek tek eski hâline döndürüldüğünde sırasıyla +0,49, +0,46 ve +0,29 ms kaldı; yani en büyük pay nehrin.
+
+### GPU maliyeti, ıslak sokak
+
+Tokyo, yağmurlu gece, sokak görüntüsü; aynı sayfada `wet` kazancı 0 ve 1 sırayla.
+
+| Kademe | Kapalı ms | Açık ms | Fark |
+| :--- | :--- | :--- | :--- |
+| `full` | 8,25 | 8,47 | +0,22 |
+| Ultra | 8,85 | 9,18 | +0,33 |
+
+Kare hızı (2231×1394, `auto full`): Tokyo, Manhattan ve İstanbul 60 FPS, 1% low 59,5. İlk İstanbul turunda 50 ms'lik tek kare görüldü; üç turluk tekrarda görülmedi.

@@ -153,6 +153,7 @@ vec3 flourishes(vec3 col,vec2 p,float grain){
 }
 /* actor */
 /* survey */
+/* street */
 // The creases of the city: the foot of a wall, under a ledge, between
 // parked cars. They are not greyed but drawn in, toward the ink of the
 // print, and what shines of itself is left alone.
@@ -172,6 +173,9 @@ void main(){
   }
 #endif
   if(loadOnWall>.001)col=palmShadows(col,p,z);
+#ifdef SOAKED
+  if(paint>.001)col=wetStreet(col,p,z,form.xyz);
+#endif
   if(rainy && z<36. && paint>.001)col=wetPaper(col,p,z);
   vec3 veil=texture2D(aura1,p).rgb*.13+texture2D(aura2,p).rgb*.24+
      softly(aura3,p)*.32+softly(aura4,p)*.35;

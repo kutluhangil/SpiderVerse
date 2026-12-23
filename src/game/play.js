@@ -6,7 +6,7 @@ import {createFiber} from './fiber.js'
 import {createRoutes} from './routes.js'
 import {canyon} from '../render/canyon.js'
 import {createClock,hourAt,heldTime} from '../world/time.js'
-import {createWeather} from '../world/weather.js'
+import {createWeather,heldWeather} from '../world/weather.js'
 import {cityProfile} from '../island/theme.js'
 import {rainfall} from '../render/rain.js'
 
@@ -48,8 +48,9 @@ export function play(ctx,asset,first){
   const paintedHeight=Math.asin(Math.min(1,painted.y))*180/Math.PI
   const paintedBearing=Math.atan2(painted.x,painted.z)
   const air=ctx.air??={view:1,fog:1}
-  // The weather (world/weather.js); the same builds keep a clear sky.
-  const sky=ctx.weather=createWeather(held?{hold:'clear',storage:()=>null}:{theme:cityProfile().theme})
+  // The weather (world/weather.js); the same builds keep a
+  // clear sky, or the weather the address names.
+  const sky=ctx.weather=createWeather(held?{hold:heldWeather(location.search),storage:()=>null}:{theme:cityProfile().theme})
   rainfall(ctx)
   function weather(){
     const w=sky.now

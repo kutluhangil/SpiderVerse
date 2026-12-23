@@ -20,14 +20,16 @@ const {smoothstep,clamp}=MathUtils
 //   uplight landmarks lit from the foot  skyglow  the city's light on the sky (render/night.js)
 //   roofs   what lies and stands on the roofs   yards  lots on the open ground
 //   blanks  storeys and old windows on bare walls (island/look/)   depth  rooms seen as boxes
+//   mirror  the hour's own sky and a lived-in skyline in the glass   wet  the soaked street as a mirror
+//   tide    the rivers in the light of the hour (island/water/river.js)
 //   crease  ink gathered where surfaces meet (render/survey.js)   lean  a pen that swells and thins
 // The tone groups and the layered air are off at every level: they lift
 // the shade into a pale violet and veil the far city, and the evening
 // loses its dark canyons and its contrast. look.set() can still raise them.
 export const levels=[
-  {screen:0,hatch:0,ink:.6,plates:.7,ghost:0,group:0,rim:.6,glass:1,rooms:1,layers:0,glow:0,flourish:0,curve:1,windows:1,streets:1,uplight:0,skyglow:1,roofs:1,yards:1,blanks:1,depth:0,crease:0,lean:0},
-  {screen:.8,hatch:.8,ink:1,plates:1,ghost:.7,group:0,rim:1,glass:1,rooms:1,layers:0,glow:.7,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1},
-  {screen:1,hatch:1,ink:1,plates:1,ghost:1,group:0,rim:1,glass:1,rooms:1,layers:0,glow:1,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1}
+  {screen:0,hatch:0,ink:.6,plates:.7,ghost:0,group:0,rim:.6,glass:1,rooms:1,layers:0,glow:0,flourish:0,curve:1,windows:1,streets:1,uplight:0,skyglow:1,roofs:1,yards:1,blanks:1,depth:0,crease:0,lean:0,mirror:1,wet:1,tide:1},
+  {screen:.8,hatch:.8,ink:1,plates:1,ghost:.7,group:0,rim:1,glass:1,rooms:1,layers:0,glow:.7,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1},
+  {screen:1,hatch:1,ink:1,plates:1,ghost:1,group:0,rim:1,glass:1,rooms:1,layers:0,glow:1,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1}
 ]
 // Distance between dots as a fraction of the picture height, measured
 // through the game's own lens. A wider view or the rush of a dive does
@@ -57,6 +59,9 @@ export function look(ctx){
   const fittings=u.fittings={value:new Vector4()}
   // The gains of the shade in the creases and of the leaning pen.
   const strokes=u.strokes={value:new Vector4()}
+  // The gains of what shines: the sky in the glass, the wet street and the
+  // rivers.
+  const glaze=u.glaze={value:new Vector4()}
   const beacons=u.beacons={value:Array.from({length:BEACONS},()=>new Vector4())}
   // A city's own print: technique gain, paper gain, a slow clock, a paper step.
   const signature=u.signature={value:new Vector4()}
@@ -196,6 +201,7 @@ export function look(ctx){
     develop.value.set(g('curve')*paint,1-Math.max(u.day?.value??0,u.dusk?.value??0),0,0)
     lamps.value[0].set(g('windows'),g('streets'),g('uplight'),g('skyglow')).multiplyScalar(paint)
     fittings.value.set(g('roofs'),g('yards'),g('blanks'),g('depth')).multiplyScalar(paint)
+    glaze.value.set(g('mirror')*paint,!ctx.low&&ctx.quality?.bounces?g('wet')*paint:0,g('tide')*paint,0)
     strokes.value.set(g('crease')*paint,g('lean')*paint,0,0)
     // The print arrives with the city, and on the lightest print level
     // only its paper stays. Comic dots scale both, and Off takes both away.

@@ -5,12 +5,14 @@
 //
 //   node scripts/cost.mjs out/capture-before out/capture [--cities tokyo,manhattan]
 //                         [--times golden,night] [--size 1920x1080] [--rounds 6]
+//                         [--weather rain] [--level 0]
 import { parseArgs } from 'node:util'
 import { serve, gpuChrome } from './chrome.mjs'
 
 const {values,positionals} = parseArgs({allowPositionals:true,options:{
   cities:{type:'string',default:'tokyo,manhattan'},times:{type:'string',default:'golden,night'},
-  size:{type:'string',default:'1920x1080'},rounds:{type:'string',default:'6'}}})
+  size:{type:'string',default:'1920x1080'},rounds:{type:'string',default:'6'},
+  weather:{type:'string',default:'clear'},level:{type:'string',default:'0'}}})
 if (positionals.length !== 2) throw Error('Name two builds: node scripts/cost.mjs <before> <after>')
 const [width,height] = values.size.split('x').map(Number)
 const median = a => a.slice().sort((x,y) => x-y)[a.length>>1]
@@ -33,7 +35,7 @@ try {
   for (const city of values.cities.split(',')) for (const hour of values.times.split(',')) {
     const pages = await Promise.all(servers.map(async ({url}) => {
       const page = await browser.newPage({viewport:{width,height}})
-      await page.goto(`${url}/?map=${city}&proof&time=${hour}`)
+      await page.goto(`${url}/?map=${city}&proof&time=${hour}&weather=${values.weather}&level=${values.level}`)
       await page.waitForFunction(() => window.study,null,{timeout:300000})
       await page.evaluate(async () => {
         const {draw,ctx} = window.study

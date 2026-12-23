@@ -21,21 +21,23 @@ import sharp from 'sharp'
 import { cities } from '../src/map.js'
 import { TIMES } from '../src/world/time.js'
 import { serve, gpuChrome, pictureOnly } from './chrome.mjs'
+import { KINDS } from '../src/world/weather.js'
 import { difference, flicker, measure, seam } from './lib/picture.mjs'
 import { STREET, spots } from './lib/spots.mjs'
 
 const VIEWS = ['summit','fall','swing','street','close','water']
 const usage = `Usage: npm run looks [-- city ...] [--times noon,golden,night] [--views ${VIEWS}]
-  [--size 960x540] [--level 0] [--against stamp] [--label word] [--pages 6] [--build out/capture] [--port 4178]`
+  [--size 960x540] [--level 0] [--weather clear] [--against stamp] [--label word] [--pages 6] [--build out/capture] [--port 4178]`
 const {values,positionals} = parseArgs({allowPositionals:true,options:{
   times:{type:'string',default:'noon,golden,night'},views:{type:'string',default:VIEWS.join()},size:{type:'string',default:'960x540'},
-  level:{type:'string',default:'0'},against:{type:'string'},build:{type:'string',default:'out/capture'},port:{type:'string',default:'4178'},label:{type:'string'},pages:{type:'string',default:'6'},help:{type:'boolean'}}})
+  level:{type:'string',default:'0'},weather:{type:'string',default:'clear'},against:{type:'string'},build:{type:'string',default:'out/capture'},port:{type:'string',default:'4178'},label:{type:'string'},pages:{type:'string',default:'6'},help:{type:'boolean'}}})
 if (values.help) { console.log(usage); process.exit(0) }
 const names = cities.map(c => c.name)
 const chosen = positionals.length ? positionals : names
 const times = values.times.split(','), views = values.views.split(',')
 for (const name of chosen) if (!names.includes(name)) throw Error(`Unknown city ${name}: ${names.join(', ')}`)
 for (const time of times) if (!Object.hasOwn(TIMES,time) || time === 'cycle') throw Error(`Unknown hour ${time}`)
+if (!Object.hasOwn(KINDS,values.weather)) throw Error(`Unknown weather ${values.weather}`)
 for (const view of views) if (!VIEWS.includes(view)) throw Error(`Unknown view ${view}: ${VIEWS.join(', ')}`)
 if (values.label && !/^[a-z0-9-]+$/i.test(values.label)) throw Error('Invalid label')
 const [width,height] = values.size.split('x').map(Number)
@@ -132,7 +134,7 @@ async function worker() {
   page.on('pageerror',e => errors.push(e.message))
   for (let job; (job = queue.shift());) {
     const {city,time} = job
-    await page.goto(`${server.url}/?map=${city}&proof&time=${time}&level=${level}`)
+    await page.goto(`${server.url}/?map=${city}&proof&time=${time}&level=${level}&weather=${values.weather}`)
     await page.waitForFunction(() => window.study || document.querySelector('#dawn.error'),null,{timeout:300000})
     if (errors.length) throw Error(`${city}: ${errors.join('\n')}`)
     await pictureOnly(page)
@@ -164,7 +166,7 @@ try {
 const order = r => chosen.indexOf(r.city)*100+views.indexOf(r.view)*10+times.indexOf(r.time)
 rows.sort((a,b) => order(a)-order(b))
 for (const row of rows) for (const [k,v] of Object.entries(row)) if (typeof v === 'number') row[k] = +v.toFixed(3)
-await writeFile(join(dest,'report.json'),JSON.stringify({against:earlier,size:values.size,level,rows},null,1))
+await writeFile(join(dest,'report.json'),JSON.stringify({against:earlier,size:values.size,level,weather:values.weather,rows},null,1))
 
 // Each hour and view over all the cities: the mean, and the worst city.
 const mean = a => a.reduce((s,x) => s+x,0)/a.length

@@ -12,14 +12,16 @@
 //   crowd        multiplier on how far away people and traffic are animated
 //   occlusion    how many times a pixel looks round itself for the shade of
 //                the creases (render/survey.js), 0 for none
+//   bounces      steps a ray takes over wet ground for its mirror image
+//                (render/street.js), 0 for none
 //   floor        lowest render scale of this level, as a fraction of the way
 //                from full resolution (0) to the pixel floor (1)
 export const levels=[
-  {name:'full',samples:4,softShadows:true,shaftDivisor:3,detail:1,crowd:1,occlusion:10,floor:.4},
-  {name:'trim',samples:2,softShadows:true,shaftDivisor:3,detail:.85,crowd:1,occlusion:6,floor:.7},
-  {name:'lean',samples:0,softShadows:false,shaftDivisor:5,detail:.7,crowd:.8,occlusion:0,floor:1},
-  {name:'bare',samples:0,softShadows:false,shaftDivisor:6,detail:.5,crowd:.6,occlusion:0,floor:1.18},
-  {name:'press',samples:4,softShadows:true,shaftDivisor:2,detail:1.25,crowd:1.2,occlusion:16,floor:.4}
+  {name:'full',samples:4,softShadows:true,shaftDivisor:3,detail:1,crowd:1,occlusion:10,bounces:14,floor:.4},
+  {name:'trim',samples:2,softShadows:true,shaftDivisor:3,detail:.85,crowd:1,occlusion:6,bounces:0,floor:.7},
+  {name:'lean',samples:0,softShadows:false,shaftDivisor:5,detail:.7,crowd:.8,occlusion:0,bounces:0,floor:1},
+  {name:'bare',samples:0,softShadows:false,shaftDivisor:6,detail:.5,crowd:.6,occlusion:0,bounces:0,floor:1.18},
+  {name:'press',samples:4,softShadows:true,shaftDivisor:2,detail:1.25,crowd:1.2,occlusion:16,bounces:28,floor:.4}
 ]
 // The press level stands past the ladder: only the player chooses it.
 const PRESS=4

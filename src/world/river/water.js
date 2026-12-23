@@ -135,6 +135,22 @@ export const strokes = /*glsl*/`
   chop = mix(chop,.58*chop+dot(comb,vec2(.39,1.19)),flight);
 `
 
+// The water in the light of the hour: by day and at night the sky of that
+// hour lies on it, more of it the lower it is looked at, broken by the same
+// strokes. Needs skyAt (render/hour.js). The evening keeps its own paint.
+export const hourWater = /*glsl*/`
+vec3 hourWater(vec3 c,vec2 sight,float slope,float stroke,float chop,float day,float dusk,float cloud,float gain) {
+  float ofHour = gain*max(day,dusk);
+  if (ofHour<.01) return c;
+  float low = 1./(1.+3.*slope);
+  vec3 up = normalize(vec3(sight.x+.10*chop,.10+.9*slope+.22*max(0.,stroke),sight.y+.10*chop));
+  vec3 sky = skyAt(up,day,dusk,cloud);
+  vec3 deep = mix(vec3(.07,.205,.32),vec3(.07,.10,.245),dusk);
+  vec3 body = mix(deep,sky*mix(.86,1.,dusk),clamp(low*(.62+.55*stroke),0.,.9));
+  return mix(c,body,.55*ofHour);
+}
+`
+
 const vertexShader = /*glsl*/`
 varying vec3 water;
 void main() {

@@ -30,6 +30,11 @@ export const ODDS = {
   istanbul:{clear:.52, overcast:.2, rain:.16, storm:.05, fog:.07},
   dubai:{clear:.86, overcast:.06, rain:.02, storm:.02, fog:.04}
 }
+// The weather a capture is taken in: `weather` of an address, or clear.
+export function heldWeather(search = '') {
+  const asked = new URLSearchParams(search).get('weather') ?? ''
+  return Object.hasOwn(KINDS,asked) ? asked : 'clear'
+}
 const KEY = 'swing-weather'
 // Seconds a spell of weather lasts in Auto, and how fast it turns.
 export const SPELL = [150,330]

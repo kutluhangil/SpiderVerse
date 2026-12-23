@@ -1,6 +1,6 @@
 uniform float time, wind, paint, night, coverage, cutoff;
 uniform vec3 sun;
-uniform vec4 tone, grade, weather;
+uniform vec4 tone, grade, weather, glaze;
 uniform sampler2D strokeSheet;
 #ifdef MEMBRANE
 uniform sampler2D feltWeather;
@@ -234,8 +234,16 @@ void main(){
     float fres=.04+.96*pow(1.-max(0.,dot(eye,n)),5.);
     float puddle=level*smoothstep(.5,.72,b.g+.45*(s.r-.5)+.25*weather.x)*weather.x;
     lit*=1.-.3*soak;
-    lit=mix(lit,skyTone,clamp(fres*soak*.32+puddle*.6,0.,1.));
+    lit=mix(lit,skyTone,clamp(fres*soak*.32+puddle*mix(.6,.12,glaze.y),0.,1.));
     lit+=solar*pow(max(0.,dot(glance,sun)),140.)*(soak+puddle)*.9;
+    // Water runs down the walls in thin threads while it rains.
+    float upright=(1.-smoothstep(.1,.5,abs(N.y)))*glaze.x*weather.x*(1.-smoothstep(45.,90.,dist));
+    if(upright>.01){
+      vec4 thread=texture2D(strokeSheet,vec2(page.x*.83,page.y*.021+time*.05*weather.y));
+      float run=smoothstep(.56,.74,thread.g+.2*(b.r-.5));
+      lit*=1.-.24*upright*run;
+      lit+=skyTone*upright*smoothstep(.7,.82,thread.g+.2*(b.r-.5))*.35;
+    }
   }
   lit+=(base+.05)*vec3(.72,.78,1.)*weather.w*(.35+.65*openSky);
   float sunny=solid*bright;
@@ -313,6 +321,13 @@ void main(){
     west*=west;
     vec3 low=mix(mix(mix(vec3(.46,.47,.90),vec3(1.42,.60,.34),west),mix(vec3(.50,.64,.86),vec3(.98,.95,.88),west),mist.w),vec3(.15,.19,.46)+vec3(.34,.10,.05)*west,night);
     vec3 high=mix(mix(vec3(.20,.24,.58),vec3(.14,.30,.64),mist.w),vec3(.05,.07,.21),night);
+    // By day and at night the sky of that hour (render/hour.js).
+    float ofHour=glaze.x*max(mist.w,mist.y);
+    if(ofHour>.01){
+      vec3 over=skyAt(ray,mist.w,mist.y,weather.z);
+      low=mix(low,over,ofHour);
+      high=mix(high,over,ofHour);
+    }
     float steps=floor(atan(ray.x,ray.z)*7.+floor(p.y*.035)*1.7);
     float skyline=-.1+.2*fract(sin(steps*12.9898)*43758.5453);
     vec3 mirror=mix(low,high,smoothstep(.02,.62,ray.y));

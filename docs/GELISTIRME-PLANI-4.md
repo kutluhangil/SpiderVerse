@@ -2,7 +2,7 @@
 
 > Tarih: 2026-12-23. Önceki planlar: `GELISTIRME-PLANI.md` (Faz 0–7), `GELISTIRME-PLANI-2.md` (Faz 8–16), `GELISTIRME-PLANI-3.md` (Faz 17–28). Bu plan Faz 29'dan başlar.
 >
-> **Durum: Paket A (Faz 29–32), Faz 33 ve Faz 34 tamam, 2026-12-23.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
+> **Durum: Paket A (Faz 29–32) ve Faz 33–35 tamam, 2026-12-23.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
 >
 > Bu belge Claude Code'un faz faz uygulaması için yazıldı. Her faz tek başına teslim edilebilir; bir faz bitmeden sonrakine geçilmez. Bu planda her faz sonunda commit ve push yapılır (Kutluhan'ın 2026-12-23 izni); build ve testler geçtiğinde ev sunucusuna deploy sormadan yapılabilir.
 
@@ -366,6 +366,16 @@ Kabul ölçütleri: GPU farkı 1080p'de +0,1 ile +0,5 ms arası (sınır 1,2). 1
 **Kabul:** Yağmurlu Tokyo gecesinde tabelalar zeminde okunuyor. Kuru havada ek süre 0,1 ms'nin altında.
 
 **Risk:** Yüksek. Ekran uzayı yansımanın kenar hataları boya dokusuyla gizlenir; gizlenmiyorsa yalnız ışıma dokusu kullanılır.
+
+**Sonuç (2026-12-23):** Kodda; küp harita dışında hepsi yapıldı.
+- **Cam:** `skyAt` (`src/render/hour.js`) saatin göğünü verir; cam, su ve ıslak zemin buradan okur. Kulelerin camındaki karşı siluetin artık katları ve gece yanan pencereleri var.
+- **Küp harita denendi ve çıkarıldı.** Şehir binaları yalnız ana kameraya göre açılıp kapandığı için yansımada kuleler görünmüyordu, gök de yüzlerin birleştiği yerde kırılıyordu. Düzeltmek her yüz için şehri yeniden seçmeyi gerektiriyor; ekranda görünen kazanç bunu karşılamıyordu.
+- **Islak sokak:** `src/render/street.js`. Işın derinlikte yürür, bulduğunu kısa düşey fırçalarla yere çeker; ekrandan çıkan ışın göğe ve sokak ışığına düşer. Yalnız ıslakken kullanılan ayrı bir programdır, kuru havada maliyeti yoktur. `trim` ve altında eski su birikintisi boyası kalır.
+- **Su:** Nehirler öğlen ve gece o saatin göğünü taşır, altın saat aynı kaldı. Gece kıyıdaki lambalar suya kırık şeritler düşürür, kıyıda gelip giden köpük çizgisi var. Fırça yelpazesinin merkezi yanlış taraftaydı ve oyuncunun önünden geçen dikey bir dikiş bırakıyordu; düzeltildi.
+- **Yağmur:** Birikintilerde damla halkaları, cephelerde ince akıntılar.
+- Çekim build'i `?weather=rain` alır; `looks.mjs` ve `cost.mjs` için `--weather`.
+- Tokyo'da yağmurlu gecede pencere ve tabela ışıkları yerde okunuyor. Islak sokak `full` kademesinde +0,22 ms, Ultra'da +0,33 ms. Ölçümler: `docs/archive/olcumler-plan4.md`.
+- **Kuru hava ölçütü (0,1 ms) Tokyo'da tutmadı:** gece +0,46, öğle +0,17 ms; ölçülen öbür görüntüler +0,10 ms ve altında. Islak sokak kuru havada hiç çalışmıyor; fark nehir, cam ve duvar boyasından geliyor, en büyük pay nehrin.
 
 ---
 

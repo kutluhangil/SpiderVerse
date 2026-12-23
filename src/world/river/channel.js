@@ -1,11 +1,12 @@
 import { Mesh, PlaneGeometry, ShaderMaterial } from 'three'
 import { aerial } from '../../render/aerial.js'
+import { skyShader } from '../../render/hour.js'
 import { perspective } from '../blocks/distance/perspective.js'
 import { shadowCode } from '../../render/shadows.js'
 import { motion, trail } from './currents.js'
 import { reflection } from './reflection.js'
 import { harbor } from './harbor.js'
-import { cutwater, quay, ripples, strokes } from './water.js'
+import { cutwater, hourWater, quay, ripples, strokes } from './water.js'
 
 const vertexShader = /*glsl*/`
 varying vec3 water;
@@ -25,7 +26,10 @@ uniform vec3 sun;
 uniform sampler2D mirror, tide, harbor, chart;
 uniform vec4 boats[ROUTES];
 uniform vec3 buoys[MARKERS];
+uniform vec4 glaze, weather;
+${skyShader}
 ${aerial}
+${hourWater}
 ${perspective}
 ${cutwater}
 ${motion}
@@ -75,6 +79,7 @@ void main() {
   vec3 evening=mix(vec3(.194,.249,.448),vec3(.503,.478,.673),view);
   vec3 twilight=mix(vec3(.041,.098,.227),vec3(.096,.144,.298),view);
   vec3 c=mix(evening,twilight,night);
+  c=hourWater(c,sight,slope,stroke,chop,mist.w,mist.y,weather.z,glaze.z);
   float day=1.-night;
   float light=1.;
 #ifdef SOLAR_WATER

@@ -7,7 +7,8 @@
 // draw; the shore comes from a small distance field filled once from the
 // game's own water test.
 import * as T from 'three'
-import {ripples,strokes} from '../../world/river/water.js'
+import {skyShader} from '../../render/hour.js'
+import {hourWater,ripples,strokes} from '../../world/river/water.js'
 import {WATER} from './kit.js'
 import {WAKES} from './boats.js'
 
@@ -31,7 +32,10 @@ uniform sampler2D tide, shore;
 uniform vec4 field;
 uniform vec4 wakes[${WAKES}];
 uniform float uHorizonFade;
+uniform vec4 glaze,weather;
+${skyShader}
 ${air}
+${hourWater}
 float soft(float x) { return exp2(-x*x); }
 float hash(float n) { return fract(sin(n*12.9898)*43758.5453); }
 void main() {
@@ -39,9 +43,10 @@ void main() {
   float h = max(.1,cameraPosition.y-water.y);
   vec2 rel = water.xz-eye;
   // The city's river is painted in a fan round a point well off in its
-  // own water; here that point keeps its distance from the viewer, out
-  // over the Hudson side, so the strokes stay broad and level.
-  vec2 p = water.xz-eye+vec2(0.,1400.);
+  // own water; here that point keeps its distance from the viewer, so the
+  // strokes stay broad and level. The line where the fan's angle jumps
+  // runs away from the viewer, on the far side of that point.
+  vec2 p = water.xz-eye-vec2(0.,1400.);
   vec2 ray = p;
   float dist = max(.5,length(rel)), slope = h/dist;
   vec2 sight = rel/dist;
@@ -76,11 +81,12 @@ void main() {
   dusk = mix(dusk,mix(vec3(.115,.27,.42),vec3(.34,.52,.72),view),DAY);
   vec3 blue = mix(vec3(.064,.103,.255),vec3(.212,.177,.31),view);
   vec3 c = mix(dusk,blue,night);
+  c = hourWater(c,sight,slope,stroke,chop,DAY,mist.y,weather.z,glaze.z);
   c += mix(vec3(.416,.112,-.068),vec3(.16,.15,.12),DAY)*glow*mix(.6,1.,view);
   c += vec3(.163,.146,.122)*(1.-.49*night)*stroke*brush;
   c += vec3(.106,.103,.115)*smoothstep(.32,.57,stroke+.41*mix(thin.x,comb.y,flight))*(1.-.55*night)*brush;
   // The shore's reflection: the city dark in the water near it, broken by
-  // the tide, with lamps drawn out toward the viewer.
+  // the tide, with lamps drawn out toward the viewer in the evening.
   float near = 1.-smoothstep(10.,90.+60.*slope,bank+18.*chop);
   c *= 1.-.42*near;
   vec2 side = vec2(-sight.y,sight.x);
@@ -88,7 +94,33 @@ void main() {
   float lane = floor(column/5.3);
   float lamp = step(.8,hash(lane))*soft((fract(column/5.3)-.5)*4.);
   vec3 tint = hash(lane+.37) < .7 ? vec3(1.,.62,.32) : vec3(.95,.55,.8);
-  c += tint*lamp*near*(1.-smoothstep(20.,120.,bank))*(.18+.6*night)*max(.1,.8+1.6*stroke);
+  c += tint*lamp*near*(1.-smoothstep(20.,120.,bank))*(.18+.6*night)*max(.1,.8+1.6*stroke)*(1.-glaze.z*max(DAY,mist.y));
+  // At night the lamps of the bank ahead stand in the water as long broken
+  // strokes. The shore's distance field leads from here to the bank along
+  // the line of sight; each lamp keeps its place on it.
+  // From high up no lamp of a bank this far off reaches here.
+  float lit = glaze.z*mist.y*(1.-smoothstep(900.,2200.,dist))*step(bank/(bank+dist)*(h+8.),28.8);
+  if (lit > .01) {
+    vec2 at = water.xz;
+    float gone = 0., stride = bank;
+    for (int i = 0; i < 5 && stride > 3.; i++) {
+      gone += stride;
+      at = water.xz+sight*gone;
+      stride = texture2D(shore,(at-field.xy)/field.zw).r*240.;
+    }
+    // A lamp eight metres up shows as far out as the eye is high over it,
+    // and its stroke runs on toward the viewer from there.
+    float away = gone/max(1.,gone+dist)*(h+8.)/8.;
+    float reach = (1.-smoothstep(1.,3.6,away))*(1.-smoothstep(3.,12.,stride));
+    if (reach > .01) {
+      float berth = (sight.y*sight.y > .5 ? at.x : at.y)+chop*(1.5+.012*(gone+dist));
+      float post = floor(berth/26.), own = hash(post+3.1);
+      float wide = (1.1+.0042*(gone+dist))*(.7+.6*hash(post+7.7));
+      float stand = step(.3,own)*soft(((fract(berth/26.)-.5)*26.)/wide);
+      vec3 hue = own < .84 ? vec3(1.,.66,.34) : own < .92 ? vec3(.45,.85,1.) : vec3(1.,.36,.55);
+      c += hue*stand*reach*smoothstep(-.25,.3,stroke+.35*b.y)*.8*lit;
+    }
+  }
   // The mirrored waterfront (mirror.js), within a kilometre and a half as
   // on the old river, read where this point is drawn and
   // broken into short strokes that stay put on the surface; toward the
@@ -103,6 +135,10 @@ void main() {
   // Where the water slaps the bulkheads.
   float lip = soft(bank/2.2)*smoothstep(-.2,.3,stroke+.4*chop);
   c = mix(c,mix(vec3(.86,.72,.74),vec3(.36,.38,.6),night),.55*lip*(1.-smoothstep(300.,900.,dist)));
+  // Foam left by the last wave: a torn line that comes and goes off the bank.
+  float swash = 5.5+3.2*sin(time*.42+dot(water.xz,side)*.021)+5.*chop;
+  float torn = soft((bank-swash)/1.5)*smoothstep(-.05,.4,stroke+.5*b.x)*(1.-smoothstep(160.,620.,dist));
+  c = mix(c,mix(vec3(.90,.88,.88),vec3(.40,.44,.66),night),.5*glaze.z*torn);
   // Unbroken underwash, broken paint, then a few pale hot flecks.
   float shine = (1.-night)*path*(.33+.67*view)*(1.-.6*near);
   float flare = angle+.067*chop;
@@ -198,6 +234,7 @@ export function river(ctx,air,bounds,{margin=7000,cell=16,add=true,wakes,glass,h
   const material = new T.ShaderMaterial({
     name:'Island rivers',vertexShader,fragmentShader:fragment(air),
     uniforms:{sun:u.sun,night:u.night,paint:u.paint,time:u.time,...u.mist ? {mist:u.mist,horizon:u.horizon} : {},
+      ...u.glaze ? {glaze:u.glaze,weather:u.weather} : {},
       tide:{value:ripples()},shore:{value:blank},field:{value:field},
       mirror:{value:glass ?? clear},uHorizonFade:{value:horizonFade ? 1 : 0},
       wakes:wakes ?? {value:Array.from({length:WAKES},() => new T.Vector4())}}

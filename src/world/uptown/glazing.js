@@ -23,12 +23,12 @@ export const glazing = /* glsl */`
   float stain=(water.r+water.g-1.)*.23+(s.g-.5)*.137;
   float age=vFamily.y/30., deco=vFamily.x/16.;
   vec4 brush=texture2D(strokeSheet,page*vec2(.26,.028)+deco);
-  float weather=smoothstep(.34,.61,brush.g+.3*(water.a-.5));
+  float worn=smoothstep(.34,.61,brush.g+.3*(water.a-.5));
   float pigment=.5+paint*.5;
   float dusk=.32+.68*(1.-night);
   float chalk=(s.b-.5)*.15+(b.r-.5)*.082;
   // Brush-wide tide marks and the cooler damp base of a building.
-  lit*=1.+paint*(stain+chalk*.72+(weather-.46)*.147);
+  lit*=1.+paint*(stain+chalk*.72+(worn-.46)*.147);
   lit+=paint*stain*vec3(.16,.035,-.10);
   lit*=.68+.32*smoothstep(.01,.73,verge.y+.14*stain);
   lit*=.73+.27*smoothstep(0.,2.,wallUV.y);
@@ -180,7 +180,7 @@ export const glazing = /* glsl */`
     float runnel=smoothstep(.44,.67,brush.g+.07*(b.g-.5)-.17*edge.y);
     float scar=smoothstep(.62,.72,w.g+.25*(water.b-.5));
     if(masonry||fluted||style==5){
-      float streak=ends*max(.0,-loc.y)*.8+max(.0,.4-weather);
+      float streak=ends*max(.0,-loc.y)*.8+max(.0,.4-worn);
       lit*=1.+summer*((runnel-.5)*.16+scar*.21-.4*streak);
       lit+=vec3(.047,.036,.02)*scar*accent*summer;
       if(masonry&&age>.49) {
@@ -208,17 +208,31 @@ export const glazing = /* glsl */`
     vec3 overcast=mix(vec3(.095,.135,.28),vec3(.48,.49,.78),shine);
     overcast=mix(overcast,vec3(.98,.43,.32),west*west*.73);
     overcast+=vec3(.87,.46,.31)*glare+vec3(1.47,.793,.42)*streak;
+    // A clear day has its own sky; the evening's is painted above.
+    if(glaze.x*mist.w>.01)overcast=mix(overcast,skyAt(ray,mist.w,mist.y,weather.z),.85*glaze.x*mist.w);
     vec3 metal=mix(vec3(1.),vTint*1.03+vec3(.49,.54,.52),clear*.91);
     overcast*=metal;
     vec3 nearSky=mix(vec3(.092,.075,.176),vec3(.22,.214,.39),reflection);
     // Broad lozenges of a different value on each curtain wall, as if
     // the long lines had been inked by hand on separate cel layers.
     nearSky*=metal*(.84+.23*temper.b);
+    // The skyline in the glass has floors and windows of its own, some of
+    // them lit after dark, for as long as they are wide enough to be drawn.
+    if(glaze.x*(1.-sky)>.01){
+      vec2 far=vec2(avenue,street.y)*vec2(.31,.27);
+      float fine=max(fwidth(far.x),fwidth(far.y));
+      float drawn=glaze.x*(1.-sky)*(1.-smoothstep(.22,.6,fine));
+      vec2 own=floor(far),gap=abs(far-own-.5);
+      float pane=(1.-smoothstep(.27-fine,.27+fine,gap.x))*(1.-smoothstep(.30-fine,.30+fine,gap.y));
+      float awake=step(.62,apartment(own+vec2(7.,3.)).x);
+      nearSky*=1.+drawn*(pane-.45)*mix(.34,-.3,night);
+      nearSky+=drawn*pane*awake*mix(vec3(.05,.035,.02),vec3(1.5,.86,.36),mist.y);
+    }
     vec3 city=mix(nearSky,overcast,sky);
     city*=.73+.24*temper.b+.138*climate+.087*accent;
     city+=clear*flare*vec3(.066,.058,.098);
     city+=vec3(.126,.034,-.042)*(bay-.44)*clear;
-    city+=vec3(.094,.044,.026)*(weather-.5)*paint;
+    city+=vec3(.094,.044,.026)*(worn-.5)*paint;
     city=mix(city,city*vec3(.18,.29,.65),night);
     float silver=clamp(.157+.387*clear+.22*rim+.15*(temper.b-.5),.064,.79);
     silver=clamp(silver+vCoat.a,.05,.81)*(1.-.54*warm);
@@ -229,7 +243,7 @@ export const glazing = /* glsl */`
       // A broken diagonal catches only on uninterrupted ribbons of glass.
       // The reflected edge moves with the viewer. The rain stays fixed.
       float rayline=fract((avenue*.017+street.y*.033)*.48-.27*deco);
-      float sha=smoothstep(.36,.49,rayline+.046*weather);
+      float sha=smoothstep(.36,.49,rayline+.046*worn);
       float glint=sha*(1.-smoothstep(.516,.683,rayline));
       vec3 flash=vec3(.065,.122,.207)*(.2+.8*sky)*dusk;
       glassColor+=flash*glint*(.41+accent)*(.51+.62*paint);

@@ -306,3 +306,13 @@ test('the city style never prints over what is played',async()=>{
   assert.match(finish,/#if CITY_SIGN>0\n\s*work=citySign\(work,p,z,glint,form\.xyz\);\n#endif/)
   for(let n=1;n<=8;n++)assert.match(sign,new RegExp('CITY_SIGN=='+n))
 })
+
+test('the wet street, the rivers and the glass cost nothing at a gain of nought',async()=>{
+  const {streetCode}=await import('../src/render/street.js')
+  const {hourWater}=await import('../src/world/river/water.js')
+  // Dry weather, a level without rays and Off all leave before the first ray.
+  assert.match(streetCode,/if\(weather\.x\*glaze\.y<\.01\|\|z>190\.\)return col;/)
+  assert.match(hourWater,/if \(ofHour<\.01\) return c;/)
+  // The runner is never painted over with the street's mirror.
+  assert.match(streetCode,/level=.*\(1\.-actorMask\)/)
+})

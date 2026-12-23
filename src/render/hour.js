@@ -42,9 +42,26 @@ export function setHorizon(uniform,...hour) {
 // skyFoot(az): the horizon in the direction az, whose length on the ground
 // is 1. Needs `sun`.
 export const horizonShader = /* glsl */`
+#ifndef SKY_FOOT
+#define SKY_FOOT
 uniform vec4 horizon[2];
 vec3 skyFoot(vec2 az){
   return mix(horizon[1].rgb,horizon[0].rgb,smoothstep(-.35,.95,dot(az,normalize(sun.xz))));
+}
+#endif
+`
+
+// skyAt(ray,day,dusk,overcast): the open sky in the direction of a ray, as
+// a pane or a puddle gives it back: the painted sky without its clouds.
+export const skyShader = horizonShader+/* glsl */`
+vec3 skyAt(vec3 ray,float day,float dusk,float overcast){
+  vec2 az=ray.xz*inversesqrt(dot(ray.xz,ray.xz)+.0001);
+  vec3 high=mix(mix(vec3(.20,.24,.58),vec3(.13,.32,.76),day),vec3(.03,.065,.20),dusk);
+  vec3 c=mix(skyFoot(az),high,smoothstep(-.02,.62,ray.y));
+  float near=max(0.,dot(ray,sun));
+  c+=vec3(1.,.82,.58)*(.35*pow(near,14.)+.9*pow(near,160.))*(1.-dusk)*(1.-overcast);
+  float deck=dot(c,vec3(.3,.59,.11));
+  return mix(c,deck*vec3(.93,.96,1.04)*(1.-.3*overcast),.85*overcast);
 }
 `
 

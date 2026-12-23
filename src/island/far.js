@@ -1,5 +1,5 @@
 // The far tier: every building on the island as a painted block, in the
-// palette and window ink of the old map's deep skyline (see farLook.js).
+// palette and window ink of the old map's deep skyline.
 // Runs in the workers: plain arrays in, BufferGeometry out, nothing from
 // the page.
 import {BufferAttribute,BufferGeometry,DataUtils,Float16BufferAttribute,ShapeUtils,Vector2} from 'three'

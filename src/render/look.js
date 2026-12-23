@@ -18,13 +18,15 @@ const {smoothstep,clamp}=MathUtils
 //   curve   the hue kept in bright light, navy for pure blue (render/tone.js)
 //   windows rooms burning at night  streets  pools of the street lamps
 //   uplight landmarks lit from the foot  skyglow  the city's light on the sky (render/night.js)
+//   roofs   what lies and stands on the roofs   yards  lots on the open ground
+//   blanks  storeys and old windows on bare walls (island/look/)   depth  rooms seen as boxes
 // The tone groups and the layered air are off at every level: they lift
 // the shade into a pale violet and veil the far city, and the evening
 // loses its dark canyons and its contrast. look.set() can still raise them.
 export const levels=[
-  {screen:0,hatch:0,ink:.6,plates:.7,ghost:0,group:0,rim:.6,glass:1,rooms:1,layers:0,glow:0,flourish:0,curve:1,windows:1,streets:1,uplight:0,skyglow:1},
-  {screen:.8,hatch:.8,ink:1,plates:1,ghost:.7,group:0,rim:1,glass:1,rooms:1,layers:0,glow:.7,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1},
-  {screen:1,hatch:1,ink:1,plates:1,ghost:1,group:0,rim:1,glass:1,rooms:1,layers:0,glow:1,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1}
+  {screen:0,hatch:0,ink:.6,plates:.7,ghost:0,group:0,rim:.6,glass:1,rooms:1,layers:0,glow:0,flourish:0,curve:1,windows:1,streets:1,uplight:0,skyglow:1,roofs:1,yards:1,blanks:1,depth:0},
+  {screen:.8,hatch:.8,ink:1,plates:1,ghost:.7,group:0,rim:1,glass:1,rooms:1,layers:0,glow:.7,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1},
+  {screen:1,hatch:1,ink:1,plates:1,ghost:1,group:0,rim:1,glass:1,rooms:1,layers:0,glow:1,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1}
 ]
 // Distance between dots as a fraction of the picture height, measured
 // through the game's own lens. A wider view or the rush of a dive does
@@ -49,6 +51,9 @@ export function look(ctx){
   const develop=u.develop={value:new Vector4()}
   // The gains of the lit night and the colour of the city's lamps.
   const lamps=u.lamps={value:[new Vector4(),new Vector4(...AMBER,1)]}
+  // The gains of what the city's bare surfaces are dressed in (island/look/
+  // roofs.js, yards.js, blanks.js) and of the rooms' depth (uptown/glazing.js).
+  const fittings=u.fittings={value:new Vector4()}
   const beacons=u.beacons={value:Array.from({length:BEACONS},()=>new Vector4())}
   // A city's own print: technique gain, paper gain, a slow clock, a paper step.
   const signature=u.signature={value:new Vector4()}
@@ -187,6 +192,7 @@ export function look(ctx){
     extra.value.set(calm?0:gain.flourish*paint,0,0,0)
     develop.value.set(g('curve')*paint,1-Math.max(u.day?.value??0,u.dusk?.value??0),0,0)
     lamps.value[0].set(g('windows'),g('streets'),g('uplight'),g('skyglow')).multiplyScalar(paint)
+    fittings.value.set(g('roofs'),g('yards'),g('blanks'),g('depth')).multiplyScalar(paint)
     // The print arrives with the city, and on the lightest print level
     // only its paper stays. Comic dots scale both, and Off takes both away.
     since??=t

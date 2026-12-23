@@ -33,7 +33,7 @@ function defaultOuterPolys([x0, z0, x1, z1], pad, open = {}) {
   return polys
 }
 
-export async function mountBackdrop({ ctx, api, index, path, cityConfig, profile, air }) {
+export async function mountBackdrop({ ctx, api, index, path, cityConfig, profile }) {
   const opts = cityConfig?.backdrop || {}
   const pad = opts.pad ?? 5200
   let polys = null
@@ -72,8 +72,7 @@ export async function mountBackdrop({ ctx, api, index, path, cityConfig, profile
   }
   const g = groundLayer.geometry()
   if (g) {
-    const mat = ctx.material({ name: 'Backdrop · ground', aerial: air })
-    const m = new Mesh(g, mat)
+    const m = new Mesh(g, api.materials.ground)
     m.name = 'Island far · backdrop ground'
     m.castShadow = false
     m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false
@@ -86,6 +85,7 @@ export async function mountBackdrop({ ctx, api, index, path, cityConfig, profile
   const seed = (cityConfig?.id || 'w').split('').reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 17) >>> 0
   api.build({
     kind: 'backdrop',
+    low: !!ctx.low,
     cell: api.far.cell,
     inner: index.bounds,
     polys,

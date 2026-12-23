@@ -22,6 +22,7 @@ import {buildWater} from './water/walk.js'
 import {blockEngine,sheetLayer} from './facade/blocks.js'
 import {REACH,LOW} from './facade/kit.js'
 import {kerbDistance} from './dress/facades.js'
+import {roofLayer,plotRoof} from './look/roofs.js'
 
 // Whether a face at x, z looking out along nx, nz fronts one of the
 // tile's streets (for buildings outside the plan's traced blocks), or
@@ -149,7 +150,8 @@ function triangulate(rings) {
   return ShapeUtils.triangulateShape(contour,holes)
 }
 
-// A flat face at height y over the rings (outline first), facing up.
+// A flat face at height y over the rings (outline first), facing up. A
+// style with a seed dresses it as a roof, in a layer that draws them.
 export function lid(layer,rings,y,style) {
   const points = rings.flatMap(r => Array.from(r))
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity
@@ -163,6 +165,7 @@ export function lid(layer,rings,y,style) {
   for (let i = 0; i < points.length; i += 2)
     list.push(points[i],y,points[i+1],(points[i]-x0)/Math.max(1,x1-x0),(points[i+1]-z0)/Math.max(1,z1-z0))
   const base = layer.points(list,[0,1,0],style)
+  if (layer.more?.plot) plotRoof(layer,rings[0],style.seed,base)
   for (const [a,b,c] of faces) {
     // Facing up: counter-clockwise from above in x,z means a negative cross.
     const ax = points[2*a], az = points[2*a+1]
@@ -357,14 +360,14 @@ function building(L,shapes,b,band,city,engine) {
       solids(shapes,t.rings,k ? y0 : WATER,t.top)
       y0 = t.top
       // A roof the engine draws keeps the lid only for the wide shadow map.
-      const top = lid(roofs?.[k] ? scratch : L.decks,t.rings,t.top,{color:st.roof,kind:st.roofKind})
+      const top = lid(roofs?.[k] ? scratch : L.decks,t.rings,t.top,{color:st.roof,kind:st.roofKind,seed:st.seed})
       L.shade?.lid(top,t.top)
       continue
     }
     const last = k === tiers.length-1
     for (const [r,ring] of t.rings.entries()) walls(L.walls,ring,t.edges?.[r],y0,t.top,st,st.windows)
     if (L.shade) for (const ring of t.rings) L.shade.walls(ring,y0,t.top)
-    L.shade?.lid(lid(L.decks,t.rings,t.top,{color:st.roof,kind:st.roofKind}),t.top)
+    L.shade?.lid(lid(L.decks,t.rings,t.top,{color:st.roof,kind:st.roofKind,seed:st.seed}),t.top)
     if (st.cornice && (last || k === 0)) crown(L.solid,t.rings[0],t.edges?.[0],t.top,st)
     if (st.parapet && last) parapet(L.solid,t.rings[0],t.edges?.[0],t.top,.95,st)
     solids(shapes,t.rings,k ? y0 : WATER,t.top)
@@ -417,7 +420,7 @@ export function buildTile(t,bands,{parks = [],low = false,plain = false,detail =
   const engineLayers = []
   // Only the layers to add to a tile that stands already.
   const added = detail === 'mid' || detail === 'fine'
-  const L = {walls:new Layer({bay:4,house:4,coat:4,family:2}),decks:new Layer(),solid:new Layer(),shade:added ? null : new Shell()}
+  const L = {walls:new Layer({bay:4,house:4,coat:4,family:2}),decks:new Layer(roofLayer()),solid:new Layer(),shade:added ? null : new Shell()}
   const shapes = []
   const tiers = detail === 'base' ? ['coarse','wide'] : detail === 'mid' ? ['mid'] : detail === 'fine' ? ['near','close'] : undefined
   const city = plain ? null : facades({low,walls:L.walls,tiers})

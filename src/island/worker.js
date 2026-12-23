@@ -21,6 +21,7 @@ import {planIndex} from './facade/blocks.js'
 import {byTile} from './road/page.js'
 import {waterfront} from './water/walk.js'
 import {configureCity,cityProfile} from './theme.js'
+import {dressRoofs} from './look/roofs.js'
 
 async function bytes(url) {
   const response = await fetch(url)
@@ -88,6 +89,7 @@ function send(id,result,extra={}) {
 self.onmessage = async ({data}) => {
   const {id,kind} = data, began = performance.now()
   if (data.city !== undefined) configureCity(data.city)
+  if (data.low !== undefined) dressRoofs(!data.low)
   try {
     if (kind === 'tile') {
       const tile = decodeTile(await bytes(data.url))

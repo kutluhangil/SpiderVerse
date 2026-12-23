@@ -2,9 +2,9 @@
 
 > Tarih: 2026-12-23. Önceki planlar: `GELISTIRME-PLANI.md` (Faz 0–7), `GELISTIRME-PLANI-2.md` (Faz 8–16), `GELISTIRME-PLANI-3.md` (Faz 17–28). Bu plan Faz 29'dan başlar.
 >
-> **Durum: Paket A (Faz 29–32) tamam, 2026-12-23.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi. Gördüğü eksikler henüz listelenmedi; Paket B'den (Faz 33) önce sorulacak. Ölçümler: `docs/archive/olcumler-plan4.md`.
+> **Durum: Paket A (Faz 29–32) ve Faz 33 tamam, 2026-12-23.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
 >
-> Bu belge Claude Code'un faz faz uygulaması için yazıldı. Her faz tek başına teslim edilebilir; bir faz bitmeden sonrakine geçilmez. Commit ve push yalnız Kutluhan açıkça istediğinde yapılır; build ve testler geçtiğinde ev sunucusuna deploy sormadan yapılabilir.
+> Bu belge Claude Code'un faz faz uygulaması için yazıldı. Her faz tek başına teslim edilebilir; bir faz bitmeden sonrakine geçilmez. Bu planda her faz sonunda commit ve push yapılır (Kutluhan'ın 2026-12-23 izni); build ve testler geçtiğinde ev sunucusuna deploy sormadan yapılabilir.
 
 ---
 
@@ -66,11 +66,11 @@ En çarpıcı satır sonuncu sütun: **gece karelerinin hiçbirinde sıcak ış�
 | # | Görülen | Neden | Güven | Faz |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Öğle vakti ufukta turuncu ya da pembe bant, gökyüzüyle arasında cetvelle çizilmiş gibi bir kenar; gece aynı yerde koyu levha | `src/island/index.js` içindeki `worldAir`, 4,2 km'den sonra ufku sabit gün batımı renklerine boyuyor ve `mist.w` (gündüz miktarı) değerini okumuyor | Kesin | 30 |
-| 2 | Öğle ile altın saatte binalar neredeyse aynı renkte | `u.day` yalnız `look.js`, `aerial.js`, `wash.frag`, `sky.js`, `finish.frag` ve `play.js` içinde var. Uzak şehir (`farLook.js`), nehir (`river.js`) ve karakter (`player/layers.js`) öğleni hiç bilmiyor. `farLook.js` öğlen de gül rengi mesafe tonu ve turuncu kenar ışığı ekliyor | Kesin | 30 |
+| 2 | Öğle ile altın saatte binalar neredeyse aynı renkte | `u.day` yalnız `look.js`, `aerial.js`, `wash.frag`, `sky.js`, `finish.frag` ve `play.js` içinde var. Nehir (`river.js`) ve karakter (`player/layers.js`) öğleni hiç bilmiyor. (Düzeltme: burada adı geçen `farLook.js` hiçbir yerde kullanılmayan ölü koddu; Faz 33'te silindi) | Kesin | 30 |
 | 3 | Gölgeler her saatte aynı yöne ve aynı uzunlukta düşüyor | Gölgeler sabit bir güneşten pişiriliyor (`u.shadowSun`; adada 42°) | Kesin | 30 |
 | 4 | Öğle göğü yukarıda mavi, ama ufka yakın geniş bir alanda beyaz-gri. Teras görüntüsü yalnız bu kısmı gösterdiği için gök renksiz duruyor | `sky.js` gündüz karışımı `smoothstep(-.02,.42,height)` ile çok yavaş maviye dönüyor | Kesin | 30 |
 | 5 | Gece şehir ışıksız ve tek renk | Dünya şehirlerinde sokak lambaları yüzey ışığı (`ctx.light`) üretmiyor; `look/lights.js` bunu geceyi soldurduğu için bilerek kapatmış. Yakın yüzeyler de en çok 6 lamba görüyor (`wash.frag`, `lantern[6]`) | Kesin | 32 |
-| 6 | Uzak binalarda yanan pencere çok az | `farLook.js` oda kümelerinin yalnız yaklaşık %7–13'ünü yakıyor ve bunu 4 km'ye doğru %40'a kısıyor; 1,5–2,6 km'den sonra pencere dokusu tamamen kalkıyor | Kesin | 32 |
+| 6 | Uzak binalarda yanan pencere çok az | Uzak binalar yakınla aynı cephe shader'ını kullanıyor (`uptown/glazing.js`); orada yanan oda sayısı az ve uzakta tek renge iniyor. (Düzeltme: ilk teşhisteki `farLook.js` ölü koddu) | Kesin | 32 |
 | 7 | Gece doymuş saf mavi yüzeyler (Tokyo, Dubai pencere çerçeveleri) | `finish.frag` içindeki `filmic` omuzu her kanalı ayrı sıkıştırıyor, renk doygunluğu için sınır yok. Tokyo'da cel bantları bunu büyütüyor | Kısmen: eğri kesin, mavinin asıl kaynağı Faz 31'in ilk adımında ayrıştırılacak | 31 |
 | 8 | Tokyo'da bant kenarlarında kumlanma | `sign.frag` son parlaklığa sert `step` uyguluyor; parlaklık zaten doku ve nokta gürültüsü taşıyor | Kesin | 31 |
 | 9 | Öğlen patlayan çatılar (Dubai), gece bembeyaz yanan anten (Chicago) | Açık malzemede parlaklık sınırı yok; anten ışığı saate göre kısılmıyor | Olası | 31 |
@@ -211,7 +211,7 @@ Plan 3'ün 3. bölümündeki kuralların tamamı geçerlidir. Bu plana özel ekl
 1. `src/render/hour.js`: tek GLSL parçası ve tek palet tablosu. İşlevler: `skyAt(yön)`, `sunTint()`, `fillTint()`, `farTint(yön)`. Girdi: `day`, `dusk`, `night`, `weather`. Dört durak: sabah, öğle, altın saat, gece.
 2. `worldAir` ufku kendi sabit renkleri yerine `skyAt` ile alır. Uzak şehir ve gök aynı işlevi okuduğu için dikiş tanımı gereği kapanır.
 3. `sky.js`: gündüz mavisi ufka daha yakın başlar; en alttaki ince bant sıcak beyaz kalır.
-4. `farLook.js`: gül rengi mesafe tonu ve turuncu kenar ışığı `farTint` ve `sunTint` ile değişir.
+4. ~~`farLook.js`~~: dosya kullanılmıyordu, Faz 33'te silindi. Uzak şehrin rengi ortak shader'daki değişikliklerden geliyor.
 5. `river.js` ve `player/layers.js` güneş rengini aynı yerden alır.
 6. **Gölge yönü.** Önce ölçülür: gölge haritalarını yeniden pişirmenin süresi kaydedilir. Sonra gölge yönü üç durağa bağlanır (sabah, öğle, akşam) ve yalnız zaten yapılacak pişirme sırasında değişir. Pişirme kare süresini 4 ms'den fazla uzatıyorsa bu madde bırakılır; öğlende gölge yalnız kısalmış gibi açılır.
 7. `CITY_LOOKS` şehir başına küçük palet kaymasını yeni tabloya taşır.
@@ -264,7 +264,7 @@ Plan 3'ün 3. bölümündeki kuralların tamamı geçerlidir. Bu plana özel ekl
 **Neden:** Gece karelerinde sıcak ışık alanı %0,01–0,33. Plandaki en büyük görsel sıçrama burada.
 
 **Yapılacaklar:**
-1. **Yanan pencereler:** `farLook.js` ve yakın cephelerde yanma oranı bina türüne göre ayarlanır: ofis katları blok blok, konutlar dağınık. Hedef %25–40. Renkler kehribar, sıcak beyaz ve seyrek soğuk tonlardan gelir. 1,5 km ötesinde pencere yerine kat başına ortalama ışık çizilir, böylece titremez.
+1. **Yanan pencereler:** Cephelerde (yakın ve uzak aynı shader) yanma oranı bina türüne göre ayarlanır: ofis katları blok blok, konutlar dağınık. Hedef %25–40. Renkler kehribar, sıcak beyaz ve seyrek soğuk tonlardan gelir. 1,5 km ötesinde pencere yerine kat başına ortalama ışık çizilir, böylece titremez.
 2. **Sokak ışıması:** şehir başına sokak ağından küçük bir ışıma dokusu üretilir (512×512, tek kanal, işçi iş parçacığında). Uzak zemin ve bina etekleri bunu okur; yukarıdan bakınca caddeler ışıklı damarlar gibi görünür.
 3. **Yakın lambalar:** 6 lamba sınırı kalkar. Lambalar bir veri dokusuna ve 16 m'lik ızgaraya yazılır; her piksel kendi hücresindeki en çok 4 lambayı okur. Lamba havuzları zemini soldurmasın diye toplam ışık sınırlanır. Önceki denemede sorun tam buydu.
 4. **Simge yapılar:** şehir başına yakalanan yapılar alttan ışıklandırılır (`src/cities/landmarks/`). Işık yalnız sahte ışık terimidir, gerçek ışık kaynağı değildir.
@@ -302,7 +302,7 @@ Kabul ölçütleri:
 **Yapılacaklar:**
 1. **Çatılar:** su deposu, klima, merdiven kulesi, çatı ışıklığı, teras ve bahçe. Yakında örneklenmiş geometri, orta mesafede desen dokusu. Şehir temasına göre seçilir: İstanbul kiremit ve çanak, Paris çinko mansart, Dubai düz teras.
 2. **Boş duvarlar:** 12 m'den geniş penceresiz yüzeylere kat çizgisi, derz, sağır pencere, boyalı eski reklam izi gibi ayrıntılar eklenir. Yazılar özgün ve kurmacadır; gerçek marka yok.
-3. **Uzak kademe cephesi:** `farLook.js` kat ve pencere aralığını bina yüksekliğine göre çizer; mesafeyle birlikte ortalama renge geçer.
+3. **Uzak kademe cephesi:** cephe shader'ı kat ve pencere aralığını bina yüksekliğine göre çizer; mesafeyle birlikte ortalama renge geçer.
 4. **Oda içleri:** yakın pencerelerde interior mapping: arka duvar, tavan, zemin ve bir perde ya da mobilya düzlemi. 60 m ötesinde bugünkü kart görüntüsüne döner.
 5. **Seyrek şehirler:** önce doğrulanır: Dubai ve İstanbul'da boşluk veri eksikliğinden mi, uzak kademenin ayıklamasından mı? Veri eksikse zemin levhası yol, otopark, kum ve yeşil alan desenleriyle doldurulur. Gerçek haritaya uydurma bina eklenmez.
 6. **Kademe geçişi:** yakın ve uzak bina değişimi ani olmaz, nokta desenli kısa geçiş kullanılır.
@@ -312,6 +312,16 @@ Kabul ölçütleri:
 **Kabul:** Teras karelerinde 300 m–1,5 km arasında düz renkli büyük duvar kalmıyor. Manhattan, İstanbul ve Tokyo'da 1% low ≥ 55 FPS.
 
 **Risk:** Yüksek. En çok performans harcayan faz. Çatı ve cephe ayrı teslim edilir.
+
+**Sonuç (2026-12-23):** Kodda. Ayrıntılar geometriyle değil, yüzeyin kendi shader'ında çiziliyor; bu yüzden yeni üçgen ve çizim çağrısı yok, yakın ve uzak bina aynı çatıyı giyiyor.
+- **Çatılar** (`src/island/look/roofs.js`): her çatı kendi ölçüsünü, yönünü ve tohumunu taşıyor. Zift, çakıl, membran, karo ya da yeşil örtü; korkuluk ve gölgesi, klima, ışıklık, güneş paneli, teras, havuz ve yüksek kulelerde iniş pisti. Karışım şehre göre değişiyor: İstanbul, Berlin, Amsterdam, Londra kiremit ya da arduvaz kırma çatı, Paris çinko, Dubai açık teras.
+- **Zemin** (`yards.js`): 11. kusurun nedeni veri seyrekliği. Boş zemin taş, çakıl, bahçe, kum ve araç dolu otopark parselleriyle boyanıyor. Bina eklenmedi.
+- **Boş duvarlar** (`blanks.js`): kat çizgisi, derz, örülmüş pencere ve tuğla duvarların bir kısmında yazısız eski reklam lekesi. Simge yapıların uzaktan görünen düz cam gövdeleri de kat, pencere ve gece odası alıyor.
+- **Oda içleri** (`uptown/glazing.js`): 60 m içinde resim sığ bir kutunun arkasında duruyor; yan duvar, tavan ve zemin ayrı tonda.
+- **Kademe geçişi yapılmadı.** Yakın ayrıntı katmanları zaten piksel piksel bitiyor (`perf/fade.js`); bütün duvarlara `discard` eklemek Apple ve mobil kartlarda erken derinlik elemesini kapatırdı.
+- **Telefon:** yalnız boş duvarlar açık. Çatı ve zemin boyası kapalı ve çatı verisi hiç üretilmiyor. Masaüstünde bu veri 12–14 MB.
+
+Kabul ölçütleri: GPU farkı 1080p'de +0,1 ile +0,5 ms arası (sınır 1,2). 1% low üç şehirde 59,5 FPS. Manhattan gece sallanmada karanlık alan %22'den %25'e çıktı; koyu çatılar gece açılarak sınırlandı.
 
 ---
 

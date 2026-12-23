@@ -198,6 +198,7 @@ Ayrıntı ve ölçümler planın her fazının "Sonuç" paragrafında ve `docs/a
 - **Faz 31, renk eğrisi:** `src/render/tone.js`. Parlak renkler tonunu korur, saf mavi laciverde döner; altın saatte daha hafif çalışır.
 - **Faz 32, ışıklı gece:**
   - `src/render/night.js`: pencereler, sokak ışığı, şehir parıltısı ve simge yapı ışığı. Zamana bağlı terim yok, bu yüzden titremez.
+  - `src/island/look/roofs.js`, `yards.js`, `blanks.js`: çatıların, boş zeminin ve penceresiz duvarların boyası. Kazançları `look.js` içindeki `roofs`, `yards`, `blanks`; odaların derinliği `depth`. Telefonda yalnız `blanks` açık.
   - `ROADWAY` tanımı yalnız yol malzemesinde açık; lamba havuzları yalnız orada çizilir.
   - Şehir başına lamba ve hava rengi `src/cities/looks.js` içinde.
 

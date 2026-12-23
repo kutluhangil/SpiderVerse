@@ -39,6 +39,7 @@ import {trades} from './shoplights.js'
 import {crownSite} from './crowns.js'
 import {tier} from './kit.js'
 import {into} from './index.js'
+import {plotRoof} from '../look/roofs.js'
 
 // The families the engine draws; the uptown adapter (index.js) keeps the
 // setback, modern and supertall towers, the civic and housing blocks.
@@ -303,17 +304,22 @@ export function blockEngine({walls,direct,tiers,reach,plan = null,streetAt = () 
       // The roofs the engine fans out, but for those the island lids.
       const keep = [], masses = out.blocks.flatMap(p => p.masses)
       const sections = out.layers.decks?.sections ?? []
-      if (sections.length === masses.length) sections.forEach((s,i) => { if (!masses[i].lidded) keep.push(s) })
+      if (sections.length === masses.length) sections.forEach((s,i) => { if (!masses[i].lidded) keep.push({...s,plot:masses[i].plot}) })
       if (wanted.has('coarse')) {
         const g = out.layers.decks?.b.indexCount ? out.layers.decks.b.geometry() : null
         if (g) {
-          const index = g.index.array, list = []
-          for (const s of keep) for (let i = s.start; i < s.end; i++) list.push(index[i])
+          const index = g.index.array, list = [], plots = []
+          for (const s of keep) {
+            let first = Infinity, last = -1
+            for (let i = s.start; i < s.end; i++) { list.push(index[i]); first = Math.min(first,index[i]); last = Math.max(last,index[i]) }
+            if (s.plot && last >= 0) plots.push({...s.plot,first,last})
+          }
           g.setIndex(list)
           const from = decks.n
           into(decks,g)
           // The roof's felt is the island's: no flashing distance in its corners.
           decks.uv.fill(.5,2*from,2*decks.n)
+          for (const {ring,seed,first,last} of plots) plotRoof(decks,ring,seed,from+first,from+last+1)
         }
         const s = out.layers.solid?.b
         if (s?.indexCount) into(solid,s.geometry())
@@ -411,6 +417,7 @@ export function blockEngine({walls,direct,tiers,reach,plan = null,streetAt = () 
         const m = p.poly(points.map(([x,z]) => [x-p.x,z-p.z]),t.top,st.type,hex(st.wall),
           {base,proxies:[],yaw:st.yaw ?? 0,shop,street,familySeed:(b.id*2654435761) >>> 0})
         m.lidded = !roofs[k]
+        m.plot = {ring:t.rings[0],seed:st.seed}
         // The island's storeys and bays (style.js), so the window rhythm is
         // the building's own.
         m.rows = Math.max(1,Math.round((t.top-(shop ? BASE+st.floor+.6 : base))/st.floor))

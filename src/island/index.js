@@ -40,6 +40,9 @@ import {islandLook} from './look/index.js'
 import {islandScatter} from './look/plan.js'
 import {islandLights} from './look/lights.js'
 import {lawnFinish,ROAD_SHADE} from './look/road.js'
+import {ROOF_BEND,ROOF_BEND_DECL,roofDecl,roofFinish} from './look/roofs.js'
+import {yardDecl,yardFinish} from './look/yards.js'
+import {PANE_DECL,blankFinish,paneFinish} from './look/blanks.js'
 import {sheetMaterial} from '../world/street/paving.js'
 import {surfaceOffset} from '../render/offset.js'
 import {paveFinish,PAVE_DECL} from './look/paving.js'
@@ -219,7 +222,7 @@ export async function island(ctx,progress,cityConfig = null) {
   const began = perf.now()
   const isManhattan = !cityConfig || cityConfig.manhattan !== false
   const air = isManhattan ? manhattanAir : worldAir
-  const profile = configureCity(isManhattan ? null : cityConfig.profile)
+  const profile = configureCity(isManhattan ? null : cityConfig.profile), {theme} = profile
   const path = dataPath(cityConfig?.dataDir ?? 'island/')
   const activeGrounds = isManhattan ? grounds : (cityConfig.grounds ?? [])
   const activeLandmarks = isManhattan ? landmarks : (cityConfig.landmarks ?? [])
@@ -338,7 +341,7 @@ export async function island(ctx,progress,cityConfig = null) {
         (masked ? 'attribute float cell; uniform sampler2D nearMask;' : ''),
       bend:'vBay=bay; vHouse=house; vCoat=coat; vFamily=family;'+(masked ? hide : ''),
       uniforms:{rooms:{value:rooms},figures:{value:people},...masked ? {nearMask:{value:mask}} : {}},
-      finish:wallFinish()+glazing})
+      finish:wallFinish()+blankFinish+glazing})
     m.fragmentShader = declarations+m.fragmentShader
     // Lit rooms from all sixteen of the sheet's pictures (uptown/glazing.js),
     // not the city's three: Midtown's walls are seen close and whole.
@@ -347,18 +350,33 @@ export async function island(ctx,progress,cityConfig = null) {
     return m
   }
   // The trim's look, shared with the detail layers that end at a reach.
-  const trimLook = {aerial:air,finish:lawnFinish()+paveFinish()}
+  const trimLook = {aerial:air,finish:lawnFinish()+paveFinish()+paneFinish}
   // The paving's finish reads the evening (look/paving.js).
-  const trim = name => { const m = ctx.material({name,...trimLook}); m.fragmentShader = PAVE_DECL+m.fragmentShader; return m }
+  const trim = name => { const m = ctx.material({name,...trimLook}); m.fragmentShader = PAVE_DECL+PANE_DECL+m.fragmentShader; return m }
+  // Roofs: the city's felt, then what lies and stands on it (look/roofs.js).
+  // Shared with roofs that bring no plan of their own and keep the felt.
+  // The light setting keeps the felt and the plain ground everywhere.
+  function roofs(name,{decl = '',bend = '',uniforms = {}} = {}) {
+    const m = ctx.material({name,side:T.FrontSide,aerial:air,finish:membrane+(low ? '' : roofFinish(theme)),
+      bendDecl:ROOF_BEND_DECL+decl,bend:ROOF_BEND+bend,uniforms})
+    m.fragmentShader = roofDecl+m.fragmentShader
+    Object.assign(m.defaultAttributeValues,{plot:[0,0,0,0],roof:[0,0]})
+    return m
+  }
+  // The open ground: lots of paving, garden and sand (look/yards.js).
+  function lots(name) {
+    const m = ctx.material({name,side:T.FrontSide,aerial:air,finish:lawnFinish()+(low ? '' : yardFinish(theme))})
+    m.fragmentShader = yardDecl+m.fragmentShader
+    return m
+  }
   const material = {
     walls:facade('Island walls',false),
-    decks:ctx.material({name:'Island roofs',side:T.FrontSide,finish:membrane,aerial:air}),
+    decks:roofs('Island roofs'),
     solid:trim('Island trim'),
     // The far tier is drawn as the near tiles are, hidden under near tiles.
     farWalls:facade('Island far walls',true),
-    farDecks:ctx.material({name:'Island far roofs',side:T.FrontSide,finish:membrane,aerial:air,
-      bendDecl:'attribute float cell; uniform sampler2D nearMask;',bend:hide,uniforms:{nearMask:{value:mask}}}),
-    ground:ctx.material({name:'Island ground',side:T.FrontSide,aerial:air,finish:lawnFinish()}),
+    farDecks:roofs('Island far roofs',{decl:'attribute float cell; uniform sampler2D nearMask;',bend:hide,uniforms:{nearMask:{value:mask}}}),
+    ground:lots('Island ground'),
     // The roadway: the city's road sheet, its one-way streets without a
     // centre line, in the shade the island's ground keeps.
     road:Object.assign(sheetMaterial(ctx,{oneWay:true,aerial:air,shade:ROAD_SHADE}),surfaceOffset(ctx))
@@ -582,7 +600,7 @@ export async function island(ctx,progress,cityConfig = null) {
   ctx.look?.beacons?.(beaconsOf(marks))
   seaKnown()
   if (!isManhattan && cityConfig?.backdrop !== false) {
-    await mountBackdrop({ctx,api,index,path,cityConfig,profile,air})
+    await mountBackdrop({ctx,api,index,path,cityConfig,profile})
   }
   // On the phone tier, what is made the city's way (its Batch layout: the
   // parks, the bridges, the tram) holds its colours in bytes and its

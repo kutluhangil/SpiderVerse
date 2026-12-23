@@ -14,6 +14,7 @@ import {cover} from './cover.js'
 import {massing,frame,rectangle} from './facade/massing.js'
 import {crownSite} from './facade/crowns.js'
 import {SMALL} from './classify.js'
+import {roofLayer} from './look/roofs.js'
 
 export const STREET = -19.2
 const FOOT = STREET-.35
@@ -47,7 +48,7 @@ const cells = (D,cell,before) => D.more.cell?.fill(cell,before,D.n)
 
 function roof(D,rings,top,st,cell) {
   const before = D.n
-  lid(D,rings,top,{color:st.roof,kind:st.roofKind})
+  lid(D,rings,top,{color:st.roof,kind:st.roofKind,seed:st.seed})
   cells(D,cell,before)
 }
 
@@ -158,7 +159,7 @@ function boxFeet(box,ring,feet) {
 // index and in the roofs', so that a tile's blocks can be left out of the
 // drawing while its near tile stands.
 export function buildFarCity(far,grid,bands,[i0,i1,j0,j1],feet = null,simple = false) {
-  const L = new Layer({bay:4,house:4,cell:1}), D = new Layer({cell:1})
+  const L = new Layer({bay:4,house:4,cell:1}), D = new Layer({...roofLayer(),cell:1})
   const skip = suppressor()
   const byCell = new Map()
   for (let b = 0; b < far.count; b++) {
@@ -194,7 +195,7 @@ export function buildFarCity(far,grid,bands,[i0,i1,j0,j1],feet = null,simple = f
 // tier is drawn from (see cover.js): shapes, 7 numbers a box (x, y, z, w,
 // h, d, yaw), from the street (or the block's own base) to each tier's top.
 export function buildFarBlocks(list,{band = 4,simple = true,cell = null,solid = false} = {}) {
-  const L = new Layer(cell == null ? {bay:4,house:4} : {bay:4,house:4,cell:1}), D = new Layer(cell == null ? {} : {cell:1})
+  const L = new Layer(cell == null ? {bay:4,house:4} : {bay:4,house:4,cell:1}), D = new Layer(cell == null ? roofLayer() : {...roofLayer(),cell:1})
   const shapes = solid ? [] : null
   for (const r of list) one(L,D,r,band,cell ?? 0,null,simple,shapes)
   return {walls:L.geometry(),decks:D.geometry(),...solid ? {shapes:Float32Array.from(shapes)} : {}}

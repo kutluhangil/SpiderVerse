@@ -75,3 +75,45 @@ Yeni doku ya da ekran arabelleği eklenmedi.
 | Tokyo | 1,7 ms (en çok 2,2) | 0,5 ms (en çok 2,1) |
 
 Sınır 4 ms olduğu için gölge yönü saate bağlandı: akşam 42°, sabah ve ikindi 50°, öğle 62°.
+
+## Faz 33, 2026-12-23
+
+13 şehrin ortalaması, Paket A → Faz 33. Bu tablodan sonra koyu çatılar ve parseller gece biraz açıldı; Manhattan'da karanlık alan son durumda düşüşte %10,3, sallanmada %25,3.
+
+| Kamera | Saat | Parlaklık | Karanlık | Patlamış | Saf mavi | Sıcak | Dikiş | Titreme |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| summit | öğle | 118,1 → 116,7 | 0,48 → 0,48 | 0,00 → 0,00 | 0,00 → 0,00 | 3,58 → 3,85 | 6,93 → 7,31 | 5,24 → 5,27 |
+| summit | altın | 101,8 → 100,9 | 0,41 → 0,41 | 0,00 → 0,00 | 0,00 → 0,00 | 29,25 → 29,29 | 6,26 → 6,48 | 4,82 → 4,83 |
+| summit | gece | 58,16 → 57,86 | 1,03 → 1,20 | 0,00 → 0,00 | 0,02 → 0,01 | 3,33 → 3,36 | 6,69 → 6,76 | 3,91 → 3,93 |
+| fall | öğle | 102,7 → 99,32 | 0,14 → 0,22 | 0,00 → 0,00 | 0,00 → 0,00 | 4,21 → 5,22 | – | – |
+| fall | altın | 75,09 → 73,20 | 0,27 → 0,59 | 0,00 → 0,00 | 0,02 → 0,02 | 6,06 → 5,98 | – | – |
+| fall | gece | 44,10 → 43,50 | 8,12 → 11,61 | 0,00 → 0,00 | 0,00 → 0,00 | 3,24 → 3,27 | – | – |
+| swing | öğle | 106,4 → 102,9 | 0,32 → 0,40 | 0,00 → 0,00 | 0,00 → 0,00 | 2,77 → 3,17 | – | – |
+| swing | altın | 75,46 → 73,70 | 1,87 → 2,91 | 0,00 → 0,00 | 0,14 → 0,15 | 7,37 → 7,35 | – | – |
+| swing | gece | 42,76 → 42,11 | 17,23 → 20,91 | 0,00 → 0,00 | 0,00 → 0,00 | 2,57 → 2,60 | – | – |
+| street | öğle | 75,57 → 75,48 | 4,94 → 5,16 | 0,00 → 0,00 | 0,00 → 0,00 | 4,72 → 5,27 | – | 5,51 → 5,47 |
+| street | altın | 69,18 → 69,11 | 4,41 → 4,56 | 0,00 → 0,00 | 0,00 → 0,00 | 8,84 → 9,33 | – | 5,00 → 5,00 |
+| street | gece | 62,17 → 62,02 | 4,45 → 5,40 | 0,00 → 0,00 | 0,01 → 0,01 | 7,69 → 7,63 | – | 4,51 → 4,51 |
+| close | öğle | 69,24 → 69,98 | 6,87 → 7,00 | 0,00 → 0,00 | 0,00 → 0,00 | 2,66 → 3,70 | – | – |
+| close | altın | 66,50 → 67,02 | 6,48 → 6,61 | 0,00 → 0,00 | 0,01 → 0,01 | 7,26 → 8,44 | – | – |
+| close | gece | 60,09 → 60,17 | 8,22 → 8,62 | 0,00 → 0,00 | 0,17 → 0,17 | 7,68 → 7,65 | – | – |
+| water | öğle | 89,41 → 89,03 | 0,73 → 0,74 | 0,00 → 0,00 | 0,00 → 0,00 | 2,47 → 2,51 | – | – |
+| water | altın | 90,90 → 90,65 | 0,71 → 0,75 | 0,00 → 0,00 | 0,00 → 0,00 | 18,06 → 18,09 | – | – |
+| water | gece | 42,52 → 42,44 | 26,27 → 26,56 | 0,00 → 0,00 | 0,03 → 0,03 | 1,80 → 1,79 | – | – |
+
+### GPU maliyeti
+
+1920×1080, teras görüntüsü, eski ve yeni build:
+
+| Şehir | Saat | Önce ms | Sonra ms | Fark |
+| :--- | :--- | :--- | :--- | :--- |
+| Manhattan | öğle | 6,38 | 6,62 | +0,24 |
+| Manhattan | gece | 7,38 | 7,12 | −0,26 (ölçüm oynaması) |
+| İstanbul | öğle | 7,34 | 7,75 | +0,41 |
+| İstanbul | gece | 5,96 | 6,46 | +0,50 |
+| Tokyo | öğle | 6,13 | 6,44 | +0,32 |
+| Dubai | öğle | 5,31 | 5,47 | +0,16 |
+
+Üçgen ve çizim çağrısı aynı. Çatı verisi masaüstünde Manhattan'da 13,6 MB, İstanbul'da 12,0 MB; telefonda 0.
+
+Kare hızı (2231×1394, `auto full`): Manhattan, İstanbul ve Tokyo 60 FPS, 1% low 59,5. İlk Manhattan turunda tek kare düştü (33,3); uzun tekrar ölçümünde düşmedi.

@@ -4,6 +4,7 @@ export const declarations = /* glsl */`
 flat in vec4 vBay,vHouse,vCoat;
 flat in vec2 vFamily;
 uniform sampler2D rooms,figures;
+uniform vec4 fittings;
 vec3 apartment(vec2 cell){
   vec3 a=fract(cell.xyx*vec3(.3171,.3199,.3473)+vHouse.y*vec3(.143,.157,.121));
   a+=dot(a,a.yzx+17.37);
@@ -88,12 +89,27 @@ export const glazing = /* glsl */`
     float aperture=a.x*a.y;
     vec2 inside=smoothstep(vec2(.0),line*.65+.005,min(offset,1.-offset));
     float deep=inside.x*inside.y;
+    // Close by, the picture hangs at the back of a room: the eye's ray is
+    // followed to it, or to the side, the floor or the ceiling it meets first.
+    vec2 back=pos;
+    float boxed=1.;
+    float inner=fittings.w*(1.-clear)*(1.-smoothstep(38.,60.,dist));
+    if(inner>.01){
+      vec2 pane=vHouse.zw/vBay.xy*fill;
+      vec2 run_=-vec2(slant,eye.y)/max(.14,dot(eye,N))/pane*.75;
+      vec2 wall=(step(0.,run_)*1.16-.08-cut)/(run_+.0001*(step(0.,run_)*2.-1.));
+      float met=min(1.,min(wall.x,wall.y));
+      vec2 there=cut+run_*met;
+      float side=wall.x<wall.y?.76:(run_.y>0.?.92:.6);
+      boxed=mix(1.,mix(1.,side,step(met,.999))*(1.06-.24*met),inner);
+      back=mix(pos,clamp((there+.08)/1.16,0.,1.),inner);
+    }
     vec2 atlas=vec2(.0625,.166666667);
-    vec2 tex=vec2(design,5.-vHouse.x)+.5+(pos-.5)*vec2(.977*dir,.985);
+    vec2 tex=vec2(design,5.-vHouse.x)+.5+(back-.5)*vec2(.977*dir,.985);
     vec2 scale=atlas*vec2(dir,1.)/fill;
     vec2 gx=clamp(dxGrid*scale,-atlas*.16,atlas*.16);
     vec2 gy=clamp(dyGrid*scale,-atlas*.16,atlas*.16);
-    vec3 room=textureGrad(rooms,atlas*tex,gx,gy).rgb;
+    vec3 room=textureGrad(rooms,atlas*tex,gx,gy).rgb*boxed;
     // A few tenants pass through a pool of light. Project at room depth,
     // in metres, so the same figure can cross two very different bays.
     if(soft>.5 && temper.g>.672 && dist<116. && aperture>.01){

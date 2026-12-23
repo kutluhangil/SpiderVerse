@@ -426,6 +426,8 @@ export function sheetMaterial(ctx,{oneWay=false,aerial,shade=0}={}) {
   const m=ctx.material({name:'Asphalt',map:asphaltAtlas(ctx.low,{oneWay}),side:FrontSide,alphaTest:0,aerial,
     finish:giveUp+roadGlaze.replace(GRID,LANES),bendDecl:'attribute vec4 lane; varying vec4 vLane;',bend:'vLane=lane;'})
   m.fragmentShader='varying vec4 vLane;\n'+m.fragmentShader
+  // The street lamps fall on it in pools (render/night.js).
+  m.defines.ROADWAY=1
   return m
 }
 

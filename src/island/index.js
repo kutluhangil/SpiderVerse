@@ -11,6 +11,7 @@ import {glazing,declarations,membrane} from '../world/uptown/glazing.js'
 import {prepare} from '../game/motion/geometry.js'
 import {fit} from '../render/shadows.js'
 import {aerial} from '../render/aerial.js'
+import {horizonShader} from '../render/hour.js'
 import {perf} from '../perf.js'
 import {TILE} from './format.js'
 import {STREET,WATER} from './build.js'
@@ -52,6 +53,7 @@ import {pavingAtlas,walkMaterials} from '../world/street/concrete.js'
 import {pierMaterials} from '../world/river/dock.js'
 import {keepAir} from './look/keep.js'
 import {CLEAR,FAR} from './landmarks/down-air.js'
+import {beaconsOf} from './look/beacons.js'
 import {dockPrint} from '../world/river/dock/press.js'
 import {pack} from '../render/pack.js'
 import {pool,hiring} from './pool.js'
@@ -156,18 +158,24 @@ const baseAir = [
   .replace('mix(100.,190.,deckB)','mix(320.,640.,deckB)')
   .replace('rgb = mix(rgb,flatB,mix(.9,.6,lateB)*','rgb = mix(rgb,flatB,.35*mix(.9,.6,lateB)*')
 // Note: keepAir expects the post-edited return line (verified on Manhattan).
-const manhattanAir = keepAir(baseAir,{clear:CLEAR,far:FAR})
-// World cities: melt the distant outer backdrop & water seamlessly into the
-// exact sunset/night sky horizon colour past 4 km (leaving Manhattan untouched).
-const worldAir = baseAir.replace('return mix(outB,richB,deepB);',`
+// The far end of the world ends in the colour of the sky's own foot
+// (render/hour.js), so the two meet without a seam.
+const reachSky = (air,line,near,far,share = '1.') => horizonShader+air.replace(line,`
   float hDistB = length(worldPoint.xz-cameraPosition.xz);
-  vec3 resB = mix(outB,richB,deepB*(1.-smoothstep(2400.,5600.,hDistB)));
-  float hFadeB = smoothstep(4200.,13200.,hDistB);
-  float hSunB = smoothstep(-.29,.66,westB);
-  vec3 hDayB = mix(vec3(.86,.56,.62),vec3(.96,.56,.42),hSunB)+vec3(.12,.06,.02)*sunsetB;
-  vec3 hNightB = vec3(.214,.314,.572)+vec3(.279,.103,.052)*pow(max(0.,westB),4.);
-  return mix(resB,mix(hDayB,hNightB,night),hFadeB);
+  float hFadeB = smoothstep(${near},${far},hDistB)*${share};
+  float hSunB = dot(rayB,normalize(vec3(sun.x,.156,sun.z)))-1.;
+  vec3 hSkyB = skyFoot(azB)+(exp(hSunB*19.)*vec3(.223,.117,.068)+exp(hSunB*85.)*vec3(.406,.195,.055))
+    *(1.-.85*mist.w)*(1.-mist.y);
+  ${line.replace('return ','vec3 bodyB = ')}
+  return mix(bodyB,hSkyB,hFadeB);
 `)
+// Manhattan's evening was painted to its last shore: only the day and the
+// night take the sky's foot there.
+const manhattanAir = reachSky(keepAir(baseAir,{clear:CLEAR,far:FAR}),'return endB;','3200.','6800.','max(mist.w,mist.y)')
+// World cities melt their backdrop and water into it past three kilometres.
+const worldAir = reachSky(baseAir.replace('deepB = smoothstep(500.,1500.,reachB)',
+  'deepB = (1.-smoothstep(2400.,5600.,length(worldPoint.xz-cameraPosition.xz)))*smoothstep(500.,1500.,reachB)'),
+  'return mix(outB,richB,deepB);','3000.','9200.')
 
 // A phone (the low tier) builds with two workers, not three: each holds its
 // own plan, far data and building heap, some 160 MB of the page's memory.
@@ -545,7 +553,7 @@ export async function island(ctx,progress,cityConfig = null) {
   }
   // Landmarks: built once; the far silhouette stands until the tile
   // holding the landmark comes near.
-  const standing = new Map()
+  const standing = new Map(), marks = []
   let start = cityConfig?.summit ?? null
   for (const [k,l] of activeLandmarks.entries()) {
     if (!low) await step(.24+.1*k/Math.max(1,activeLandmarks.length))
@@ -556,6 +564,7 @@ export async function island(ctx,progress,cityConfig = null) {
     for (const c of r.live ?? []) still.push(c)
     const entry = {id:l.id,near:(r.near ?? []).map(i => place(i,'Island landmark · '+l.id)),
       far:(r.far ?? []).map(i => place(i,'Island landmark far · '+l.id)),colliders:r.colliders ?? []}
+    marks.push({at:l.at,objects:entry.near.length ? entry.near : entry.far})
     if (l.alwaysNear) {
       for (const o of entry.near) scene.add(o)
       for (const c of entry.colliders) still.push(c)
@@ -570,6 +579,7 @@ export async function island(ctx,progress,cityConfig = null) {
     }
     if (r.start) start = r.start
   }
+  ctx.look?.beacons?.(beaconsOf(marks))
   seaKnown()
   if (!isManhattan && cityConfig?.backdrop !== false) {
     await mountBackdrop({ctx,api,index,path,cityConfig,profile,air})
@@ -1363,9 +1373,14 @@ export async function island(ctx,progress,cityConfig = null) {
     // any cornice) and the props. The close map, the frame after, from
     // everything.
     closeAt = t
+    // The maps share one direction: when the hour turns it, all three are
+    // baked in this frame.
+    const turn = !!ctx.shadowsTurn?.()
+    if (turn) { ctx.turnShadows(); wide = true }
     wideCasters(true)
     try { ctx.rebake('core') } finally { wideCasters(false) }
-    roofsDue = true
+    roofsDue = !turn
+    if (turn) ctx.rebake('roofs')
   }
   function wideCasters(on) {
     for (const tile of tiles.values()) {
@@ -1544,7 +1559,7 @@ export async function island(ctx,progress,cityConfig = null) {
     for (const region of regions) if (region.urgent) uncover(region)
     if (roofsDue) { roofsDue = false; ctx.rebake('roofs'); frameWork = performance.now()-began; return }
     const moved = Math.hypot(p.x-baked.x,p.z-baked.z)
-    if (moved > 360 || bakedVersion !== lightVersion && t-bakedAt > 3 && !arrived.length && !arriving && !props.unsettled) bake(p,t)
+    if (moved > 360 || (bakedVersion !== lightVersion || ctx.shadowsTurn?.()) && t-bakedAt > 3 && !arrived.length && !arriving && !props.unsettled) bake(p,t)
     else if ((p.y < baked.y-CLOSE_BELOW || p.y > baked.y+CLOSE_ABOVE) && t-closeAt > CLOSE_EVERY) {
       // The player has left the close map's box by height: that map alone, at their height.
       bakes++

@@ -35,6 +35,11 @@ const height = v => Math.asin(Math.min(1,Math.abs(v.y)/v.length()))*180/Math.PI
 // (along) puts the walls edge-on to the shadow map and leaves them dark.
 export const settings = {sun:null,shadowSun:42,along:false,bearing:8}
 
+// The day lifts them in two steps: the morning and the afternoon, then noon
+// (day: world/time.js, 0 at the golden hour, 1 at noon). In steps, since
+// each change bakes every map again.
+export const castHeight = day => day > .93 ? 62 : day > .5 ? 50 : settings.shadowSun
+
 export function islandLook(ctx,{sun = settings.sun,shadowSun = settings.shadowSun,along = settings.along,
   bearing = settings.bearing,bounds = null} = {}) {
   const {u} = ctx
@@ -56,4 +61,15 @@ export function islandLook(ctx,{sun = settings.sun,shadowSun = settings.shadowSu
   if (Number.isFinite(sun)) u.sun.value.copy(raised(u.sun.value,sun))
   if (Number.isFinite(shadowSun) || along)
     u.shadowSun = {value:raised(u.sun.value,Number.isFinite(shadowSun) ? shadowSun : height(u.sun.value),along,bearing)}
+  // Whether the hour asks for another height than the maps were baked at;
+  // turnShadows() takes it, for the bake that follows. A height given by
+  // hand stays.
+  if (shadowSun !== settings.shadowSun || along) return
+  const evening = u.sun.value.clone()
+  let cast = shadowSun
+  ctx.shadowsTurn = () => castHeight(u.day?.value ?? 0) !== cast
+  ctx.turnShadows = () => {
+    cast = castHeight(u.day?.value ?? 0)
+    u.shadowSun.value.copy(raised(evening,cast,false,bearing))
+  }
 }

@@ -34,7 +34,7 @@ export function makeStage(renderer,{sky,art={},low=false,portions=false,pads=fal
   const scene=new T.Scene(),ticks=[],shapes=[]
   const u={time:prop(0),night:prop(0),sun:prop(new T.Vector3(.26,.225,-.94).normalize()),
     focus:prop(4.65),wind:prop(.55),lit:prop(1),paint:prop(1),sunRay:prop(new T.Vector3()),
-    dusk:prop(0),day:prop(0),vision:prop(0),weave:prop(swatches()),
+    dusk:prop(0),day:prop(0),horizon:prop([new T.Vector4(),new T.Vector4()]),vision:prop(0),weave:prop(swatches()),
     // The weather (world/weather.js): wet, rain, overcast, a flash of lightning.
     weather:prop(new T.Vector4())}
   const ctx={canvas,renderer,scene,camera,low,portions,pads,u,art,quality,shapes,ticks,

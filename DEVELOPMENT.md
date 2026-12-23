@@ -184,6 +184,23 @@ Ayrıntı ve ölçümler planın her fazının "Sonuç" paragrafında ve `docs/a
 
 ---
 
+### Faz F — Plan 4: ışık, gece ve baskı kalitesi (`docs/GELISTIRME-PLANI-4.md`)
+
+Ölçümler `docs/archive/olcumler-plan4.md` dosyasında. Her yeni efektin `src/render/look.js` içindeki `levels` tablosunda bir kazancı var; 0 eski görüntüyü verir.
+
+- **Faz 29, ölçüm:**
+  - `scripts/looks.mjs`: altı kamera ve üç saat; oyuncunun önü kapalıysa hata yazar.
+  - `scripts/lib/picture.mjs`: parlaklık, karanlık, patlama, saf mavi, sıcak ışık, ufuk dikişi ve titreme.
+  - `scripts/cost.mjs`: iki build'in GPU süresini karşılaştırır.
+- **Faz 30, günün saati:**
+  - `src/render/hour.js`: ufuk, güneş ve gölge renklerinin tek kaynağı. Gök, hava, uzak şehir, su ve karakter buradan okur.
+  - `castHeight` (`src/island/look/index.js`): pişen gölgelerin saate göre yüksekliği. Yön değişince üç harita aynı karede pişer.
+- **Faz 31, renk eğrisi:** `src/render/tone.js`. Parlak renkler tonunu korur, saf mavi laciverde döner; altın saatte daha hafif çalışır.
+- **Faz 32, ışıklı gece:**
+  - `src/render/night.js`: pencereler, sokak ışığı, şehir parıltısı ve simge yapı ışığı. Zamana bağlı terim yok, bu yüzden titremez.
+  - `ROADWAY` tanımı yalnız yol malzemesinde açık; lamba havuzları yalnız orada çizilir.
+  - Şehir başına lamba ve hava rengi `src/cities/looks.js` içinde.
+
 ## 5. Repo Hijyeni ve Hariç Tutulan Ham Veriler
 
 `.gitignore` ile büyük ham girdiler ve yerel derleme çıktıları repo dışında tutulur; yalnızca kaynak kod, şehir karo verileri (`data/cities/`), karakter tarifleri (`scripts/people/*.json`) ve küçük portreler (`art/people/*.webp`) sürüm kontrolünde saklanır:

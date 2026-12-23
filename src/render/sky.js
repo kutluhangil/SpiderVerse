@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {horizonShader,SKYGLOW} from './hour.js'
+import {lampUniform} from './night.js'
 
 export function firmament(ctx,sky){
   const mat=new T.ShaderMaterial({
@@ -20,6 +22,8 @@ export function firmament(ctx,sky){
       uniform sampler2D dye,leeward;
       uniform vec3 sun;
       varying vec3 direction;
+      ${horizonShader}
+      ${lampUniform}
       float skySeed(vec3 p) {
         p=fract(p*vec3(.1142,.1031,.1227));
         p+=dot(p,p.yzx+29.17);
@@ -86,12 +90,13 @@ export function firmament(ctx,sky){
         vec3 blush=(mix(vec3(.135,-.068,-.067),vec3(.183,-.115,-.126),warmth)*rose+
           (.35+.45*west)*vec3(.089,-.043,-.054)*horizonLight);
         air+=.83*blush*(.94-.34*key);
-        // By day a clear sky, pale at the horizon, the painted cloud bank
-        // lit white, and a soft glow round the sun.
+        // By day a clear sky, deep overhead, the painted cloud bank lit
+        // white, and a soft glow round the sun. Each painting covers its own
+        // half of the sky, so its edge never shows as the edge of a cloud.
         if(day>.001){
-          vec3 clear=mix(vec3(.74,.82,.93),vec3(.24,.44,.84),smoothstep(-.02,.42,height));
-          float puffs=smoothstep(.36,.72,max(cloud,dot(direct,vec3(.31,.56,.13))))*(1.-smoothstep(.42,.95,height));
-          clear=mix(clear,vec3(1.,.97,.95),.62*puffs);
+          vec3 clear=mix(vec3(.50,.68,.91),vec3(.13,.32,.76),smoothstep(0.,.5,height));
+          float puffs=smoothstep(.40,.74,mix(cloud,dot(direct,vec3(.31,.56,.13)),west))*(1.-smoothstep(.42,.95,height));
+          clear=mix(clear,vec3(.97,.96,.96),.6*puffs);
           clear+=vec3(1.,.9,.72)*(.3*exp((starward-1.)*30.)+.2*exp((starward-1.)*6.));
           air=mix(air,clear,day);
         }
@@ -104,11 +109,16 @@ export function firmament(ctx,sky){
         vec3 real=mix(vec3(.982,.716,.572),vec3(.29,.47,.73),smoothstep(-.04,.65,height));
         real+=vec3(.9,.65,.37)*(pow(max(0.,starward),70.)+disc);
         air=mix(real*(1.-.66*night),air,paint);
-        air=mix(air,vec3(.26,.227,.446)*(1.-.68*night),1.-smoothstep(-.16,.012,height));
         // Overcast: a grey deck, lighter toward the horizon, lit white by lightning.
         float deck=dot(air,vec3(.3,.59,.11));
         vec3 grey=vec3(deck)*vec3(.93,.96,1.04)*(1.-.3*weather.z)+.04*(1.-smoothstep(0.,.5,height))*(1.-night);
         air=mix(air,grey,.85*weather.z);
+        // Over the city the lamps light the haze, less the higher it is.
+        air+=lamps[1].rgb*(${SKYGLOW}*lamps[0].w*night*exp(-9.*max(0.,height)));
+        // The foot of the sky is the colour the far air ends in; under it,
+        // where a world stops short of the horizon, the evening's violet.
+        air=mix(air,skyFoot(east)+sunset*(1.-.85*day)*(1.-night)*(1.-weather.z),1.-smoothstep(-.004,mix(.03,.09,max(day,night)),height));
+        air=mix(air,vec3(.26,.227,.446)*(1.-.68*night),1.-smoothstep(-.34,-.1,height));
         air+=vec3(.55,.6,.82)*weather.w*smoothstep(-.1,.5,height);
         gl_FragColor=vec4(air,1.);
       }`,

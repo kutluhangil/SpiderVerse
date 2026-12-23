@@ -37,7 +37,7 @@ export function depth(uniforms) {
 }
 
 const common = /* glsl */`
-uniform float wind, time, paint, lit, night;
+uniform float wind, time, paint, lit, night, day;
 varying float pocket;
 uniform vec3 sun, flow, curlLag, recognition;
 uniform vec4 motion, look;
@@ -225,7 +225,7 @@ void main(){
   vec3 bounce=vec3(.048,.063,.159)*(.28*block+.72*cool)*(.54+.38*sky);
   vec3 dusk=vec3(.006,.001,.02)+.028*soft+ground*vec3(.009,.019,.052);
   vec3 low=vec3(.42,.39,.58)+vec3(.17,.14,.15)*soft;
-  vec3 beam=vec3(.43,.327,.14)*lamp;
+  vec3 beam=mix(vec3(.43,.327,.14),vec3(.44,.41,.34),day)*lamp;
   vec3 c=dye*(low+beam)+dusk+bounce;
 
   if(cloth){
@@ -268,6 +268,7 @@ void main(){
   float exposure=ss(.93,.2,pocket);
   float rim=ss(.57+.084*reach,.13,faceOn);
   float seam=ss(.26+.095*reach,.092,faceOn);
+  // At midday the evening's copper edge is plain sunlight.
   float energy=(.215+.81*backlight)*rimSide*rimGate*sunRim*exposure;
   if(hair) energy*=sat(.18+.91*mark.y);
   if(ink) energy*=.07;
@@ -277,7 +278,7 @@ void main(){
   if(kind==JACKET) energy*=mix(1.,.34,ss(225.,394.,abs(rest.x)));
   if(kind==HOOD) energy*=.83;
   if(rest.y<284.) energy*=.57;
-  vec3 glint=vec3(1.,.325,.113)*rim*.61+vec3(1.,.746,.42)*seam*.85;
+  vec3 glint=mix(vec3(1.,.325,.113),vec3(.86,.80,.68),day)*rim*.61+mix(vec3(1.,.746,.42),vec3(1.,.95,.84),day)*seam*.85;
   #ifdef SINGLE_SAMPLE
   // Without multisampling, a single flyaway can take over an entire pixel.
   if(hair){
@@ -332,6 +333,7 @@ void main(){
   float broken=ss(.48,.61,edge+.08*tooth)*(.25+.75*facingUp);
   float specular=.64*lightWrap+.36*broken;
   vec3 rose=mix(vec3(.63,.155,.14),vec3(.77,.33,.125),lit*visibility);
+  rose=mix(rose,vec3(.52,.50,.45),day);
   vec3 duskRim=mix(vec3(.09,.28,.68),rose,sunward);
   vec3 nightRim=mix(vec3(.34,.10,.53),vec3(.12,.38,.88),sunward);
   float stroke=signal*openness*(.26+.74*ao)*(1.-.4*lamp);

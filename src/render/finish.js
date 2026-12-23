@@ -7,6 +7,7 @@ import {gesture} from './gesture.js'
 import {contactInk,wallShade} from './touch.js'
 import {shadowCode} from './shadows.js'
 import {scatter as streetLight} from './scatter.js'
+import {toneShader} from './tone.js'
 import {edgeActor} from '../player/edge.js'
 
 const quad=/* glsl */`
@@ -79,6 +80,7 @@ export function film(ctx){
   const gestureLayer=gesture(ctx,hdr,quad)
   const climbing=wallShade()
   const surface=frag.replace('/* actor */',()=>edgeActor).replace('/* water */',()=>wet).replace('/* sign */',()=>sign)
+    .replace('/* tone */',()=>toneShader)
     .replace('/* gesture */',()=>gestureLayer.pigment)
     .replace('/* contact */',()=>contactInk)
   const output=new T.ShaderMaterial({vertexShader:quad,fragmentShader:surface,depthTest:false,depthWrite:false,
@@ -112,6 +114,7 @@ export function film(ctx){
       if(!m?.isShaderMaterial||m.uniforms.mist||m.onBeforeCompile===ctx.frame?.compile||
         !m.fragmentShader.includes('uniform vec4 mist'))continue
       m.uniforms.mist=u.mist
+      if(m.fragmentShader.includes('uniform vec4 horizon'))m.uniforms.horizon=u.horizon
       if(!m.vertexShader.includes('uniform vec4 mist')){
         m.defines.FACETS=1
         m.needsUpdate=true

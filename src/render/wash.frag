@@ -11,11 +11,13 @@ uniform sampler2D card;
 #ifdef SURFACES
 uniform highp sampler2DArray weave;
 #endif
-uniform vec4 lantern[6], flare[6];
+uniform vec4 lantern[6], flare[6], lamps[2], beacons[6];
 uniform int lightCount;
 varying vec3 vPoint, vForm, vTint, vSurface, vBoard;
 varying vec2 vCard;
 /* aerial */
+/* light */
+/* night */
 /* shadows */
 
 const float tileSize[16]=float[16](2.,2.4,2.,1.6,1.5,1.5,1.5,2.,3.,.6,1.,1.,3.,2.,1.,1.);
@@ -157,13 +159,14 @@ void main(){
   float brightness=bright*exposure;
   // Blue skylight, red brick bounce, the reflected blue of the street.
   vec3 irradiance=mix(vec3(.478,.343,.452),vec3(.54,.713,.876),openSky);
+  irradiance=fillTint(irradiance,openSky,mist.w);
   irradiance=mix(irradiance,vec3(.212,.246,.505)+vec3(.086,.106,.19)*openSky,night);
   irradiance*=mix(vec3(.768,.779,.897),vec3(1.),above);
   float bounced=clamp(-sunDot*.35+.38,0.,1.);
   vec3 bounce=mix(vec3(.046,.019,.042),vec3(.013,.098,.158),smoothstep(-6.,7.,p.y)*bounced);
   vec3 ambient=base*irradiance+bounce*(.48+base*.7);
-  ambient+=vec3(.064,.009,.026)*max(0.,n.x)*(.52+.48*above)*(1.-night);
-  vec3 sunColor=mix(vec3(.902,.617,.39),vec3(.917,.52,.221),paint);
+  ambient+=vec3(.064,.009,.026)*max(0.,n.x)*(.52+.48*above)*(1.-night)*(1.-mist.w);
+  vec3 sunColor=sunTint(mix(vec3(.902,.617,.39),vec3(.917,.52,.221),paint),mist.w);
   vec3 direct=brightness*(base+.067)*sunColor;
   float geometric=max(0.,dot(N,normalize(eye+sun)));
   float radial=dot(n,normalize(eye+sun));
@@ -305,8 +308,8 @@ void main(){
     vec2 az=ray.xz*inversesqrt(dot(ray.xz,ray.xz)+.0001);
     float west=dot(az,normalize(sun.xz))*.5+.5;
     west*=west;
-    vec3 low=mix(mix(vec3(.46,.47,.90),vec3(1.42,.60,.34),west),vec3(.15,.19,.46)+vec3(.34,.10,.05)*west,night);
-    vec3 high=mix(vec3(.20,.24,.58),vec3(.05,.07,.21),night);
+    vec3 low=mix(mix(mix(vec3(.46,.47,.90),vec3(1.42,.60,.34),west),mix(vec3(.50,.64,.86),vec3(.98,.95,.88),west),mist.w),vec3(.15,.19,.46)+vec3(.34,.10,.05)*west,night);
+    vec3 high=mix(mix(vec3(.20,.24,.58),vec3(.14,.30,.64),mist.w),vec3(.05,.07,.21),night);
     float steps=floor(atan(ray.x,ray.z)*7.+floor(p.y*.035)*1.7);
     float skyline=-.1+.2*fract(sin(steps*12.9898)*43758.5453);
     vec3 mirror=mix(low,high,smoothstep(.02,.62,ray.y));
@@ -340,6 +343,8 @@ void main(){
     lampPool*=1.-.5*tone.x*printed*(1.-smoothstep(r-mesh.z,r+mesh.z,mesh.x));
   }
   lit+=lampPool;
+  if(lamps[0].y*mist.y>.001)lit+=(streetGlow(p,N,base,dist)+cityGlow(p,N,base))*lamps[0].y*mist.y;
+  if(lamps[0].z*mist.y>.001)lit+=uplight(p,N,base)*lamps[0].z*mist.y;
   vec3 raw = base*(vec3(.52,.51,.53)*(.6+.64*openSky)+bright*facing*vec3(.85,.76,.65))+.012+glints*.57;
   lit=mix(raw,lit,paint);
   lit*=grip;
@@ -351,6 +356,7 @@ void main(){
   float neighborhood=paint*smoothstep(112.,313.,cameraPosition.y)*smoothstep(286.,732.,dist);
   // Only from high up, and far off.
   vec3 result=rooftops;
+  neighborhood*=1.-mist.w;
   if(neighborhood>0.){
     float shadeLift=1.-smoothstep(86.,206.,p.y);
     float blueShift=neighborhood*shadeLift*(smoothstep(-292.,-138.,p.z));
@@ -364,5 +370,6 @@ void main(){
     result+=neighborhood*(1.-night)*rake*story*vec3(.125,.027,.014);
     result+=neighborhood*night*vec3(.003,.004,.014);
   }
+  result+=burningThrough*vec3(1.,.66,.30)*1.4*smoothstep(120.,1100.,dist);
   gl_FragColor=vec4(result,alpha);
 }

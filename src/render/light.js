@@ -2,6 +2,8 @@ import {surfaceOffset} from './offset.js'
 import * as T from 'three'
 import {aerial} from './aerial.js'
 import {shadowCode} from './shadows.js'
+import {lightShader} from './hour.js'
+import {nightShader} from './night.js'
 import {paper} from './paper.js'
 import {frameBlock} from './frame.js'
 import vert from './wash.vert?raw'
@@ -47,7 +49,8 @@ export function paintStudio(ctx) {
     new URLSearchParams(location.search).has('plain')
   const block=ctx.frame=plain?null:frameBlock(ctx)
   if(ctx.look)ctx.look.shared=block?block.units?2:1:0
-  const fragmentShader=frag.replace('/* aerial */',aerial).replace('/* shadows */',shadowCode)
+  const surface=frag.replace('/* light */',lightShader).replace('/* night */',nightShader).replace('/* shadows */',shadowCode)
+  const fragmentShader=surface.replace('/* aerial */',aerial)
   ctx.material=({side=T.DoubleSide,map,transparent=false,depthWrite=!transparent,aerial:override,
     alphaTest=.42,opacity=1,bendDecl='',bend='',finish='',dynamic=false,print=!dynamic,uniforms={},name=''}={})=>{
     const defines={FACETS:1}
@@ -64,7 +67,7 @@ export function paintStudio(ctx) {
       name,defines,side,depthWrite,transparent,vertexColors:true,
       uniforms:{...u,card:{value:map},cutoff:{value:alphaTest},coverage:{value:opacity},...uniforms},
       vertexShader:vert.replace('/* bend declarations */',bendDecl).replace('/* bend */',bend),
-      fragmentShader:(override?frag.replace('/* aerial */',override).replace('/* shadows */',shadowCode):fragmentShader)
+      fragmentShader:(override?surface.replace('/* aerial */',override):fragmentShader)
         .replace('/* finish */',()=>finish)
     })
     // A surface that brings its own value for a shared name keeps them all.

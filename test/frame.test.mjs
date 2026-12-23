@@ -4,9 +4,12 @@ import {readFileSync} from 'node:fs'
 import {members,maps,layout,declaration,share,frameBlock} from '../src/render/frame.js'
 import {aerial} from '../src/render/aerial.js'
 import {shadowCode} from '../src/render/shadows.js'
+import {horizonShader,lightShader} from '../src/render/hour.js'
+import {nightShader} from '../src/render/night.js'
 
 const read=name=>readFileSync(new URL('../src/render/'+name,import.meta.url),'utf8')
-const fragment=read('wash.frag').replace('/* aerial */',aerial).replace('/* shadows */',shadowCode)
+// As a world city paints it: its air ends in the horizon of the hour.
+const fragment=read('wash.frag').replace('/* aerial */',horizonShader+aerial).replace('/* light */',lightShader).replace('/* night */',nightShader).replace('/* shadows */',shadowCode)
 const vertex=read('wash.vert')
 
 // Every plain uniform a shader declares, as name -> 'type' or 'type[n]'.
@@ -26,17 +29,20 @@ test('the block is laid out by the std140 rules',()=>{
   const at=Object.fromEntries(fields.map(f=>[f.name,f.offset]))
   assert.equal(at.lantern,0)
   assert.equal(at.flare,96,'six rows of sixteen bytes')
-  assert.equal(at.frameProjection,304)
-  assert.equal(at.frameView,368,'a mat4 takes four rows')
-  assert.equal(at.solar_axes,432)
-  assert.equal(at.solar_cityScale,480,'a mat3 takes three rows')
-  assert.equal(at.time,492,'a float sits in the fourth place of a vec3')
-  assert.equal(at.frameEye,560)
-  assert.equal(at.lightCount,572)
-  assert.equal(at.mist,576)
-  assert.equal(at.solar_active,592,'the mist fills its row')
-  assert.equal(at.solar_expanded,600)
-  assert.equal(size,608)
+  assert.equal(at.horizon,240)
+  assert.equal(at.lamps,272)
+  assert.equal(at.beacons,304)
+  assert.equal(at.frameProjection,464)
+  assert.equal(at.frameView,528,'a mat4 takes four rows')
+  assert.equal(at.solar_axes,592)
+  assert.equal(at.solar_cityScale,640,'a mat3 takes three rows')
+  assert.equal(at.time,652,'a float sits in the fourth place of a vec3')
+  assert.equal(at.frameEye,720)
+  assert.equal(at.lightCount,732)
+  assert.equal(at.mist,736)
+  assert.equal(at.solar_active,752,'the mist fills its row')
+  assert.equal(at.solar_expanded,760)
+  assert.equal(size,768)
   for(const f of fields){
     if(['vec3','vec4','mat3','mat4'].includes(f.type))assert.equal(f.offset%16,0,f.name)
     else assert.equal(f.offset%(f.type==='vec2'?8:4),0,f.name)

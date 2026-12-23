@@ -32,8 +32,8 @@ vec3 air(vec3 rgb, vec3 worldPoint){
     float topB = max(rgb.r,max(rgb.g,rgb.b));
     // A far row stands in the open light whatever shade the viewer is in.
     float lateB = mix(night,mist.y,shelfB);
-    vec3 shadeFlatB = mix(vec3(.47,.37,.72),vec3(.07,.09,.235),lateB);
-    vec3 litFlatB = vec3(1.02,.70,.52);
+    vec3 shadeFlatB = mix(mix(vec3(.47,.37,.72),vec3(.36,.49,.70),mist.w),vec3(.07,.09,.235),lateB);
+    vec3 litFlatB = mix(vec3(1.02,.70,.52),vec3(.90,.88,.82),mist.w);
     #ifdef FACETS
       // The flat a block takes comes from which way its wall faces, not
       // from what is drawn on it, so a wall of windows is one tone.
@@ -88,7 +88,7 @@ vec3 air(vec3 rgb, vec3 worldPoint){
   fogB=mix(fogB,mix(sunsetAirB,indigoB,night),deckB*(1.-smoothstep(1170.,2670.,reachB)));
   // By day (mist.w) the air is a pale, clear blue, whiter toward the
   // horizon and warmer toward the sun.
-  vec3 dayAirB = mix(vec3(.42,.54,.76),vec3(.58,.66,.84),horizonB);
+  vec3 dayAirB = mix(vec3(.42,.54,.76),vec3(.50,.64,.85),horizonB);
   dayAirB = mix(dayAirB,vec3(.78,.72,.70),.3*rakeB*horizonB)+vec3(.1,.08,.06)*haloB;
   fogB=mix(fogB,dayAirB,mist.w*(1.-night));
   // Clear air by day: the haze lies thinner over the far city.
@@ -102,7 +102,7 @@ vec3 air(vec3 rgb, vec3 worldPoint){
   if(mist.x>0.){
     float dropB = max(0.,cameraPosition.y-worldPoint.y);
     float sunkB = mist.x*.7*(1.-exp(-dropB*.011))*exp(-max(0.,worldPoint.y+21.)*.029);
-    vec3 mistB = mix(mix(vec3(.37,.41,.80),vec3(.72,.42,.64),forwardB),vec3(.065,.10,.30),night);
+    vec3 mistB = mix(mix(mix(vec3(.37,.41,.80),vec3(.72,.42,.64),forwardB),vec3(.44,.57,.74),mist.w),vec3(.065,.10,.30),night);
     washedB = mix(washedB,mistB,sunkB*(1.-min(1.,preserveB+.5*glimmerB)));
   }
   // Against the light each row of buildings is a paler, flatter shape
@@ -113,6 +113,7 @@ vec3 air(vec3 rgb, vec3 worldPoint){
     float burnB = mist.x*sunsetB*(1.-night)*(1.-exp(-max(0.,reachB-30.)*.0026));
     float shadedB = 1.-smoothstep(.3,.62,max(washedB.r,max(washedB.g,washedB.b)));
     vec3 emberB = mix(vec3(.80,.47,.60),vec3(1.06,.68,.55),haloB);
+    emberB = mix(emberB,vec3(.66,.74,.82),mist.w);
     burntB = mix(washedB,emberB,.66*burnB*shadedB*(1.-min(1.,preserveB)));
   }
   return burntB;

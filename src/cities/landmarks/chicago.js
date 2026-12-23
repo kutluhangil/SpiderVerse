@@ -68,7 +68,7 @@ export const landmarks = [
       const k = heightAt(527, 0, 0) / 527
       const yBase = STREET + 442 * k, yTop = STREET + 527 * k
       const white = { color: 0xf2f0ec, kind: 'iron', glow: -0.25 }
-      const glow = { color: 0xfff2d2, kind: 'light', glow: -1.6 }
+      const glow = { color: 0xfff2d2, kind: 'light', glow: -0.7 }
       const red = { color: 0xff4632, kind: 'light', glow: -2.2 }
       for (const ox of [-6, 6]) {
         const oz = step // east-center 442 m tube

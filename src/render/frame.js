@@ -9,7 +9,7 @@ import * as T from 'three'
 // Each entry is a GLSL type, a name and the length of an array. The order
 // is the layout: four-float rows first, then a float beside each vec3.
 export const members=[
-  ['vec4','lantern',6],['vec4','flare',6],['vec4','tone'],['vec4','grade'],['vec4','weather'],
+  ['vec4','lantern',6],['vec4','flare',6],['vec4','tone'],['vec4','grade'],['vec4','weather'],['vec4','horizon',2],['vec4','lamps',2],['vec4','beacons',6],
   ['vec4','solar_cityEye'],['vec4','solar_coreEye'],['vec4','solar_roofsEye'],['vec4','solar_actorEye'],
   ['mat4','frameProjection'],['mat4','frameView'],
   ['mat3','solar_axes'],

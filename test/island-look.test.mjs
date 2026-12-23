@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3} from 'three'
-import {raised,islandLook,settings} from '../src/island/look/index.js'
+import {raised,castHeight,islandLook,settings} from '../src/island/look/index.js'
 import {lenses,tint,WARM,COLD,LENS} from '../src/island/look/lights.js'
 import {fit} from '../src/render/shadows.js'
 
@@ -64,4 +64,28 @@ test('a lamp keeps its colour, and most are sodium', () => {
   for (let i = 0; i < 400; i++) warm += tint(i*31.7,i*-17.3) === WARM ? 1 : 0
   assert.ok(warm > 300 && warm < 400)
   assert.ok([WARM,COLD].includes(tint(3,4)))
+})
+
+test('the day lifts the shadows in steps and the evening gets its own back', () => {
+  const ctx = {u:{sun:{value:sun()},day:{value:0}},tick(){},ticks:[]}
+  islandLook(ctx)
+  const evening = ctx.u.shadowSun.value.clone()
+  assert.equal(ctx.shadowsTurn(),false)
+  for (const [day,height] of [[.85,50],[1,62],[0,settings.shadowSun]]) {
+    ctx.u.day.value = day
+    assert.equal(castHeight(day),height)
+    assert.equal(ctx.shadowsTurn(),true)
+    // The surfaces' sun has moved on; the shadows keep the painted bearing.
+    ctx.u.sun.value.set(-.5,.6,.4).normalize()
+    ctx.turnShadows()
+    assert.equal(ctx.shadowsTurn(),false)
+    assert.ok(Math.abs(degrees(ctx.u.shadowSun.value)-height) < 1e-6)
+  }
+  assert.ok(ctx.u.shadowSun.value.distanceTo(evening) < 1e-9)
+})
+
+test('a height given by hand stays at every hour', () => {
+  const ctx = {u:{sun:{value:sun()},day:{value:1}},tick(){},ticks:[]}
+  islandLook(ctx,{shadowSun:30})
+  assert.equal(ctx.shadowsTurn,undefined)
 })

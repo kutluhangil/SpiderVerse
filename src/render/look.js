@@ -2,6 +2,8 @@ import {Vector3,Vector4,Color,MathUtils,CustomBlending,AddEquation,OneFactor,Dst
   SrcAlphaFactor,OneMinusSrcAlphaFactor} from 'three'
 
 import {words} from './words.js'
+import {setHorizon} from './hour.js'
+import {AMBER,BEACONS} from './night.js'
 
 const {smoothstep,clamp}=MathUtils
 
@@ -13,13 +15,16 @@ const {smoothstep,clamp}=MathUtils
 //   rim     hot edge of a cast shadow, lit corners    glass  sky mirrored in dark panes
 //   rooms   varied lamp colours behind windows        layers stepped haze between skylines
 //   glow    screened halo of lamps and signs          flourish  bursts, speed lines, impact panels
+//   curve   the hue kept in bright light, navy for pure blue (render/tone.js)
+//   windows rooms burning at night  streets  pools of the street lamps
+//   uplight landmarks lit from the foot  skyglow  the city's light on the sky (render/night.js)
 // The tone groups and the layered air are off at every level: they lift
 // the shade into a pale violet and veil the far city, and the evening
 // loses its dark canyons and its contrast. look.set() can still raise them.
 export const levels=[
-  {screen:0,hatch:0,ink:.6,plates:.7,ghost:0,group:0,rim:.6,glass:1,rooms:1,layers:0,glow:0,flourish:0},
-  {screen:.8,hatch:.8,ink:1,plates:1,ghost:.7,group:0,rim:1,glass:1,rooms:1,layers:0,glow:.7,flourish:1},
-  {screen:1,hatch:1,ink:1,plates:1,ghost:1,group:0,rim:1,glass:1,rooms:1,layers:0,glow:1,flourish:1}
+  {screen:0,hatch:0,ink:.6,plates:.7,ghost:0,group:0,rim:.6,glass:1,rooms:1,layers:0,glow:0,flourish:0,curve:1,windows:1,streets:1,uplight:0,skyglow:1},
+  {screen:.8,hatch:.8,ink:1,plates:1,ghost:.7,group:0,rim:1,glass:1,rooms:1,layers:0,glow:.7,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1},
+  {screen:1,hatch:1,ink:1,plates:1,ghost:1,group:0,rim:1,glass:1,rooms:1,layers:0,glow:1,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1}
 ]
 // Distance between dots as a fraction of the picture height, measured
 // through the game's own lens. A wider view or the rush of a dive does
@@ -41,6 +46,10 @@ export function look(ctx){
   const grade=u.grade={value:new Vector4()}
   const press=u.press={value:new Vector4()}
   const extra=u.extra={value:new Vector4()}
+  const develop=u.develop={value:new Vector4()}
+  // The gains of the lit night and the colour of the city's lamps.
+  const lamps=u.lamps={value:[new Vector4(),new Vector4(...AMBER,1)]}
+  const beacons=u.beacons={value:Array.from({length:BEACONS},()=>new Vector4())}
   // A city's own print: technique gain, paper gain, a slow clock, a paper step.
   const signature=u.signature={value:new Vector4()}
   const paperTint=u.paperTint={value:new Color(1,1,1)}
@@ -69,6 +78,8 @@ export function look(ctx){
   // The city's technique and paper (cities/looks.js), and whether the
   // player keeps them (City style; Classic is the plain print).
   let signGain=0,paperGain=0,cityStyle=true,since=null
+  // The city's own air at the horizon (render/hour.js).
+  let airTint=[1,1,1]
   const capture=typeof __CAPTURE__!=='undefined'&&__CAPTURE__
   const still=()=>calm||capture||!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   let chosen=2,ceiling=2
@@ -174,6 +185,8 @@ export function look(ctx){
     grade.value.set(g('group')*paint,g('rim')*paint,g('glass')*paint,g('layers')*paint)
     press.value.set(g('ink'),g('plates'),g('ghost'),g('glow'))
     extra.value.set(calm?0:gain.flourish*paint,0,0,0)
+    develop.value.set(g('curve')*paint,1-Math.max(u.day?.value??0,u.dusk?.value??0),0,0)
+    lamps.value[0].set(g('windows'),g('streets'),g('uplight'),g('skyglow')).multiplyScalar(paint)
     // The print arrives with the city, and on the lightest print level
     // only its paper stays. Comic dots scale both, and Off takes both away.
     since??=t
@@ -181,6 +194,7 @@ export function look(ctx){
     const on=cityStyle?dotGain*arrive*paint:0
     signature.value.set(level>0?signGain*on:0,paperGain*on,still()?0:t,capture?0:Math.floor(t/8))
     mist.value.set(g('layers')*paint,u.dusk?.value??0,air.view*air.fog*(air.hour??1),u.day?.value??0)
+    if(u.horizon)setHorizon(u.horizon,u.day.value,u.dusk.value,u.weather.value.z,airTint,lamps.value[1],lamps.value[0].w)
     for(const mark of marks){
       const age=(t-mark.start)/mark.life
       const live=age>=0&&age<1
@@ -212,6 +226,8 @@ export function look(ctx){
   ctx.beam=beam
   ctx.mark=sign
   ctx.look={
+    // beacons([[x,z,radius,height],...]) lights a world's landmarks at night.
+    beacons(list){beacons.value.forEach((b,i)=>b.set(...(list[i]??[0,0,0,0])))},
     gain,levels,quality,fit,flourish,
     get level(){return level},
     set(name,value){if(name in gain)gain[name]=+value},
@@ -219,13 +235,15 @@ export function look(ctx){
     // style() goes back to the plain print.
     // A city's sign ({kind, gain}) and paper ({tint, grain}) are its own
     // technique and sheet (render/sign.frag).
-    style({scale:s={},lift:l={},sign,paper}={}){
+    style({scale:s={},lift:l={},sign,paper,air:tint,lamps:hue=AMBER}={}){
       for(const k of Object.keys(gain)){scale[k]=s[k]??1;lift[k]=l[k]??0}
       const kind=Math.max(0,SIGNS.indexOf(sign?.kind??''))
       signGain=kind?sign.gain??1:0
       paperGain=kind?paper?.grain??0:0
       paperTint.value.setRGB(...(paper?.tint??[1,1,1]))
       ctx.sign?.(kind)
+      airTint=tint??[1,1,1]
+      lamps.value[1].set(...hue,1)
       since=null
     },
     // City style (display.js): false draws every city in the plain print.

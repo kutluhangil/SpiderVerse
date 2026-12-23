@@ -5,16 +5,31 @@
 import * as T from 'three'
 import {pigments,windowInk} from '../world/manhattan/glass.js'
 import {STREET} from './far.js'
+import {horizonShader} from '../render/hour.js'
+import {lampUniform,roomShader} from '../render/night.js'
 
 // The skyline's ink, with its brush, hatching and tar laid in world space
 // (so they hold still as the eye moves) and its distance and sun bearing
 // read from the eye.
 const ink = ['vec2 plane=vec2(vPos.x+.465*vPos.z,vPos.y);','vec2 offset=vPos.xz-cameraPosition.xz;',
-  'vec2 strokeAt=vec2(vPos.x+.48*vPos.z,plane.y);','vec2 tar=vec2(vPos.x-.18*vPos.z,vPos.z);']
+  'vec2 strokeAt=vec2(vPos.x+.48*vPos.z,plane.y);','vec2 tar=vec2(vPos.x-.18*vPos.z,vPos.z);',
+  'vec3 base=mix(ink,warm,lit);','float echo=windowWall','float glint=paint*windowWall','float top=pow(undercoat(pt.y),5.);',
+  'vec3 air=mix(veil,','air=mix(air,mix(vec3(.716,.548,.734),']
   .reduce((text,line) => {
     if (!text.includes(line)) throw new Error('The skyline ink changed: '+line)
     return text
   },windowInk)
+  // By day the same walls: their own pigment in white sunlight, the sky in
+  // their glass and clear blue air between them.
+  .replace('vec3 base=mix(ink,warm,lit);',`warm=mix(warm,vPigment*vec3(1.75,1.66,1.5)+.05,day);
+        vec3 base=mix(ink,warm,lit);`)
+  .replace('float echo=windowWall',`skyColour=mix(skyColour,mix(vec3(.20,.36,.62),vec3(.52,.70,.90),high*.32+sky*.56),day);
+          float echo=windowWall`)
+  .replace('float glint=paint*windowWall',`shell=mix(shell,vec3(.86,.90,.92),day);
+          float glint=paint*windowWall`)
+  .replace('float top=pow(undercoat(pt.y),5.);','warmLine*=1.-.8*day;float top=pow(undercoat(pt.y),5.);')
+  .replace('vec3 air=mix(veil,','veil=mix(veil,mix(vec3(.45,.60,.82),vec3(.62,.70,.80),west),day);haze*=1.-.3*day;vec3 air=mix(veil,')
+  .replace('air=mix(air,mix(vec3(.716,.548,.734),','air=mix(air,mix(mix(vec3(.716,.548,.734),vec3(.52,.68,.88),day),')
   .replace('vec2 plane=vec2(vPos.x+.465*vPos.z,vPos.y);','vec2 plane=vec2(vWorld.x+.465*vWorld.z,vWorld.y);')
   .replace('vec2 offset=vPos.xz-cameraPosition.xz;','vec2 offset=vPos.xz;')
   .replace('vec2 strokeAt=vec2(vPos.x+.48*vPos.z,plane.y);','vec2 strokeAt=vec2(vWorld.x+.48*vWorld.z,plane.y);')
@@ -26,7 +41,7 @@ export function farLook(ctx,mask,cols,name) {
   const m = new T.ShaderMaterial({
     name,
     defines:{DEPTH:'.35'},
-    uniforms:{time:ctx.u.time,night:ctx.u.night,paint:ctx.u.paint,sun:ctx.u.sun,nearMask:{value:mask},...pigments(ctx)},
+    uniforms:{time:ctx.u.time,night:ctx.u.night,day:ctx.u.day,dusk:ctx.u.dusk,horizon:ctx.u.horizon,lamps:ctx.u.lamps,paint:ctx.u.paint,sun:ctx.u.sun,nearMask:{value:mask},...pigments(ctx)},
     side:T.FrontSide,
     vertexShader:/* glsl */`
       uniform sampler2D nearMask;
@@ -69,12 +84,14 @@ export function farLook(ctx,mask,cols,name) {
       }
     `,
     fragmentShader:/* glsl */`
-      uniform float time,night,paint;
+      uniform float time,night,day,dusk,paint;
       uniform vec3 sun;
       varying vec4 vDesign,vSpan;
       varying vec3 vPos,vPigment,vWorld;
       varying vec4 vEdge;
       varying float vRim;
+      ${horizonShader}
+      ${lampUniform}${roomShader}
       ${ink}
       void main(){
         // Past a kilometre and a half single panes are smaller than a
@@ -93,8 +110,9 @@ export function farLook(ctx,mask,cols,name) {
         // Toward the sun the skyline's glow turns whole districts cream:
         // keep it a warm glaze over the body, not a white-out.
         float glare=smoothstep(.38,.7,dot(colour,vec3(.3,.55,.15)))*clamp((colour.r-colour.b)*2.,0.,1.);
-        colour=mix(colour,colour*vec3(.86,.62,.6),.55*glare);
+        colour=mix(colour,colour*vec3(.86,.62,.6),.55*glare*(1.-day));
         float seed=vDesign.z;
+        vec3 through=vec3(0.);
         if(vDesign.x<-3.5){
           // Roofs: tar, gravel and the odd green copper, never one sheet.
           colour*=.55+.4*fract(seed*7.31);
@@ -109,18 +127,32 @@ export function farLook(ctx,mask,cols,name) {
           float pick=fract(sin(dot(room,vec2(12.9898,78.233))+seed*91.7)*43758.5453);
           float lit=step(.93-.06*seed,pick)*step(-.5,vDesign.x)*step(1.5,vEdge.w);
           float fade=1.-.6*smoothstep(800.,4000.,span);
-          colour+=lit*vec3(1.,.55,.24)*mix(.2,.45,night)*fade*smoothstep(4.,12.,rise);
+          colour+=lit*vec3(1.,.55,.24)*mix(.2,.45,night)*fade*smoothstep(4.,12.,rise)*(1.-dusk*lamps[0].x);
+          // After dusk, the rooms the near city lights (render/night.js).
+          float evening=dusk*lamps[0].x*step(-.5,vDesign.x)*step(1.5,vEdge.w);
+          if(evening>.001){
+            vec2 px=fwidth(vEdge.xy),off=abs(fract(vEdge.xy)-.5);
+            vec2 pane=1.-smoothstep(vec2(.36,.30)-px,vec2(.36,.30)+px,off);
+            vec4 burning=litRooms(vEdge.xy,px,seed*97.,step(2.5,vDesign.x)*step(vDesign.x,7.5));
+            float cover=mix(pane.x*pane.y,.55,smoothstep(.35,.8,max(px.x,px.y)));
+            colour=mix(colour,burning.rgb,burning.a*cover*evening);
+            burning.rgb*=cover*evening;
+            through=burning.rgb;
+          }
         }
         // An ink line down every corner and along the roofline.
         float edge=min(min(vEdge.x,vEdge.z-vEdge.x),vEdge.w-vEdge.y);
         float line=(1.-smoothstep(.08,.3,edge))*step(-.5,vDesign.x);
         colour*=1.-.45*line;
         // A crisp rim of warm light on faces turned to the sunset.
-        colour+=vec3(.42,.17,.06)*pow(vRim,3.)*(1.-night)*.55;
-        // Distance only tints toward the horizon's rose.
+        colour+=mix(vec3(.42,.17,.06),vec3(.20,.18,.14),day)*pow(vRim,3.)*(1.-night)*.55;
+        // Distance only tints toward the foot of the sky and, at the very
+        // end of the world, is it.
         float far=length(vWorld.xz-cameraPosition.xz);
-        colour=mix(colour,mix(vec3(.62,.38,.5),vec3(.1,.1,.26),night),.42*smoothstep(2600.,9000.,far));
-        gl_FragColor=vec4(colour,1.);
+        vec3 foot=skyFoot((vWorld.xz-cameraPosition.xz)/max(far,.001));
+        colour=mix(colour,mix(mix(vec3(.62,.38,.5),foot,day),vec3(.1,.1,.26),night),.42*smoothstep(2600.,6000.,far));
+        colour=mix(colour,foot,smoothstep(4200.,9200.,far));
+        gl_FragColor=vec4(colour+through*vec3(1.,.66,.30)*1.4*smoothstep(1800.,5000.,far)*(1.-smoothstep(6500.,9200.,far)),1.);
       }
     `
   })

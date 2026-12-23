@@ -76,7 +76,7 @@ export function makePlayer(asset, shared = {}, look = {}) {
   if (look.height) asset.scene.scale.setScalar(look.height)
   const uniforms = {
     sun:u(new T.Vector3(.26,.225,-.94).normalize()), paint:u(1), wind:u(.65),
-    night:u(0), lit:u(1), time:u(0), ...shared,
+    night:u(0), day:u(0), lit:u(1), time:u(0), ...shared,
     art:u((look.print ?? print)()), twill:u(denim()),
     look:u(new T.Vector4()), motion:u(new T.Vector4()), recognition:u(new T.Vector3()),
     flow:u(new T.Vector3()), curlLag:u(new T.Vector3()), damp:u(new T.Vector2(-1e4,0))

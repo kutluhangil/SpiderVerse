@@ -1,0 +1,457 @@
+# SpiderVerse Geliştirme Planı 4: Işık, Gece ve Baskı Kalitesi
+
+> Tarih: 2026-12-23. Önceki planlar: `GELISTIRME-PLANI.md` (Faz 0–7), `GELISTIRME-PLANI-2.md` (Faz 8–16), `GELISTIRME-PLANI-3.md` (Faz 17–28). Bu plan Faz 29'dan başlar.
+>
+> **Durum: Paket A (Faz 29–32) tamam, 2026-12-23.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi. Gördüğü eksikler henüz listelenmedi; Paket B'den (Faz 33) önce sorulacak. Ölçümler: `docs/archive/olcumler-plan4.md`.
+>
+> Bu belge Claude Code'un faz faz uygulaması için yazıldı. Her faz tek başına teslim edilebilir; bir faz bitmeden sonrakine geçilmez. Commit ve push yalnız Kutluhan açıkça istediğinde yapılır; build ve testler geçtiğinde ev sunucusuna deploy sormadan yapılabilir.
+
+---
+
+## 1. Kısa sonuç
+
+Oyunun kendine ait bir baskı dili var ve altın saatte çok güzel görünüyor. Sorun üslupta değil. Sorun, bu üslubun **tek bir saate göre boyanmış olması**: öğlen ve gece, altın saatin üstüne eklenmiş ayarlar gibi duruyor.
+
+En büyük görsel kazanç yeni efektlerden değil, şu dört işten gelecek:
+
+1. Günün saatini bütün shader'lara öğretmek (Faz 30).
+2. Renk eğrisini düzeltmek (Faz 31).
+3. Geceyi gerçekten ışıklandırmak (Faz 32).
+4. Orta ve uzak mesafedeki düz kutulara cephe ve çatı vermek (Faz 33).
+
+Bu dördü bitmeden eklenecek her yeni efekt, bozuk bir temelin üstüne binmiş olur. Bu yüzden sıra böyle kuruldu.
+
+**Teknik yön:** WebGL2 ve mevcut GLSL motoru kalır, derinleştirilir. Gerekçesi 4. bölümde.
+
+## 2. Teşhis
+
+### 2.1 Nasıl bakıldı
+
+- 11 şehrin teras görüntüsü üç saatte incelendi: öğle, altın saat, gece.
+- Dört şehirde (Manhattan, Tokyo, Paris, Dubai) terastan atlanıp düşerken, sallanırken ve yerde ya da duvarda 32 oyun karesi alındı. Kareler 1600×900, gerçek GPU ile çizildi.
+- Karelerden sayı çıkarıldı ve görülen kusurların nedeni kodda arandı.
+
+![Yedi şehir, teras: öğle, altın saat, gece](media/plan4/teras.jpg)
+
+![Manhattan (altın saat, gece) ve Tokyo (öğle, gece): düşüş, sallanma, yer](media/plan4/oyun-1.jpg)
+
+![Paris (öğle, altın saat) ve Dubai (öğle, gece): düşüş, sallanma, yer](media/plan4/oyun-2.jpg)
+
+### 2.2 Ölçülen değerler (başlangıç çizgisi)
+
+| Kare | Ortalama parlaklık (0–255) | Çok karanlık alan | Patlamış beyaz | Doymuş saf mavi | Sıcak ışık alanı |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Manhattan gece, sallanma | 25,6 | **%45,6** | %0 | %0,8 | **%0,17** |
+| Manhattan gece, düşüş | 28,8 | %23,6 | %0 | %1,0 | %0,06 |
+| Tokyo gece, düşüş | 34,4 | %4,2 | %0 | **%22,3** | %0,33 |
+| Tokyo gece, sallanma | 39,8 | %11,4 | %0 | %5,7 | %0,22 |
+| Dubai gece, düşüş | 31,0 | %6,4 | %0 | %2,0 | **%0,01** |
+| Dubai öğle, düşüş | 110,5 | %0 | **%1,14** | %0 | %19,2 |
+| Paris öğle, düşüş | 108,8 | %0,1 | %0,29 | %0 | %13,6 |
+| Paris altın saat, düşüş | 81,1 | %0,1 | %0 | %0 | %10,6 |
+
+Tanımlar (0–255 kanal değerleriyle):
+
+- **Çok karanlık:** parlaklık 20'nin altında.
+- **Patlamış:** R ve G 247'nin, B 240'ın üstünde.
+- **Saf mavi:** B 150'nin üstünde, R 45'in, G 60'ın altında.
+- **Sıcak:** R 170'in üstünde ve B'nin 1,25 katından büyük.
+
+En çarpıcı satır sonuncu sütun: **gece karelerinin hiçbirinde sıcak ışık alanı %0,33'ü geçmiyor.** Gece şehri bu yüzden ışıklı değil, sadece mavi görünüyor.
+
+### 2.3 Kusurlar ve kök nedenleri
+
+"Kesin" satırlarında neden kodda okundu. "Olası" satırlarında ilk iş nedeni doğrulamaktır.
+
+| # | Görülen | Neden | Güven | Faz |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Öğle vakti ufukta turuncu ya da pembe bant, gökyüzüyle arasında cetvelle çizilmiş gibi bir kenar; gece aynı yerde koyu levha | `src/island/index.js` içindeki `worldAir`, 4,2 km'den sonra ufku sabit gün batımı renklerine boyuyor ve `mist.w` (gündüz miktarı) değerini okumuyor | Kesin | 30 |
+| 2 | Öğle ile altın saatte binalar neredeyse aynı renkte | `u.day` yalnız `look.js`, `aerial.js`, `wash.frag`, `sky.js`, `finish.frag` ve `play.js` içinde var. Uzak şehir (`farLook.js`), nehir (`river.js`) ve karakter (`player/layers.js`) öğleni hiç bilmiyor. `farLook.js` öğlen de gül rengi mesafe tonu ve turuncu kenar ışığı ekliyor | Kesin | 30 |
+| 3 | Gölgeler her saatte aynı yöne ve aynı uzunlukta düşüyor | Gölgeler sabit bir güneşten pişiriliyor (`u.shadowSun`; adada 42°) | Kesin | 30 |
+| 4 | Öğle göğü yukarıda mavi, ama ufka yakın geniş bir alanda beyaz-gri. Teras görüntüsü yalnız bu kısmı gösterdiği için gök renksiz duruyor | `sky.js` gündüz karışımı `smoothstep(-.02,.42,height)` ile çok yavaş maviye dönüyor | Kesin | 30 |
+| 5 | Gece şehir ışıksız ve tek renk | Dünya şehirlerinde sokak lambaları yüzey ışığı (`ctx.light`) üretmiyor; `look/lights.js` bunu geceyi soldurduğu için bilerek kapatmış. Yakın yüzeyler de en çok 6 lamba görüyor (`wash.frag`, `lantern[6]`) | Kesin | 32 |
+| 6 | Uzak binalarda yanan pencere çok az | `farLook.js` oda kümelerinin yalnız yaklaşık %7–13'ünü yakıyor ve bunu 4 km'ye doğru %40'a kısıyor; 1,5–2,6 km'den sonra pencere dokusu tamamen kalkıyor | Kesin | 32 |
+| 7 | Gece doymuş saf mavi yüzeyler (Tokyo, Dubai pencere çerçeveleri) | `finish.frag` içindeki `filmic` omuzu her kanalı ayrı sıkıştırıyor, renk doygunluğu için sınır yok. Tokyo'da cel bantları bunu büyütüyor | Kısmen: eğri kesin, mavinin asıl kaynağı Faz 31'in ilk adımında ayrıştırılacak | 31 |
+| 8 | Tokyo'da bant kenarlarında kumlanma | `sign.frag` son parlaklığa sert `step` uyguluyor; parlaklık zaten doku ve nokta gürültüsü taşıyor | Kesin | 31 |
+| 9 | Öğlen patlayan çatılar (Dubai), gece bembeyaz yanan anten (Chicago) | Açık malzemede parlaklık sınırı yok; anten ışığı saate göre kısılmıyor | Olası | 31 |
+| 10 | Orta ve uzak mesafede düz kutular, büyük boş duvarlar, çıplak çatılar | Uzak kademede cephe ve çatı bilgisi yok, yalnız gövde rengi ve köşe çizgisi var | Kesin | 33 |
+| 11 | Dubai ve İstanbul'da binalar boş zemine saçılmış gibi | Kaynak veride bina seyrek; aradaki zemin tek renk düz levha | Olası | 33 |
+| 12 | Yol ve cephelerde çapraz çizgi deseni | Tarama deseni uzakta piksel ızgarasıyla çakışıyor | Olası | 34 |
+| 13 | Karakter gece koyu zeminde kayboluyor | Kenar ışığı (`edge.js`, `layers.js`) sahnenin arka plan parlaklığını hesaba katmıyor | Olası | 37 |
+| 14 | Ağaca yakın duvarda ekranın yarısını yaprak kaplıyor | Kamerayla oyuncu arasındaki yaprak soldurulmuyor | Olası | 37 |
+| 15 | `npm run looks` "street" görüntüsü sokağı göstermiyor | Kamera Manhattan'da sütunun arkasında, Tokyo ve Londra'da cephenin önünde kalıyor | Kesin | 29 |
+| 16 | Teras karelerinde ufukta açık renkli yatay levha | Uzak zeminin havası ile gökyüzünün ufuk rengi ayrı hesaplanıyordu | Kesin | 30 |
+
+### 2.4 İyi olan ve korunacak olan
+
+- Altın saat ve gün batımı göğü.
+- Yakın cephelerin boya ve mürekkep dokusu.
+- Yakın plandaki karakter: ceket, kapüşon ve saç katmanları.
+- Tokyo'nun öğle vakti sallanma karesi. Mavi gök, dizilmiş kuleler ve okunan silüet, bu planın bütün şehirlerde ulaşmak istediği seviyedir.
+
+## 3. Sanat yönü: "ışık boyanır, gölge basılır"
+
+Tema değişmiyor. Şehir hâlâ boyanmış ve basılmış bir kâğıt dünyası. Aşağıdaki ilkeler her fazda karar ölçütüdür:
+
+1. **Işık boyadır, gölge baskıdır.** Aydınlık alanlar temiz ve geniş boya yüzeyidir. Nokta, tarama ve mürekkep gölgede yoğunlaşır. Doku her yere eşit serpilmez.
+2. **Her saatin kendi paleti var.** Öğle: açık mavi gök, nötr sıcak duvar, kısa mavi gölge. Altın saat: bugünkü görünüm, referanstır. Gece: lacivert zemin üstünde kehribar pencereler, renkli tabelalar ve ıslak yansımalar.
+3. **Üç değer planı.** Oyuncu, orta plan ve ufuk her karede üç ayrı parlaklık kümesine oturur. Oyuncunun silüeti her zaman arka plandan ayrılır.
+4. **Şehir imzası kalır.** Sekiz imza (ebru, suluboya, cel, noir, ağaç baskı, deco, riso, delft) silinmez, temizlenir.
+5. **Baskı dokusu yüzeye yapışır.** Kamera hareket ederken nokta ve tarama ekranda yüzmez.
+6. **Özgünlük.** Karakterler oyunun kendi kadrosudur (Rook, Nova, Rafa, Ilse, Deniz, Juno, Atlas, Sora). Hiçbir filmin karakteri, sahnesi ya da planı kopyalanmaz.
+
+## 4. Araştırma ve teknik kararlar
+
+### 4.1 Hangi motor
+
+| Seçenek | Kazanç | Bedel | Karar |
+| :--- | :--- | :--- | :--- |
+| **A. WebGL2 + mevcut motoru derinleştirmek** | Kusurların tamamı burada çözülebilir; üslup korunur | Büyük shader'larda dikkatli iş | **Önerilen** |
+| B. WebGPU / TSL'ye taşımak | Kümelenmiş ışık, hesaplama shader'ı | GLSL malzemelerin hepsi yeniden yazılır; ilk günden görünür kazanç yok | Hayır |
+| C. Gerçekçi PBR | Fiziksel yansıma ve ışık | Oyunun kimliğini siler | Hayır |
+
+- WebGPU için otomatik geçiş yolu yok, malzemeler tek tek taşınıyor ([geçiş rehberi](https://www.buildmvpfast.com/blog/threejs-webgl-to-webgpu-renderer-migration-2026)). Bir kullanıcı r182 WebGPU'yu r170 WebGL'den yavaş ve gölgelerini daha kötü bulduğunu bildirmiş ([forum](https://discourse.threejs.org/t/webgpu-significant-performance-drop-and-shadow-quality-regression-in-r182-vs-webgl-r170/89322.md)). Bu tek bir rapor, genel kural değil.
+- **Three.js 0.180.0'da kalınır.** Yeni sürümler WebGL tarafındaki `GTAOPass`, `SSAOPass` ve `SSRPass` gibi geçişleri kaldırdı ([Migration Guide, r188 → r189](https://github.com/mrdoob/three.js/wiki/Migration-Guide)). Bu projenin kendi geçiş zinciri olduğu için kaldırmalar bizi etkilemez, ama sürüm yükseltmek de bu plana bir şey kazandırmaz.
+
+### 4.2 Teknik teknik karar
+
+| Konu | Bulgu | Karar |
+| :--- | :--- | :--- |
+| Ton eğrisi | ACES patlayan renkte ton kaydırıyor; AgX tonu daha iyi koruyor ama soluklaştırıyor ([forum](https://discourse.threejs.org/t/tone-mapping-overview/75204), [model-viewer](https://modelviewer.dev/examples/tone-mapping)) | Hazır eğri alınmaz. Mevcut omuz, tonu koruyan kendi eğrimizle değişir; altın saat aynı kalır |
+| Çok sayıda ışık | three.js `ClusteredLighting` yalnız WebGPU'da ([belge](https://threejs.org/docs/pages/ClusteredLighting.html)) | Lambalar veri dokusuna yazılır, zemin ızgarasıyla okunur |
+| Oda içleri | Interior mapping, ek geometri olmadan pencere arkasında oda çiziyor ([van Dongen](https://gamedeveloper.com/programming/interior-mapping-rendering-real-rooms-without-geometry)) | Yakın cephelerde kullanılır |
+| Ortam gölgesi | GTAO yarı çözünürlükte PS4'te yaklaşık 0,5 ms ([Activision](https://www.activision.com/cdn/research/Practical_Real_Time_Strategies_for_Accurate_Indirect_Occlusion_NEW%20VERSION_COLOR.pdf)); visibility bitmask ince nesnelerde daha doğru ([arXiv 2301.11376](https://arxiv.org/pdf/2301.11376)) | Yarı çözünürlük + derinliğe duyarlı yumuşatma |
+| Yüzeye yapışan nokta | Surface-stable fractal dithering noktaları yüzeyde tutup ekrandaki boyutunu sabit tutuyor ([runevision](https://runevision.com/tech/dither3d)) | Fikir kullanılır, kod kopyalanmaz (kaynak MPL-2.0). `halftone()` zaten benzer bir oktav düzeni taşıyor; tarama da aynı düzene geçer |
+| Boya fırçası filtresi | Anizotropik Kuwahara gerçek zamanlı çalışabiliyor ([CGF 2009](https://diglib.eg.org/handle/10.2312/CGF.v28i7pp1955-1963)); büyük çekirdek ayrıntıyı bozuyor ([Heckel](https://blog.maximeheckel.com/posts/on-crafting-painterly-shaders)) | Yalnız en üst kademede ve fotoğraf modunda, deneme kapısıyla (Faz 39) |
+| Gök | Hillaire LUT modeli gerçekçi gök veriyor ([makale](https://diglib.eg.org/handle/10.1111/cgf14050)) | Alınmaz. Boyalı gök kimliğin parçası; saat paletleri elle kurulur |
+| Zamansal kenar yumuşatma (TAA) | Stilize ve ince çizgili WebGL2 sahnesinde işe yaradığına dair kaynak bulunamadı | Alınmaz, MSAA kalır |
+
+### 4.3 Performans payı
+
+Önceki ölçümde tam kare 2880×1800'de yaklaşık 4 ms sürüyordu ve Apple M6 her yerde 60 FPS'e kilitliydi. 16,7 ms'lik karede masaüstünde ciddi boş yer var. Telefonda yok.
+
+| Kademe | Hedef GPU süresi | Ne alır |
+| :--- | :--- | :--- |
+| `press` (yeni, Faz 34) | ≤ 11 ms | Hepsi |
+| `full` | ≤ 8 ms | Kuwahara dışında hepsi |
+| `trim` | ≤ bugünkü + 1 ms | Renk, saat, gece ışığı, sade ortam gölgesi |
+| `lean`, `bare` | ≤ bugünkü + 0,3 ms | Yalnız renk, saat ve ucuz gece ışığı |
+
+Fazlardaki ms değerleri **hedeftir, ölçüm değildir**. Her faz gerçek değeri `docs/archive/olcumler-plan4.md` dosyasına yazar.
+
+## 5. Koruma kuralları
+
+Plan 3'ün 3. bölümündeki kuralların tamamı geçerlidir. Bu plana özel ekler:
+
+- **`motor.js` hiçbir fazda değişmez.** `PHYSICS_VERSION` aynı kalır, skor tablosu etkilenmez.
+- **Altın saat referanstır.** Faz 30 ve 31'den sonra altın saat kareleri eskisiyle yan yana konur; belirgin bir fark varsa Kutluhan onaylamadan ilerlenmez.
+- **Titreme geri gelmez.** Plan 2'deki titreme dersleri geçerlidir; ekran uzayında rastgele değişen desen eklenmez.
+- **Ekran efekti sınırı** tek efekt için 0,6 ms olarak kalır. Faz 35 ve 39 yalnız `press` kademesinde bunu aşabilir ve bütçeleri ayrıca yazılıdır.
+- **Telefon:** yeni GPU belleği plan toplamında 8 MB'ı geçmez.
+- **Kapatılabilirlik:** her yeni efektin kazancı `render/look.js` içindeki `levels` tablosunda bir satırdır; 0 yapıldığında eski görüntü döner.
+- **Shader boyutu:** `finish.frag` ve `wash.frag` zaten 300 satırın üstünde. Yeni iş ayrı GLSL parçası olarak eklenir.
+
+**Başlangıç noktası:** Plan 3'ün tamamı `16eabe3` commit'inde ve pushlandı (2026-12-23). Bu plan temiz bir çalışma ağacından başlar; karşılaştırmalar bu commit'e göre yapılır.
+
+---
+
+## 6. Sıra
+
+| Faz | Konu | Görsel etki | Büyüklük | Bağlı olduğu |
+| :--- | :--- | :--- | :--- | :--- |
+| 29 | Ölçüm: doğru kameralar ve görüntü sayıları | Yok (güvence) | Küçük | — |
+| 30 | Günün saati her yerde | **Çok yüksek** | Orta | 29 |
+| 31 | Renk eğrisi, doygunluk ve ışıma | **Çok yüksek** | Orta | 30 |
+| 32 | Işıklı gece | **Çok yüksek** | Büyük | 31 |
+| 33 | Cepheler, çatılar ve uzak şehir | **Çok yüksek** | Büyük | 30 |
+| 34 | Mürekkep 2: çizgi, tarama, ortam gölgesi, `press` kademesi | Yüksek | Büyük | 31 |
+| 35 | Cam, su ve ıslak sokak | Yüksek | Büyük | 32, 34 |
+| 36 | Gök, bulut ve hava | Yüksek | Orta | 30, 31 |
+| 37 | Karakter ışığı ve kamera önü | Yüksek | Orta | 31 |
+| 38 | Hareket efektleri ve sapan ipi | Orta | Orta | 34 |
+| 39 | Boya filtresi ve fotoğraf kalitesi (deneme) | Belirsiz | Orta | 34 |
+| 40 | Plan 3 eksikleri, cihaz turu, yayın | Güven | Orta | hepsi |
+
+**Paketler:**
+
+- **Paket A (29–32):** görüntüyü en çok değiştiren bölüm. Burada durulsa bile oyun belirgin biçimde güzelleşir.
+- **Paket B (33–35):** şehrin ayrıntısı ve malzemesi.
+- **Paket C (36–40):** atmosfer, karakter, hareket ve kapanış.
+
+---
+
+## 7. Fazlar
+
+### Faz 29: Ölçüm: doğru kameralar ve görüntü sayıları
+
+**Neden:** Bugünkü "street" görüntüsü sokağı göstermiyor. Boyut değişince karşılaştırma %100 fark veriyor ve gerçek bozulmayı gizliyor. Görüntü kalitesini sayıyla izleyen bir şey de yok.
+
+**Yapılacaklar:**
+1. `scripts/looks.mjs`: her şehir için `teras`, `düşüş`, `sallanma`, `sokak`, `yakın karakter` görüntüleri; su kıyısı olan şehirlerde `su`. Konumlar `window.study.draw` ile sabit girdiden üretilir. Şehre özel başlangıç noktası gerekiyorsa `src/cities/registry.js` yerine script içindeki bir tabloda durur.
+2. Sokak görüntüsü için oyuncu ile kamera arasının boş olduğu doğrulanır (`motor.cast`); engel varsa script hata verir, sessizce kötü kare kaydetmez.
+3. Boyutu farklı önceki çalışma karşılaştırmaya alınmaz; script bunu açıkça yazar.
+4. `scripts/lib/picture.mjs`: 2.2'deki beş sayı ve **ufuk dikişi** ölçüsü. Dikiş, ufuk çevresindeki komşu satır ortalamaları arasındaki en büyük renk sıçramasıdır.
+5. Titreme ölçüsü: kamera 30 kare boyunca çok yavaş döner, ardışık kareler hizalanıp farkın ortalaması alınır.
+6. Şehirler paralel çekilir (en çok 4 tarayıcı).
+7. Başlangıç değerleri `docs/archive/olcumler-plan4.md` dosyasına yazılır.
+
+**Kabul:** 13 şehirde her görüntüde oyuncu görünür. Aynı sürüm iki kez çekildiğinde fark %0. `scripts/lib/picture.mjs` için birim testi var.
+
+**Risk:** Düşük. Oyuna giden kod değişmez.
+
+**Sonuç (2026-12-23):** Tamam. 228 karelik taban çizgisi alındı, hiçbir karede oyuncunun önü kapalı değil, iki çekim arasındaki fark %0. Titreme 30 yerine 24 karede ölçülüyor. Ek araç: `scripts/cost.mjs`, iki build'in GPU süresini karşılaştırır.
+
+---
+
+### Faz 30: Günün saati her yerde
+
+**Neden:** 1–4 numaralı kusurların ortak nedeni, `u.day` değerinin yalnız altı dosyada bilinmesi.
+
+**Yapılacaklar:**
+1. `src/render/hour.js`: tek GLSL parçası ve tek palet tablosu. İşlevler: `skyAt(yön)`, `sunTint()`, `fillTint()`, `farTint(yön)`. Girdi: `day`, `dusk`, `night`, `weather`. Dört durak: sabah, öğle, altın saat, gece.
+2. `worldAir` ufku kendi sabit renkleri yerine `skyAt` ile alır. Uzak şehir ve gök aynı işlevi okuduğu için dikiş tanımı gereği kapanır.
+3. `sky.js`: gündüz mavisi ufka daha yakın başlar; en alttaki ince bant sıcak beyaz kalır.
+4. `farLook.js`: gül rengi mesafe tonu ve turuncu kenar ışığı `farTint` ve `sunTint` ile değişir.
+5. `river.js` ve `player/layers.js` güneş rengini aynı yerden alır.
+6. **Gölge yönü.** Önce ölçülür: gölge haritalarını yeniden pişirmenin süresi kaydedilir. Sonra gölge yönü üç durağa bağlanır (sabah, öğle, akşam) ve yalnız zaten yapılacak pişirme sırasında değişir. Pişirme kare süresini 4 ms'den fazla uzatıyorsa bu madde bırakılır; öğlende gölge yalnız kısalmış gibi açılır.
+7. `CITY_LOOKS` şehir başına küçük palet kaymasını yeni tabloya taşır.
+
+**Bütçe:** ≤ 0,2 ms, bütün kademelerde açık.
+
+**Kabul:**
+- Ufuk dikişi 13 şehirde ve üç saatte Faz 29 değerinin en çok dörtte biri.
+- İstanbul'da öğle ile altın saat duvarlarının ortalama rengi gözle ve sayıyla ayrışıyor.
+- Altın saat kareleri eskisiyle aynı karakterde; Kutluhan yan yana görüp onaylıyor.
+
+**Risk:** Orta. Manhattan kendi havasını (`manhattanAir`) kullanıyor; ayrı doğrulanır.
+
+**Sonuç (2026-12-23):** Kodda; Kutluhan görüp yayımlanmasını istedi.
+- Ufuk dikişi öğlen 57,86'dan 6,93'e, gece 30,05'ten 6,69'a indi; dörtte bir hedefi ortalamada tuttu. Altın saatte 11,46'dan 6,26'ya indi, dörtte bire ulaşmadı; bu saatte dikiş zaten küçüktü.
+- En yüksek değer Amsterdam'da (17,4). Kamera orada alçak olduğu için ölçülen şey şehrin kendi silüeti.
+- Gölge yönü eklendi: akşam 42°, sabah ve ikindi 50°, öğle 62°. Pişirme 4 ms sınırının altında. Yön basamakla değişir; geçiş anında gölgeler bir karede yer değiştirir.
+
+---
+
+### Faz 31: Renk eğrisi, doygunluk ve ışıma
+
+**Neden:** Parlak renkler kanal kanal kırpıldığı için ton kayıyor, gece yüzeyler saf maviye yapışıyor, öğle çatılar patlıyor.
+
+**Yapılacaklar:**
+1. **Önce ayrıştırma:** saf mavinin kaynağı bulunur. `finish.frag` içindeki gece renklendirmesi, `filmic` ve `sign.frag` sırayla kapatılıp Tokyo ve Dubai gece kareleri ölçülür. Çözüm bulunan yere yazılır.
+2. `src/render/tone.js`: parlaklığa göre sıkıştıran, tonu koruyan eğri. Çok parlak renkler beyaza yumuşak geçer. Orta tonlar bugünkü `filmic` ile aynı kalacak biçimde ayarlanır.
+3. Doygunluk sınırı: aynı parlaklıkta izin verilen en yüksek renk yoğunluğu. Tabela ve ip gibi ışıklı öğeler muaf tutulur.
+4. Cel bantları (Tokyo) nokta ve doku eklenmeden önceki parlaklığa uygulanır; `step` yerine türeve göre yumuşatılmış geçiş kullanılır.
+5. Işıma (bloom): bugünkü zincir yalnız küçültüyor. Büyütme adımı eklenir, böylece kare kare görünen haleler yumuşar.
+6. Son çıkışa 8 bit bantlaşmayı kıran sabit desenli ince gürültü eklenir (zamanla değişmez).
+7. Aşırı parlak malzemeler: Dubai çatıları ve Chicago anteni kaynağında düzeltilir.
+
+**Bütçe:** ≤ 0,5 ms; `lean` ve `bare` yalnız eğriyi ve sınırı alır.
+
+**Kabul:** Saf mavi alan bütün gece karelerinde %1'in altında (Tokyo düşüş bugün %22,3). Patlamış alan öğlen %0,3'ün altında (Dubai bugün %1,14). Tokyo bant kenarlarında kumlanma yok. Gece göğünde bant görünmüyor.
+
+**Risk:** Orta. Bütün oyunun rengi tek yerden değişiyor; Kutluhan'ın göz onayı şart.
+
+**Sonuç (2026-12-23):** Kodda; Kutluhan görüp yayımlanmasını istedi.
+- Saf mavi alan gece karelerinde şehir ortalaması en çok %0,17. Patlamış alan her yerde %0.
+- Altın saat kendi sarısını ve koyu mavi göğünü korusun diye eğri bu saatte daha hafif çalışıyor (`develop.y`).
+- Dubai göğündeki yeşil ve pembe bant kenarları kalktı; bantlar artık yalnız parlaklıktan kesiliyor.
+- Chicago anteninin ışığı kaynağında kısıldı. Dubai çatıları için malzeme değişmedi, eğri yetti.
+
+---
+
+### Faz 32: Işıklı gece
+
+**Neden:** Gece karelerinde sıcak ışık alanı %0,01–0,33. Plandaki en büyük görsel sıçrama burada.
+
+**Yapılacaklar:**
+1. **Yanan pencereler:** `farLook.js` ve yakın cephelerde yanma oranı bina türüne göre ayarlanır: ofis katları blok blok, konutlar dağınık. Hedef %25–40. Renkler kehribar, sıcak beyaz ve seyrek soğuk tonlardan gelir. 1,5 km ötesinde pencere yerine kat başına ortalama ışık çizilir, böylece titremez.
+2. **Sokak ışıması:** şehir başına sokak ağından küçük bir ışıma dokusu üretilir (512×512, tek kanal, işçi iş parçacığında). Uzak zemin ve bina etekleri bunu okur; yukarıdan bakınca caddeler ışıklı damarlar gibi görünür.
+3. **Yakın lambalar:** 6 lamba sınırı kalkar. Lambalar bir veri dokusuna ve 16 m'lik ızgaraya yazılır; her piksel kendi hücresindeki en çok 4 lambayı okur. Lamba havuzları zemini soldurmasın diye toplam ışık sınırlanır. Önceki denemede sorun tam buydu.
+4. **Simge yapılar:** şehir başına yakalanan yapılar alttan ışıklandırılır (`src/cities/landmarks/`). Işık yalnız sahte ışık terimidir, gerçek ışık kaynağı değildir.
+5. **Trafik:** uzak araçların far ve stop lambaları kısa ışık çizgisi bırakır.
+6. **Gök ışıması:** ufkun hemen üstünde şehir rengine göre hafif parıltı.
+7. Şehir başına gece paleti: Tokyo ve Hong Kong renkli tabela, Paris ve Amsterdam kehribar, Dubai beyaz-altın, Londra sisli sodyum.
+
+**Bütçe:** ≤ 0,6 ms `full`; `lean`/`bare` yalnız 1, 2 ve 6. Telefon belleği ≤ 1 MB.
+
+**Kabul:**
+- Sıcak ışık alanı gece karelerinde en az %2,5.
+- Manhattan gece sallanmada çok karanlık alan %45,6'dan %25'in altına iner.
+- Gece hâlâ gece gibi okunur: ortalama parlaklık 60'ı geçmez.
+- Yavaş kamera dönüşünde pencereler titremez.
+
+**Risk:** Yüksek. Çok ışık geceyi soldurabilir. Her adım ayrı kazançla açılır ve ayrı ölçülür.
+
+**Sonuç (2026-12-23):** Kodda; plandan üç yerde ayrıldı.
+- **Sokak ışıması ve lambalar** doku yerine shader içinde hesaplanıyor (`src/render/night.js`). Yeni bellek 0 MB. Işık havuzları yol üstünde düzensiz bir ızgarada duruyor; gerçek lamba direklerinin tam altında değiller. Yakındaki 6 lamba sınırı bu yüzden kaldırılmadı.
+- **Simge yapılar:** her şehirde yüksek ve ince en çok altı yapı alttan aydınlanıyor (`src/island/look/beacons.js`). Köprüler ve geniş yapılar dışarıda, çünkü çemberleri çevredeki sokağı da aydınlatıyordu.
+- **Trafik ışık çizgileri yapılmadı.** Faz 38'deki hareket efektleriyle birlikte ele alınmalı.
+
+Kabul ölçütleri:
+- Sıcak ışık: teras %3,33, düşüş %3,24, sallanma %2,57, sokak %7,69; ortalamada tuttu. Su kıyısı %1,80 ile altında kaldı. Tek tek bakınca Sunset City, Rotterdam, Paris, Berlin ve Dubai bazı kameralarda %2,5'in altında.
+- Manhattan gece sallanma: karanlık alan %47'den %22'ye indi. Frankfurt (%47) ve Hong Kong (%41) değişmedi; o karelerde kamera boş gece göğüne bakıyor.
+- Ortalama parlaklık: yüksek kameralarda 58'in altında. Sokakta 62; bunu Chicago yükseltiyor (115, başlangıçta da 103'tü).
+- Titreme ölçüsü teras gecesinde 3,04'ten 3,91'e çıktı; öğle değerinin (5,24) altında. Işıklar zamana bağlı değil, artış karşıtlığın yükselmesinden. Hareket hâlinde gözle henüz bakılmadı.
+
+---
+
+### Faz 33: Cepheler, çatılar ve uzak şehir
+
+**Neden:** Oyun çoğunlukla havada geçiyor. Oyuncunun en çok gördüğü şey çatılar ve orta mesafedeki binalar; ikisi de bugün en boş yüzeyler.
+
+**Yapılacaklar:**
+1. **Çatılar:** su deposu, klima, merdiven kulesi, çatı ışıklığı, teras ve bahçe. Yakında örneklenmiş geometri, orta mesafede desen dokusu. Şehir temasına göre seçilir: İstanbul kiremit ve çanak, Paris çinko mansart, Dubai düz teras.
+2. **Boş duvarlar:** 12 m'den geniş penceresiz yüzeylere kat çizgisi, derz, sağır pencere, boyalı eski reklam izi gibi ayrıntılar eklenir. Yazılar özgün ve kurmacadır; gerçek marka yok.
+3. **Uzak kademe cephesi:** `farLook.js` kat ve pencere aralığını bina yüksekliğine göre çizer; mesafeyle birlikte ortalama renge geçer.
+4. **Oda içleri:** yakın pencerelerde interior mapping: arka duvar, tavan, zemin ve bir perde ya da mobilya düzlemi. 60 m ötesinde bugünkü kart görüntüsüne döner.
+5. **Seyrek şehirler:** önce doğrulanır: Dubai ve İstanbul'da boşluk veri eksikliğinden mi, uzak kademenin ayıklamasından mı? Veri eksikse zemin levhası yol, otopark, kum ve yeşil alan desenleriyle doldurulur. Gerçek haritaya uydurma bina eklenmez.
+6. **Kademe geçişi:** yakın ve uzak bina değişimi ani olmaz, nokta desenli kısa geçiş kullanılır.
+
+**Bütçe:** ≤ 1,2 ms `full` (0,6 ms sınırı ekran efektleri içindir, bunlar yüzey shader'ı). Üçgen artışı ≤ %15, çizim çağrısı artışı ≤ 12. Telefonda yalnız 2 ve 3.
+
+**Kabul:** Teras karelerinde 300 m–1,5 km arasında düz renkli büyük duvar kalmıyor. Manhattan, İstanbul ve Tokyo'da 1% low ≥ 55 FPS.
+
+**Risk:** Yüksek. En çok performans harcayan faz. Çatı ve cephe ayrı teslim edilir.
+
+---
+
+### Faz 34: Mürekkep 2: çizgi, tarama, ortam gölgesi, `press` kademesi
+
+**Neden:** Çizgiler bugün yalnız derinlik farkından çıkıyor. Ortam gölgesi 8 örnekle, yumuşatılmadan ve piksel başına rastgele dönerek hesaplanıyor; bu da kir gibi duruyor.
+
+**Yapılacaklar:**
+1. **Yarı çözünürlük veri geçişi:** derinlikten yüzey yönü çıkarılır ve küçük bir hedefe yazılır. Çizgi, ortam gölgesi ve yansıma buradan okur. Bütün malzemelere ikinci çıkış (MRT) eklemek yalnız bu yol yetersiz kalırsa düşünülür; 3,11 milyon piksel ve 4× MSAA'da yaklaşık 60 MB ek bellek ister.
+2. **Çizgi:** kalınlık mesafeye ve ışığa göre değişir; gölge tarafında kalın, ışık tarafında ince. Şehir imzasına göre karakter alır (ağaç baskıda kırık, delftte fırça).
+3. **Ortam gölgesi:** yarı çözünürlükte, derinliğe duyarlı yumuşatmayla. Gri karartma yerine mürekkep rengine çeker. Bina diplerine ve saçak altlarına ağırlık verilir.
+4. **Tarama:** yüzeye yapışan ve ekrandaki aralığı sabit kalan oktav düzenine geçer. Aralık 3 pikselin altına inerse düz tona döner; çapraz desen böyle kaybolur.
+5. **Yeni `press` kademesi:** `src/quality.js` ve grafik ayarlarında `full` üstü. Otomatik seçilmez; oyuncu açar ya da yönetici uzun süre boş bütçe görürse önerir.
+
+**Bütçe:** veri geçişi + ortam gölgesi ≤ 1 ms, tek tek 0,6 ms'nin altında. `trim` sade ortam gölgesi alır, `lean`/`bare` hiçbirini almaz.
+
+**Kabul:** Titreme ölçüsü Faz 29 değerinden kötü değil. Manhattan öğle yolunda çapraz desen yok. Çizgiler 100 m'de kopmuyor.
+
+**Risk:** Orta. Ters derinlik (`reversedDepthBuffer`) kullanıldığı için yön hesabı ayrıca test edilir.
+
+---
+
+### Faz 35: Cam, su ve ıslak sokak
+
+**Neden:** Camlar yalnız uydurma bir gök çiziyor. Islak zemin düz bir ton. Yağmurlu gece, oyunun en etkileyici sahnesi olabilecekken en sönük olanlardan biri.
+
+**Yapılacaklar:**
+1. **Cam:** yansıyan gök `skyAt` işlevinden gelir. Büyük cam kulelerde küp dokusu (6×128, birkaç yüz metrede bir yenilenir) komşu binaların silüetini verir. Yenileme karelere bölünür.
+2. **Islak sokak:** `full` ve üstünde ekran uzayı yansıma; yalnız ıslak ve yatay yüzeylerde, dikey uzatılmış fırça darbesi gibi. Ekran dışına çıkan ışın `skyAt` ve sokak ışıması dokusuna düşer.
+3. **Su:** nehir ve deniz saat paletini alır; gece şehir ışıklarının dikey boya çizgileri, altın saatte güneş yolu, kıyıda köpük çizgisi.
+4. **Yağmur:** su birikintilerinde halkalar, cephelerde ince akış izi.
+
+**Bütçe:** `full` ≤ 0,6 ms, `press` ≤ 1,5 ms; `trim` ve altı yalnız 1 (küp dokusuz) ve 3.
+
+**Kabul:** Yağmurlu Tokyo gecesinde tabelalar zeminde okunuyor. Kuru havada ek süre 0,1 ms'nin altında.
+
+**Risk:** Yüksek. Ekran uzayı yansımanın kenar hataları boya dokusuyla gizlenir; gizlenmiyorsa yalnız ışıma dokusu kullanılır.
+
+---
+
+### Faz 36: Gök, bulut ve hava
+
+**Yapılacaklar:**
+1. Öğle ve gece için altın saat kalitesinde iki yeni boyalı gök. Kodla üretilir (`src/render/swatches/` düzenine uyar).
+2. İki derinlikte bulut katmanı; yüksek katlarda aralarından geçilir. Bulut gölgeleri (`cloudShade`) aynı desenle eşleşir.
+3. Güneş ışınları: bina aralarında ve bulut kenarlarında, bugünkü `rays` hedefi üstünden.
+4. Her şehrin kendi havası: İstanbul'da boğaz sisi, Londra'da alçak sis, Hong Kong'da nem, Dubai'de toz.
+5. Fırtına ve şimşek geceyi saniyede üçten az çakmayla aydınlatır; Comfort açıkken yalnız yavaş parıltı.
+
+**Bütçe:** ≤ 0,6 ms. Telefonda tek bulut katmanı; yeni gök dokuları ≤ 3 MB ve yalnız gereken saat yüklenir.
+
+**Kabul:** Üç saatin gökleri yan yana konduğunda aynı elden çıkmış görünüyor. Saat değişiminde sıçrama yok.
+
+**Risk:** Düşük–orta.
+
+---
+
+### Faz 37: Karakter ışığı ve kamera önü
+
+**Yapılacaklar:**
+1. **Ayrışma:** oyuncunun çevresindeki arka plan parlaklığı ışıma zincirinin küçük seviyesinden okunur. Zemin koyuysa kenar ışığı artar, açıksa mürekkep konturu kalınlaşır. Değişim yumuşak ve yavaştır.
+2. **Yakın lamba rengi** karaktere yansır; neon altından geçerken ceket renk alır.
+3. **Temas:** duvarda el ve ayak altına küçük gölge, inişte zeminde yumuşak koyulaşma.
+4. **Malzeme:** kumaş, deri ve saç için ayrı parlaklık; sekiz kahramanda aynı kalite. `scripts/portraits.mjs` ile sekiz portre yan yana kontrol edilir.
+5. **Kamera önü:** kamera ile oyuncu arasındaki yaprak, direk ve tabela nokta desenli olarak seyrelir. Çarpışma ve fizik değişmez.
+
+**Bütçe:** ≤ 0,3 ms.
+
+**Kabul:** Bütün gece karelerinde oyuncu silüeti ile çevresi arasındaki parlaklık farkı ölçülüp raporlanır ve Faz 29 değerinin en az iki katıdır. Ağaca yakın duvarda oyuncu tamamen görünür.
+
+**Risk:** Düşük–orta.
+
+---
+
+### Faz 38: Hareket efektleri ve sapan ipi
+
+**Yapılacaklar:**
+1. **İp:** gerilince incelen, gevşeyince kıvrılan boya darbesi; tutunma noktasında küçük mürekkep sıçraması.
+2. **Sapanın iki ipi** (Plan 3'ten ertelenen) çizilir. Gerilme miktarı iplerin kalınlığından okunur.
+3. **Hız:** kenar çizgileri şehir imzasının malzemesini kullanır (ebruda akış, risoda nokta, ağaç baskıda oyma izi). Ekranın ortası temiz kalır.
+4. **İniş, sıçrama, duvar koşusu:** toz, mürekkep halkası ve kısa ayak izi.
+5. **Kombo vurguları** oyunun kendi grafik işaretleridir; mevcut ses yazıları ve `flourishes` sistemi genişletilir.
+
+**Bütçe:** ≤ 0,4 ms. Motion comfort açıkken 3 ve 5 kapanır.
+
+**Kabul:** Efektler rota kürelerini ve ip yönünü örtmüyor. `replay.mjs` konumları bit bit aynı.
+
+**Risk:** Düşük. Yalnız `motor.action` okunur, yazılmaz.
+
+---
+
+### Faz 39: Boya filtresi ve fotoğraf kalitesi (deneme)
+
+**Neden:** Anizotropik Kuwahara şehri gerçekten fırçayla boyanmış gösterebilir, ama ince ayrıntıyı ve okunurluğu bozabilir. Bu yüzden önce deneme yapılır.
+
+**Yapılacaklar:**
+1. Yarı çözünürlükte sekiz dilimli deneme sürümü. Oyuncu, ip, rota ve arayüz maskeyle dışarıda kalır.
+2. Dört şehir, üç saat; açık ve kapalı kareler Kutluhan'a yan yana gösterilir.
+3. **Kapı:** beğenilmezse ya da süre 2,5 ms'yi geçerse `press` kademesine girmez; yalnız fotoğraf modunda kalır ya da silinir.
+4. Fotoğraf modunda çözünürlük 2 katına çıkar ve bütün efektler en yüksek kalitede tek kare çizilir.
+
+**Risk:** Orta. Fazın sonucu "hayır" olabilir; bu bir başarısızlık değildir.
+
+---
+
+### Faz 40: Plan 3 eksikleri, cihaz turu, yayın
+
+**Yapılacaklar:**
+1. Dokunmatikte sapan için ayrı tuş.
+2. Topluluk parkurlarının 2.7 skor sekmesine ayrılması (`worker/community.js`).
+3. Kurtarma görevindeki kişinin `cheer.js` tepkilerini kullanması.
+4. Gerçek cihaz turu (`docs/CIHAZ-TURU.md`), Kutluhan yapar: telefon, düşük güçlü dizüstü, 120 Hz ekran.
+5. README görselleri ve başlık sayfası yeni görüntülerle yenilenir.
+6. Bütün şehirler için son `looks` ve GPU ölçümü; `DEVELOPMENT.md` güncellenir.
+
+**Kutluhan'ın onayını bekleyen Plan 3 işleri:** şehir imzalarının görünümü, süzülme ve sapanın hissi, 13 sokak sesinin dinlenmesi.
+
+**Kabul:** Plan 3'teki bitiş listesinin tamamı; 13 şehirde konsol hatası yok; telefonda ≥ 30 FPS.
+
+---
+
+## 8. Bilerek yapılmayanlar
+
+- WebGPU/TSL geçişi, gerçekçi PBR, TAA, ışın izleme.
+- Hazır 3B model ya da doku paketi.
+- Film karakteri, film sahnesi ya da gerçek marka.
+- Fizik değişikliği.
+- Sürekli açık alan derinliği ve ağır hareket bulanıklığı: hızlı oyunda okunurluğu ve rahatlığı bozar. Alan derinliği yalnız fotoğraf modunda kullanılır.
+
+## 9. Kutluhan'ın kararı gereken noktalar
+
+| Soru | Öneri |
+| :--- | :--- |
+| Yön A (mevcut motoru derinleştirmek) uygun mu? | Evet |
+| Nereye kadar gidilsin? | Önce Paket A (29–32), sonra yeniden bakmak |
+| Gece ne kadar parlak olsun? | Koyu lacivert zemin, bol kehribar pencere; gündüz gibi aydınlık değil |
+
+## 10. Kaynakça ve yöntem notları
+
+- Teknik kaynaklar 4. bölümde, kullanıldıkları yerde bağlantılıdır. Ek okuma: stilize çizimde kareler arası tutarlılık ([EG derlemesi](https://diglib.eg.org/bitstreams/309081b8-5f6e-4fb0-b903-2d80a5421fac/download)).
+- Kaynaklardaki ms değerleri başka donanımlara aittir. Bu projedeki maliyet yalnız kendi ölçümümüzle bilinir.
+- Kuwahara'nın WebGL2 maliyeti için sayı bulunamadı; Faz 39'daki kapı bu yüzden var.
+- 2.2'deki sayılar tek karelerden geliyor. Karşılaştırma için yeterlidir, bütün şehri temsil etmez.

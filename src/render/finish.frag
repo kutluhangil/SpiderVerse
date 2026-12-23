@@ -59,10 +59,7 @@ float hash(vec2 p){
 /* sign */
 /* gesture */
 /* contact */
-vec3 filmic(vec3 col){
-  vec3 x = max(vec3(0.),col-.729);
-  return min(col,vec3(.729))+x/(1.+x*3.44);
-}
+/* tone */
 vec3 scan(vec2 p, float z) {
   vec2 px=stepSize;
   float wide=length(p-.5)*1.31;
@@ -190,7 +187,7 @@ void main(){
   if(loadOnWall>.001)col=palmShadows(col,p,z);
   if(rainy && z<36. && paint>.001)col=wetPaper(col,p,z);
   vec3 veil=texture2D(aura1,p).rgb*.13+texture2D(aura2,p).rgb*.24+
-     texture2D(aura3,p).rgb*.32+texture2D(aura4,p).rgb*.35;
+     softly(aura3,p)*.32+softly(aura4,p)*.35;
   float y=gray(col);
   vec2 px=stepSize;
   vec2 coord=gl_FragCoord.xy;
@@ -304,5 +301,5 @@ void main(){
   work=impressionInk(work,p,q,dots,grain);
   if(extra.x>.001)work=flourishes(work,p,grain);
   col=mix(col,work,paint);
-  gl_FragColor=vec4(filmic(max(col,vec3(0.))),1.);
+  gl_FragColor=vec4(developed(max(col,vec3(0.)),max(actorMask,beamMask)),1.);
 }

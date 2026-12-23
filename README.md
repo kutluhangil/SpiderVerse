@@ -168,12 +168,13 @@ npm ci
 npm run pack            # sky paintings and the compressed hero into out/pack.bin
 npm run sound           # synthesise the score and street sounds into out/sound/
 npm run dev             # build, then serve on http://127.0.0.1:4173 with a local SQLite board
-npm run test:activity   # 761 unit tests in 119 files
+npm run test:activity   # 778 unit tests in 123 files
 npm run audit           # dependency audit, fails on high severity
 scripts/deploy-server.sh  # publish to the home server: https://spiderverse.kutluhangil.dev
 npm run capture         # a build for stills: open ?proof&map=<city> and use window.study
 node scripts/portraits.mjs  # repaint the hero portraits in art/people/ from the capture build
-npm run looks           # every city at noon, golden hour and night, compared with the last run
+npm run looks           # every city from six cameras at noon, golden hour and night, compared with the last run
+node scripts/cost.mjs <before> <after>  # GPU time of one still view in two builds
 npm run bench:gpu       # frame rate on this machine's GPU in Manhattan, Istanbul and Tokyo
 ```
 

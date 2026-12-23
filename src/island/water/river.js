@@ -26,6 +26,7 @@ varying vec4 lens;
 uniform sampler2D mirror;
 uniform vec3 sun;
 uniform float time, night, paint;
+#define DAY mist.w
 uniform sampler2D tide, shore;
 uniform vec4 field;
 uniform vec4 wakes[${WAKES}];
@@ -72,9 +73,10 @@ void main() {
   float glow = soft(angle*2.65)*(1.-night)*(.36+.64*path);
   float view = smoothstep(127.,520.,dist);
   vec3 dusk = mix(vec3(.199,.243,.446),vec3(.516,.489,.662),view);
+  dusk = mix(dusk,mix(vec3(.115,.27,.42),vec3(.34,.52,.72),view),DAY);
   vec3 blue = mix(vec3(.064,.103,.255),vec3(.212,.177,.31),view);
   vec3 c = mix(dusk,blue,night);
-  c += vec3(.416,.112,-.068)*glow*mix(.6,1.,view);
+  c += mix(vec3(.416,.112,-.068),vec3(.16,.15,.12),DAY)*glow*mix(.6,1.,view);
   c += vec3(.163,.146,.122)*(1.-.49*night)*stroke*brush;
   c += vec3(.106,.103,.115)*smoothstep(.32,.57,stroke+.41*mix(thin.x,comb.y,flight))*(1.-.55*night)*brush;
   // The shore's reflection: the city dark in the water near it, broken by
@@ -104,8 +106,8 @@ void main() {
   // Unbroken underwash, broken paint, then a few pale hot flecks.
   float shine = (1.-night)*path*(.33+.67*view)*(1.-.6*near);
   float flare = angle+.067*chop;
-  c += vec3(.37,.25,.031)*shine*soft(7.6*angle);
-  c += vec3(.46,.42,.18)*shine*soft(21.*flare)*smoothstep(-.13,.24,stroke-.1*b.y)*brush;
+  c += mix(vec3(.37,.25,.031),vec3(.26,.25,.21),DAY)*shine*soft(7.6*angle);
+  c += mix(vec3(.46,.42,.18),vec3(.42,.42,.38),DAY)*shine*soft(21.*flare)*smoothstep(-.13,.24,stroke-.1*b.y)*brush;
   c += vec3(.81,.69,.48)*shine*soft(12.*flare)*smoothstep(.27,.51,stroke+.58*b.y)*brush;
   c += mix(vec3(.348,.43,.64),vec3(1.21,.993,.879),1.-night)*shine*close0*soft(2.81*angle)*smoothstep(.46,.71,crest)*.49;
   // Wakes: a pale vee spreading behind each boat at the wave angle, the
@@ -137,7 +139,7 @@ void main() {
   if (dist > 585.) {
     float haze = smoothstep(585.,4200.,dist);
     float farFade = smoothstep(3600.,10800.,dist)*uHorizonFade;
-    vec3 sky = air(c,water)+vec3(.121,.071,.014)*(1.-night)*(1.-farFade);
+    vec3 sky = air(c,water)+vec3(.121,.071,.014)*(1.-night)*(1.-DAY)*(1.-farFade);
     c = mix(c,sky,mix(.8,1.,farFade)*haze);
   }
   gl_FragColor = vec4(max(c,vec3(.002)),1.);
@@ -195,7 +197,7 @@ export function river(ctx,air,bounds,{margin=7000,cell=16,add=true,wakes,glass,h
   const u = ctx.u
   const material = new T.ShaderMaterial({
     name:'Island rivers',vertexShader,fragmentShader:fragment(air),
-    uniforms:{sun:u.sun,night:u.night,paint:u.paint,time:u.time,...u.mist ? {mist:u.mist} : {},
+    uniforms:{sun:u.sun,night:u.night,paint:u.paint,time:u.time,...u.mist ? {mist:u.mist,horizon:u.horizon} : {},
       tide:{value:ripples()},shore:{value:blank},field:{value:field},
       mirror:{value:glass ?? clear},uHorizonFade:{value:horizonFade ? 1 : 0},
       wakes:wakes ?? {value:Array.from({length:WAKES},() => new T.Vector4())}}

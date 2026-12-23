@@ -61,10 +61,16 @@ vec3 citySign(vec3 work,vec2 p,float z,float glint){
   float rim=smoothstep(.03,.2,max(max(step4.x,step4.y),max(step4.z,step4.w)));
   work*=1.-rim*.2*wet;
 #elif CITY_SIGN==3
-  // Tokyo, cel: the light falls in three flat bands; a plain step, so the
-  // edge of a band is where the light puts it and does not crawl.
-  float band=mix(mix(.16,.42,step(.24,y)),.8,step(.55,y));
-  work=mix(work,work*(band/max(y,.01)),.6*s*(1.-sky));
+  // Tokyo, cel: the light falls in three flat bands. The bands are cut
+  // from the light around the pixel, before the dots and the grain of the
+  // print, so their edges run clean instead of breaking into specks.
+  vec2 r=1.6*stepSize;
+  float here=gray(texture2D(film,p).rgb);
+  float around=.25*gray(texture2D(film,p+r).rgb+texture2D(film,p-r).rgb+
+    texture2D(film,p+vec2(r.x,-r.y)).rgb+texture2D(film,p+vec2(-r.x,r.y)).rgb);
+  float tone=mix(y,y*clamp(around/max(here,.02),.5,2.),.8);
+  float band=mix(mix(.16,.42,smoothstep(.215,.265,tone)),.8,smoothstep(.51,.59,tone));
+  work=mix(work,work*(band/max(tone,.01)),.6*s*(1.-sky));
 #elif CITY_SIGN==4
   // London, ink noir: the colour drained to a third, but for the reds of
   // buses and phone boxes, and close crossed hatching in the shade.
@@ -83,8 +89,12 @@ vec3 citySign(vec3 work,vec2 p,float z,float glint){
   work*=1.-cut*shade*.42*s*near;
 #elif CITY_SIGN==6
   // Dubai, art deco: the sky in flat horizontal bands, gold on the glass.
-  vec3 poster=(floor(work*6.)+.5)/6.;
-  work=mix(work,poster,s*sky*.7);
+  // The bands are steps of light alone: a step in each colour on its own
+  // would edge them with green and pink.
+  float level=y*6.,rung=floor(level)+smoothstep(.42,.58,fract(level));
+  work*=mix(1.,rung/max(level,.01),s*sky*.7*step(1.,level));
+  // The bright bands of a warm sky are leafed with gold.
+  work*=mix(vec3(1.),vec3(1.02,1.09,.74),s*sky*.7*smoothstep(.45,.62,y)*smoothstep(.05,.35,work.r-work.b));
   work+=glint*vec3(1.,.78,.3)*.5*s;
 #elif CITY_SIGN==7
   // Hong Kong, risograph: two inks, pink and turquoise, laid by tone.

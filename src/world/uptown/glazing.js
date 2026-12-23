@@ -220,6 +220,15 @@ export const glazing = /* glsl */`
       glassColor*=mix(vCoat.rgb,vec3(1.),warm*.383);
       lit*=mix(vec3(1.),vCoat.rgb,.53);
     }
+    // After dusk a third of the rooms burn (render/night.js), each its own
+    // picture under its lamp; the rest go dark behind the reflected sky.
+    float evening=lamps[0].x*mist.y;
+    if(evening>.001){
+      vec4 burning=litRooms(grid,abs(dxGrid)+abs(dyGrid),vHouse.y,clear>0.?1.:0.);
+      vec3 inhabited=burning.rgb*(.62+.95*dot(room,vec3(.3,.5,.2)));
+      glassColor=mix(glassColor,mix(glassColor*.55+vec3(.008,.012,.034),inhabited,burning.a),evening);
+      burningThrough=burning.rgb*burning.a*aperture*evening;
+    }
     glassColor+=glare*(1.-night)*vec3(.33,.161,.079)*(.37+.55*clear)*bright;
     glassColor+=streak*vec3(.47,.18,.097)*(.7+.3*clear)*bright*(.54+.66*temper.g);
     float ink=1.-smoothstep(.004,.027+line.x,min(pos.x,1.-pos.x));

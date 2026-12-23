@@ -415,8 +415,9 @@ export function createLens(camera,motor,ctx={}){
     // On a tall, narrow screen the figure is already small across. Speed
     // opens the lens there but does not also carry the eye away.
     const wide=1-portrait
+    // A drawn slingshot (2.7) eases the eye back a little, unless calm.
     const follow=zoom+(.98*wide+close*1.31)*flight+.28*quick*wide+.19*portrait+.4*sprint
-      -.5*calm+.4*sag*wide
+      -.5*calm+.4*sag*wide+(lens.calm?0:.7*(a.sling||0))
     const drawIn=rush*plunge
     const plungeArm=0.58*drawIn*smoothstep(zoom,2.7,4.38)
     const want=max(zoom-.52*drawIn,follow-min(follow-3.47+1.34*drawIn,1.61+1.26*drawIn)*(.62*rush+.38*plunge))-plungeArm

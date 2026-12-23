@@ -283,6 +283,10 @@ export function graphics(params,proof,{capPhoneHigh=false,city=''}={}){
           return [w*f,h*f]
         },
         reset:governor.reset,
+        // The player's frame-rate cap (0 for none) and render scale (null
+        // for Auto), from display.js.
+        limit:governor.limit,
+        hold(scale){if(governor.hold(scale))resized()},
         // Once per drawn frame: seconds since the last one, main-thread
         // milliseconds spent on it, and the frame's timestamp.
         frame(seconds,cpu,now){

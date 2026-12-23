@@ -1,5 +1,5 @@
 // Hong Kong — Central · Bank of China · Victoria Harbour race course. No imports.
-export const physics = '2.6'
+export const physics = '2.7'
 export const version = 'hongkong-1-p2.6'
 export const title = 'Victoria Harbour Run'
 export const north = [1, 0]

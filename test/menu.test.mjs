@@ -4,7 +4,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { markup, SETTINGS, setting, offered } from '../src/game/input/menu.js'
+import { markup, SETTINGS, setting, offered, inRow } from '../src/game/input/menu.js'
 
 const css = readFileSync(new URL('../src/game/input/controls.css',import.meta.url),'utf8')
 const everything = {pulse:true, fullscreen:true}
@@ -15,7 +15,7 @@ const order = text => [...text.matchAll(/<button\b([^>]*)>/g)].map(([,attrs])=>
 const between = (text, from, to) => text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from)))
 
 test('the card reads: Resume, the actions, the settings, then Get Updates',()=>{
-  assert.deepEqual(order(html),['resume','reset','board','entry','maker','leaveCourse','ownCourse',...SETTINGS.map(s=>s.do)])
+  assert.deepEqual(order(html),['resume','reset','board','entry','maker','mission','leaveCourse','ownCourse',...SETTINGS.map(s=>s.do)])
   const at = needle => html.indexOf(needle)
   assert(at('<header>') < at('class="actions"'))
   assert(at('class="actions"') < at('class="settings"'))
@@ -94,12 +94,12 @@ test('each setting shows only to the players it is for, where the device can do 
   // One Sound switch for the effects and the music.
   assert.deepEqual(SETTINGS.filter(s=>/sound|music|effects/i.test(s.do)).map(s=>s.do),['toggleSound'])
   // What each player is offered with everything the device can do.
-  const shown = (mode, device) => SETTINGS.filter(s=>offered(s,mode,device)).map(s=>s.name)
-  assert.deepEqual(shown('touch',everything),['Sound','Weather','Time','Graphics','FPS','Comfort','View','Dots','Distance','Assist','Vibrate'])
-  assert.deepEqual(shown('touch',{pulse:false, fullscreen:true}),['Sound','Weather','Time','Graphics','FPS','Comfort','View','Dots','Distance','Assist'])
-  assert.deepEqual(shown('keys',{...everything, rumble:true}),['Sound','Weather','Time','Graphics','FPS','Comfort','View','Dots','Distance','Fullscreen'])
-  assert.deepEqual(shown('controller',{...everything, rumble:true}),['Sound','Weather','Time','Graphics','FPS','Comfort','View','Dots','Distance','Vibrate','Fullscreen'])
-  assert.deepEqual(shown('controller',{...everything, rumble:false}),['Sound','Weather','Time','Graphics','FPS','Comfort','View','Dots','Distance','Fullscreen'])
+  const shown = (mode, device) => SETTINGS.filter(s=>offered(s,mode,device)&&inRow(s)).map(s=>s.name)
+  assert.deepEqual(shown('touch',everything),['Sound','Weather','Time','Graphics','More','FPS','Ghost','Language','Comfort','View','Dots','Distance','Assist','Vibrate'])
+  assert.deepEqual(shown('touch',{pulse:false, fullscreen:true}),['Sound','Weather','Time','Graphics','More','FPS','Ghost','Language','Comfort','View','Dots','Distance','Assist'])
+  assert.deepEqual(shown('keys',{...everything, rumble:true}),['Sound','Weather','Time','Graphics','More','FPS','Ghost','Language','Comfort','View','Dots','Distance','Fullscreen'])
+  assert.deepEqual(shown('controller',{...everything, rumble:true}),['Sound','Weather','Time','Graphics','More','FPS','Ghost','Language','Comfort','View','Dots','Distance','Vibrate','Fullscreen'])
+  assert.deepEqual(shown('controller',{...everything, rumble:false}),['Sound','Weather','Time','Graphics','More','FPS','Ghost','Language','Comfort','View','Dots','Distance','Fullscreen'])
   // The card starts as the first player sees it.
   const hidden = (card, name) => new RegExp('data-do="'+name+'"[^>]* hidden>').test(card)
   const keys = markup({state:{}, device:everything, mode:'keys'})
@@ -141,4 +141,23 @@ test('the credit ends the card: who made it, and the game\'s source beside it',(
   for (const [,,attrs] of links) assert.match(attrs,/target="_blank" rel="noopener"/)
   // The mark between them is not read out.
   assert.match(line,/<span class="dot" aria-hidden="true">·<\/span>/)
+})
+
+test('Advanced swaps the row for the detailed display settings, and the card does not grow',()=>{
+  const row = deep => SETTINGS.filter(s=>offered(s,'keys',everything)&&inRow(s,deep)).map(s=>s.name)
+  assert.deepEqual(row(true),['More','Shadows','Scale','Limit','Style'])
+  assert(row(true).length<row(false).length)
+  const pick = name => SETTINGS.find(s=>s.do === name)
+  assert.equal(pick('advanced').show({deep:false}).value,'Graphics')
+  assert.equal(pick('advanced').show({deep:true}).value,'Back')
+  assert.deepEqual(['auto','high','low','off'].map(shadows=>pick('cycleShadows').show({shadows}).value),['Auto','High','Low','Off'])
+  assert.deepEqual(['auto','100','85','70','50'].map(scale=>pick('cycleScale').show({scale}).value),['Auto','100%','85%','70%','50%'])
+  assert.deepEqual(['auto','30','60'].map(cap=>pick('cycleCap').show({cap}).value),['Auto','30','60'])
+  assert.match(setting(pick('cycleScale'),{scale:'70'}),/aria-label="Resolution: 70%"/)
+  // The card starts on the usual row; behind Advanced, the usual ones hide.
+  const hidden = (card, name) => new RegExp('data-do="'+name+'"[^>]* hidden>').test(card)
+  const card = markup({state:{}, device:everything, mode:'keys'})
+  assert(hidden(card,'cycleShadows') && !hidden(card,'advanced') && !hidden(card,'quality'))
+  const back = markup({state:{deep:true}, device:everything, mode:'keys'})
+  assert(!hidden(back,'cycleShadows') && !hidden(back,'advanced') && hidden(back,'quality'))
 })

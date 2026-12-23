@@ -58,6 +58,8 @@ import {pool,hiring} from './pool.js'
 import {asks} from './asks.js'
 import {configureCity} from './theme.js'
 import {river} from './water/river.js'
+import {boats,cityFleet,WAKES} from './water/boats.js'
+import {channelLanes} from './water/lanes.js'
 import {mountBackdrop} from '../cities/backdrop.js'
 
 const dataPath = dir => name => new URL(name,location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'')+dir)
@@ -484,6 +486,8 @@ export async function island(ctx,progress,cityConfig = null) {
   // The land, the water and the parks. The water waits for the grounds and
   // the landmarks, one of which may bring its own harbour (sea), however
   // soon the land comes.
+  // The wakes of a world city's own boats (below), on its painted water.
+  const cityWakes = {value:Array.from({length:WAKES},() => new T.Vector4())}
   let seaKnown
   const seaFound = new Promise(resolve => { seaKnown = resolve })
   const base = shop.run(ask.base()).then(async ({parcel}) => {
@@ -500,7 +504,7 @@ export async function island(ctx,progress,cityConfig = null) {
     if (!isManhattan) {
       // Painted sunset water shader (same visual quality as Manhattan's Hudson
       // and East River), fading smoothly into the distant horizon haze.
-      const painted = river(ctx,air,index.bounds,{add:false,margin:28000,horizonFade:true})
+      const painted = river(ctx,air,index.bounds,{add:false,margin:28000,horizonFade:true,wakes:cityWakes})
       scene.add(under(painted,'water'))
       return makeMask()
     }
@@ -1395,6 +1399,13 @@ export async function island(ctx,progress,cityConfig = null) {
     return false
   }
   ctx.waterAt = (x,z) => !land(x,z)
+  // A world city on its painted water sends its own boats down the
+  // middle of its widest channels (water/lanes.js).
+  if (!isManhattan && sea === undefined) {
+    const found = channelLanes(land,index.bounds)
+    if (found.length) boats(ctx,air,cityWakes,undefined,
+      {fleet:cityFleet(profile.theme,found),lanes:Object.fromEntries(found.map((l,i) => ['lane'+i,l]))})
+  }
   ctx.crossing = true
   // The soundscape's shore, ships, trains and bridge are placed on the old
   // city's map: here they would sound down a strip of the island's land.

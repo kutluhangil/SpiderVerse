@@ -19,6 +19,9 @@ const marks = {
   reset: '<path d="M4 10A9.2 9.2 0 0 1 21 8.7c4 13-15 18-18 5.1 6.5 11 18.4 4 15-4.4-2.2-5.7-10-4.7-11.8.8l3.9 1-8.4 1.4L1 4z"/>',
   // A course of orbs: two, and the way between them.
   course: '<path class="line" style="stroke-dasharray:2.2 2.6" d="M8.6 14.6Q11 8.6 14.8 8.2"/><circle cx="6.2" cy="17.6" r="3.9"/><circle class="line" cx="17.8" cy="6.4" r="3.6"/>',
+  speech: '<path d="M3 4.6 21 4l-.4 11.6-9.4.4-5.2 4.6.6-4.6-3.6-.2z"/>',
+  ghost: '<path d="M4.4 21.6 4.8 9.6A7.2 7.2 0 0 1 19.2 9.4l.4 12.2-3-2.2-2.4 2.4-2.4-2.4-2.6 2.4-2.4-2.4z"/><circle style="fill:#140f28" cx="9.4" cy="10.4" r="1.4"/><circle style="fill:#140f28" cx="14.6" cy="10.4" r="1.4"/>',
+  flag: '<path class="line" d="M5.2 22 5.6 2.4"/><path d="M6 3.2c4.4-1.8 7 2.2 13.6-.2l-2.4 5.4 2.6 5.2C13.4 15.6 10.6 11.6 6 13.4z"/>',
   trophy: '<path d="M6 2.6 18.3 2l-.6 5.2c3.9-1.7 4.8 2.9-.9 5.3-1 1.6-2.2 2.7-3.6 3.2l.3 2.8 3.3.4.3 2.6-10.5.3.2-2.8 3.5-.4.1-2.8C8.9 15.1 7.7 14 6.8 12.3 1.3 10.1 1.9 5.3 5.8 7.2zm-.1 6.7C4.6 8.3 4 9.2 6 10.4zm12 .2-.1 1.2c1.8-1.1 1.5-2.1.1-1.2z"/>',
   // The camera assist: a camera marked A, and struck through when off.
   auto: '<path class="line" d="M3.2 7.6 14.2 7.2l.3 9.8-11.3.2ZM14.6 10.9 20.8 8l-.2 8.4-5.8-2.8"/><path class="line" style="stroke-width:1.6" d="M6.5 14.5 8.8 9.6l2.3 4.9M7.4 12.9h2.8"/>',
@@ -34,6 +37,12 @@ const marks = {
   far: '<path class="line" d="M2.4 20.4h19.2M3.6 20.2v-6.4h3.6v6.4M9.4 20.2V10.6h3v9.6M14.8 20.2v-4.4h2.2v4.4M19.2 20.2v-2.6h1.4v2.6"/>',
   // The comic dots: a printer's screen, dots shrinking toward the light.
   dots: '<circle cx="6" cy="6" r="2.6"/><circle cx="14" cy="6" r="2"/><circle cx="6" cy="14" r="2"/><circle cx="14" cy="14" r="1.5"/><circle cx="20" cy="12" r="1"/><circle cx="12" cy="20" r="1"/><circle cx="20" cy="20" r=".7"/>',
+  // The shadows: a block and the shadow it lays down.
+  shade: '<path d="M4 4.2h7.4v12.6H4z"/><path class="line" d="M11.6 16.8 21 20.6M4.2 16.8 13 21"/>',
+  // The city style: a brush laying a stroke.
+  brush: '<path d="M14.6 2.6 21.4 9.4 12 18.8 5.2 12z"/><path class="line" d="M5 13.4c-2 1.6-2.4 4.6-2.2 7.6 3-.2 6-.6 7.6-2.6"/>',
+  // The render scale: a frame inside a larger one.
+  scale: '<path class="line" d="M2.8 3.4h18.4v17.2H2.8z"/><path d="M8 9h8.4v7H8z"/>',
   // The weather: a cloud, and a cloud with rain slanting from it.
   cloud: '<path d="M6.5 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 17.4 8a5 5 0 0 1 .9 10z"/>',
   rain: '<path d="M6.5 13a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 17.4 3a5 5 0 0 1 .9 10z"/><path class="line" d="m7 16-1.5 4m6-4L10 20m6-4-1.5 4"/>'

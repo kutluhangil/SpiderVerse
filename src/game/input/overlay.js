@@ -1,7 +1,7 @@
 import './controls.css'
 import { icon, ring } from './ink.js'
 import { form } from '../signup.js'
-import { markup as menuCard, key, SETTINGS, spoken, offered } from './menu.js'
+import { markup as menuCard, key, SETTINGS, spoken, offered, inRow } from './menu.js'
 import { keeper } from './keep.js'
 
 const touch = (role, label) => `
@@ -19,6 +19,8 @@ function markup(options) {
           <span>${key('E')} Hold to swing</span>
           <span>${key('Space')} Jump</span>
           <span>${key('Q')} Dive</span>
+          <span class="roomy">${key('Hold Space')} Glide</span>
+          <span class="roomy">${key('E+S')} Slingshot</span>
           <span class="roomy">${key('F')} Face checkpoint</span>
           <span class="roomy">${key('G')} Photo</span>
           <span class="menu-key">${key('Esc')} Menu</span>
@@ -27,6 +29,8 @@ function markup(options) {
           <span data-pad-swing>${key('RT')} Swing / Sprint</span>
           <span data-pad-jump>${key('A')} Jump / Zip</span>
           <span data-pad-dive>${key('LS')} Dive</span>
+          <span class="roomy" data-pad-glide>${key('Hold A')} Glide</span>
+          <span class="roomy" data-pad-sling>${key('RT+↓')} Slingshot</span>
           <span class="roomy" data-pad-zip>${key('LT+RT')} Zip to Point</span>
           <span class="roomy" data-pad-sense>${key('RS')} Checkpoint</span>
           <span class="menu-key" data-pad-menu>${key('Menu')} <i>Menu</i></span>
@@ -58,7 +62,9 @@ export function overlay(on, state, invoke, canPulse=false) {
   // What the settings show: the game's state, and whether the page is
   // fullscreen. What this device can do decides which are offered at all.
   const fullActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement)
-  const looks = () => ({...state, fullscreen:fullActive()})
+  // deep: the row shows the settings behind Advanced (menu.js).
+  let deep = false
+  const looks = () => ({...state, fullscreen:fullActive(), deep})
   // `rumble`: whether the gamepad in use can rumble, asked of the pad (controls.js).
   let rumbles = () => false
   const device = {pulse:canPulse, fullscreen:!!(document.fullscreenEnabled || document.webkitFullscreenEnabled),
@@ -167,7 +173,7 @@ export function overlay(on, state, invoke, canPulse=false) {
   function arrange() {
     leaders.hidden = !state.board
     actions.dataset.n = [...actions.children].filter(b=>!b.hidden).length
-    for (const [entry,button] of switches) button.hidden = !offered(entry,mode,device)
+    for (const [entry,button] of switches) button.hidden = !offered(entry,mode,device) || !inRow(entry,deep)
     const shown = switches.filter(([,button])=>!button.hidden).length
     settings.dataset.n = shown
     settings.style.setProperty('--n',shown)
@@ -202,7 +208,14 @@ export function overlay(on, state, invoke, canPulse=false) {
     else {
       if (e.target.closest('.actions .entry')) return openPanel()
       const hit = e.target.closest('[data-do]'), action = hit?.dataset.do
-      if (action) invoke(action,e)
+      // Advanced swaps the row of settings in place, and back.
+      if (action === 'advanced') {
+        deep = !deep
+        arrange()
+        paint()
+        hit.focus()
+      }
+      else if (action) invoke(action,e)
       // The focus leaves the Music button, so Space jumps again.
       if (hit === music && e.detail) music.blur()
     }
@@ -236,6 +249,7 @@ export function overlay(on, state, invoke, canPulse=false) {
       }
       else {
         menu.close()
+        if (deep) { deep = false; arrange(); paint() }
         if (root.contains(document.activeElement)) document.activeElement.blur()
         view('menu')
         place()
@@ -282,6 +296,8 @@ export function overlay(on, state, invoke, canPulse=false) {
           swing: `${key('R2')} Swing / Sprint`,
           jump: `${key('×')} Jump / Zip`,
           dive: `${key('L3')} Dive`,
+          glide: `${key('Hold ×')} Glide`,
+          sling: `${key('R2+↓')} Slingshot`,
           zip: `${key('L2+R2')} Zip to Point`,
           sense: `${key('R3')} Checkpoint`,
           menu: `${key('Options')} <i>Menu</i>`
@@ -290,6 +306,8 @@ export function overlay(on, state, invoke, canPulse=false) {
           swing: `${key('RT')} Swing / Sprint`,
           jump: `${key('A')} Jump / Zip`,
           dive: `${key('LS')} Dive`,
+          glide: `${key('Hold A')} Glide`,
+          sling: `${key('RT+↓')} Slingshot`,
           zip: `${key('LT+RT')} Zip to Point`,
           sense: `${key('RS')} Checkpoint`,
           menu: `${key('Menu')} <i>Menu</i>`

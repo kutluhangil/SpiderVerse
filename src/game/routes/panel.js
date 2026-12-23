@@ -68,6 +68,10 @@ const markup = title => `
       <button type="button" class="close" data-do="resume" aria-label="Close leaderboard" hidden>${marks.close}</button>
     </header>
     <p class="everyone" hidden></p>
+    <div class="lanes" role="group" aria-label="Physics" hidden>
+      <button type="button" data-lane="new" aria-pressed="true">2.7 · Glide</button>
+      <button type="button" data-lane="classic" aria-pressed="false">Classic</button>
+    </div>
     ${tabs('full')}
     <div class="over"><span class="course"></span><span class="count" hidden></span></div>
     <div class="list" tabindex="0" role="${panel}" aria-label="${title} times">
@@ -112,7 +116,7 @@ export function racePanel({host,board:own,view,device,outfits}) {
   // Get Updates, under the buttons, in a build that has it.
   const signup = __SIGNUP__ ? form('results') : null
   if (signup) get('.results .news').append(signup.node)
-  const rename = get('.board .rename'), renameField = rename.elements.name
+  const rename = get('.board .rename'), renameField = rename.elements.name, lanes = get('.board .lanes')
   let result, data, loading, tab = shown[0], origin = 'menu'
   // Names this browser has had on the board, for a list read before a change.
   const former = new Set()
@@ -450,6 +454,9 @@ export function racePanel({host,board:own,view,device,outfits}) {
   function paint() {
     for (const t of table.querySelectorAll('[role="tab"]'))
       t.setAttribute('aria-selected',String(t.dataset.tab === tab))
+    // The boards of the physics the game runs on, and the classic ones.
+    lanes.hidden = !board.lanes
+    for (const b of lanes.children) b.setAttribute('aria-pressed',String((b.dataset.lane === 'classic') === board.classic))
     list.replaceChildren()
     over(data)
     pinned.replaceChildren()
@@ -525,6 +532,12 @@ export function racePanel({host,board:own,view,device,outfits}) {
     if (hit.dataset.go === 'board') openBoard('results')
     else if (hit.classList.contains('back')) back()
     else if (hit.dataset.tab) { tab = hit.dataset.tab; paint() }
+    else if (hit.dataset.lane) {
+      board.showClassic(hit.dataset.lane === 'classic')
+      data = loading = null
+      paint()
+      fetchBoard().then(paint)
+    }
     else if (hit.classList.contains('reload')) {
       board.retry()
       fetchBoard().then(paint)

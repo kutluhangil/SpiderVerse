@@ -1,7 +1,7 @@
 // Amsterdam — Zuidas Skyscrapers to Amstel & Historic Canals race course.
 // Origin at Ito Tower (Zuidas), +X north, +Z east. No imports.
 
-export const physics = '2.6'
+export const physics = '2.7'
 export const version = 'amsterdam-1-p2.6'
 export const title = 'Zuidas & Canals Run'
 export const north = [1, 0]

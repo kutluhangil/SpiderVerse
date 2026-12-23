@@ -1,18 +1,10 @@
 import { overlay } from './input/overlay.js'
 import { pointers } from './input/pointers.js'
 import { gamepad } from './input/gamepad.js'
+import { loadKeys, keyTables } from './input/keys.js'
 
-const shortcuts = {
-  KeyP:'togglePause', Escape:'togglePause', Slash:'togglePause',
-  KeyR:'reset', KeyV:'reset', KeyF:'face', KeyT:'face', KeyH:'hide', KeyM:'toggleMusic', KeyG:'photo'
-}
-const actions = {
-  KeyE:'grip', Space:'jump', KeyQ:'dive', ControlLeft:'dive', ControlRight:'dive'
-}
-const directions = new Set([
-  'KeyW','KeyA','KeyS','KeyD','KeyC','ShiftLeft','ShiftRight',
-  'ArrowLeft','ArrowRight','ArrowUp','ArrowDown'
-])
+// Ticks the jump is held before a fall becomes a glide (0.3 s).
+const GLIDE_HOLD = 18
 
 // A quick tap between simulation steps must still get one full tick, even
 // during frame drops. Overlapping hands/keys count as one continuous hold.
@@ -58,8 +50,15 @@ export function controls(canvas, config) {
   state.assist = !!config.assist?.on
   state.haptics = !!config.haptics?.on
   const keys = new Set()
+  // The main keys, changed on the title page (swing-keys) as they are kept.
+  let bound = loadKeys(), {shortcuts, actions, directions} = keyTables(bound)
+  on(window,'swing-keys',() => {
+    reset()
+    bound = loadKeys()
+    ;({shortcuts, actions, directions} = keyTables(bound))
+  })
   const jump = button(), grip = button(), dive = button()
-  let gripWins = false
+  let gripWins = false, leapHeld = 0
   const held = {jump, grip, dive}
   const ui = overlay(on, state, invoke, !!config.haptics?.able)
   const pointer = pointers(on, canvas, state, held, ui, invoke, role=>config.haptics?.tap(role))
@@ -122,6 +121,7 @@ export function controls(canvas, config) {
     jump.reset()
     dive.reset()
     gripWins = false
+    leapHeld = 0
     pointer.reset()
     pad.reset()
   }
@@ -144,8 +144,8 @@ export function controls(canvas, config) {
 
   function read() {
     // A resting stick must not skew keyboard movement or cancel forward.
-    const right = keys.has('KeyD'), left = keys.has('KeyA')
-    const forward = keys.has('KeyW'), back = keys.has('KeyS')
+    const right = keys.has(bound.right), left = keys.has(bound.left)
+    const forward = keys.has(bound.forward), back = keys.has(bound.back)
     const steering = right || left || forward || back
     const x = steering ? right - left : pointer.x + pad.x
     const y = steering ? forward - back : pointer.y + pad.y
@@ -156,11 +156,16 @@ export function controls(canvas, config) {
     // dive. Honour the new press before the previous finger lifts.
     if (swing && !gripped) gripWins = true
     else if (plunge && !diving) gripWins = false
+    const leap = jump.tick()
+    // 2.7 (motion/glide.js): the jump held a moment is a glide while
+    // falling; Swing with the stick pulled back draws the slingshot.
+    leapHeld = leap ? leapHeld+1 : 0
     return {
       x:x/length, y:y/length,
       walk:keys.has('KeyC') || pad.walk,
-      run:keys.has('ShiftLeft') || keys.has('ShiftRight') || pointer.run || pad.run,
-      jump:jump.tick(), jumpDown:jump.value && !jumped,
+      run:keys.has(bound.run) || keys.has('ShiftRight') || pointer.run || pad.run,
+      jump:leap, jumpDown:jump.value && !jumped,
+      glide:leapHeld >= GLIDE_HOLD, sling:swing && y/length < -.5,
       grip:swing, gripDown:swing && !gripped, gripUp:!swing && gripped,
       dive:plunge && !(swing && gripWins),
       // The swing button thrown sideways: -1 left, 1 right.

@@ -6,6 +6,7 @@
 // A setting without a distance keeps the full model to the kind's reach.
 import {Batch} from '../../world/batch.js'
 import {signal as citySignal} from '../../world/street/lamps.js'
+import {region} from './regional.js'
 
 const TAU = Math.PI*2
 const ink = (color,kind = 'paint',extra = {}) => ({color,kind,...extra})
@@ -26,7 +27,7 @@ const lamp = make(b => {
   b.quad([4.66,8.6,-.19],[4.66,8.6,.19],[3.86,8.6,.19],[3.86,8.6,-.19],ink(0xffffff,'light',{glow:1.65}))
 })
 // The city's own distant signal: 50 triangles.
-const signal = () => { const b = new Batch(), d = new Batch(), far = new Batch(); citySignal(b,d,far); return far.geometry() }
+const signal = () => { const b = new Batch(), d = new Batch(), far = new Batch(); citySignal(b,d,far,region().signal); return far.geometry() }
 const stoop = make(b => {
   const stone = ink(0x8a5f4f,'stone')
   b.box(0,.82,-.4,1.8,1.65,.8,stone)

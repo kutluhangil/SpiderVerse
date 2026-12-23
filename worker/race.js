@@ -7,6 +7,7 @@ import {check,plain} from '../src/game/routes/names.js'
 import {decode} from '../src/game/courses/code.js'
 import {refuse} from '../src/game/courses/fit.js'
 import {trouble} from './trouble.js'
+import {laneOf} from '../src/game/routes/lane.js'
 
 // Each city's course keeps its own board under its own key, and so does each
 // course a player published. An unknown key is answered with its newer key,
@@ -19,6 +20,8 @@ export const date=ms=>new Date(ms).toISOString().slice(0,10)
 const rows=50, deep=1000
 // The physics version a run was set on, as the game reports it, or null.
 export const physicsOf=p=>typeof p.physics==='string'&&/^\d{1,3}(\.\d{1,3}){0,3}$/.test(p.physics)?p.physics:null
+// Runs from 2.7 on race on boards of their own (lane.js).
+export {laneOf}
 // A run goes into both boards at once. Each row keeps the splits, input and
 // physics of its best time. A database made before rows recorded their
 // physics keeps working, without it, until its column is added: see
@@ -180,11 +183,11 @@ async function read(request,db,now,cache){
   if(asked&&(mine.length!==2||!mine.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=slowest)))return json(400)
   // The lists are the same for everyone. A few seconds of shared cache
   // keeps a busy day off the database however many people are looking.
-  const today=date(now)
-  const key=new Request(url.origin+url.pathname+'?route='+route+'&day='+today)
+  const today=date(now),lane=laneOf(url.searchParams.get('physics')),dayBoard=today+lane,allBoard='all'+lane
+  const key=new Request(url.origin+url.pathname+'?route='+route+'&day='+dayBoard)
   let lists=await cache?.match(key).then(hit=>hit?.json()).catch(()=>null)
   if(!lists?.day||!lists?.all||!lists?.totals){
-    const [daily,all,stored]=await Promise.all([board(db,route,today),board(db,route,'all'),counts(db)])
+    const [daily,all,stored]=await Promise.all([board(db,route,dayBoard),board(db,route,allBoard),counts(db)])
     const list=r=>r.results.map(({name,time,at})=>({name,time,date:date(at*1000)}))
     lists={day:list(daily),all:list(all),totals:{day:daily.results[0]?.total??0,all:all.results[0]?.total??0},...stored}
     await cache?.put(key,json(200,lists,'public, max-age=10')).catch(()=>{})
@@ -196,7 +199,7 @@ async function read(request,db,now,cache){
     if(list.length<rows||time<=list.at(-1).time)return list.filter(r=>r.time<time).length+1
     return place((await ahead(db,route,name,time)).n)
   }
-  const [dayRank,allRank]=asked?await Promise.all([standing(lists.day,today,mine[0]),standing(lists.all,'all',mine[1])]):[null,null]
+  const [dayRank,allRank]=asked?await Promise.all([standing(lists.day,dayBoard,mine[0]),standing(lists.all,allBoard,mine[1])]):[null,null]
   return json(200,{route,...named?{city:cityOf(named),title:named.title}:{},day:today,deep,
     ...Number.isSafeInteger(lists.racers)?{racers:lists.racers}:{},
     ...Number.isSafeInteger(lists.players)?{players:lists.players}:{},
@@ -251,7 +254,7 @@ export async function save(db,[day,all],physics,old){
     if(!/physics/.test(String(error?.message)))throw error
     await db.prepare(legacy).bind(...day,...all).run()
   }
-  return !old.all
+  return !old[all[1]]
 }
 
 async function submit(p,db,now,limiter){
@@ -270,9 +273,10 @@ async function submit(p,db,now,limiter){
   const player=await digest(p.id)
   if(limiter&&!(await limiter.limit({key:player})).success)return json(429,{error:'busy'})
   const today=date(now),time=p.splits.at(-1),seconds=Math.floor(now/1000)
+  const physics=physicsOf(p),lane=laneOf(physics),dayBoard=today+lane,allBoard='all'+lane
   const [bans,mine,allowed]=await Promise.all([banned(db,player,...forms(named.name)),
-    db.prepare(`SELECT board,time_cs,run,hidden,changed_at FROM race_times WHERE route=? AND player_id=? AND board IN (?,'all')`)
-      .bind(route,player,today).all(),
+    db.prepare(`SELECT board,time_cs,run,hidden,changed_at FROM race_times WHERE route=? AND player_id=? AND board IN (?,?)`)
+      .bind(route,player,dayBoard,allBoard).all(),
     !named.reserved||owns(db,player,named.name)])
   const shut=bans.results.some(b=>b.entry===player)
   if(!allowed||bans.results.some(b=>b.entry!==player))return json(422,{error:'name',reason:'blocked'})
@@ -282,19 +286,19 @@ async function submit(p,db,now,limiter){
   if(mine.results.some(r=>seconds-r.changed_at<pause))return json(429,{error:'busy'})
   const hidden=+(shut||mine.results.some(r=>r.hidden))
   const row=name=>[route,name,player,named.name,time,JSON.stringify(p.splits),p.input,start.run,hidden,seconds,seconds]
-  const first=await save(db,[row(today),row('all')],physicsOf(p),old)
+  const first=await save(db,[row(dayBoard),row(allBoard)],physics,old)
   // A browser's first finish of the course, on show.
   if(first&&!hidden)await counted(db,course,seconds)
   // Clear a few old daily boards, of any course, on a browser's first time
   // of the day: the oldest rows, found through race_days.
-  if(!old[today])await db.prepare(`DELETE FROM race_times WHERE rowid IN
+  if(!old[dayBoard])await db.prepare(`DELETE FROM race_times WHERE rowid IN
     (SELECT rowid FROM race_times WHERE board<? LIMIT 200)`).bind(date(now-keep*day)).run().catch(()=>{})
   // The best and the rank are the name's, as the board shows it: under a
   // name another browser holds with a better time, that time and its place.
   const key=plain(named.name)
-  const [daily,ever]=await Promise.all([stands(db,route,today,player,key),stands(db,route,'all',player,key)])
-  const best={day:daily?.time??Math.min(time,old[today]?.time_cs??Infinity),all:ever?.time??Math.min(time,old.all?.time_cs??Infinity)}
-  return json(200,{name:named.name,day:today,best,rank:{day:place(daily?.n??0),all:place(ever?.n??0)}})
+  const [daily,always]=await Promise.all([stands(db,route,dayBoard,player,key),stands(db,route,allBoard,player,key)])
+  const best={day:daily?.time??Math.min(time,old[dayBoard]?.time_cs??Infinity),all:always?.time??Math.min(time,old[allBoard]?.time_cs??Infinity)}
+  return json(200,{name:named.name,day:today,best,rank:{day:place(daily?.n??0),all:place(always?.n??0)}})
 }
 
 async function rename(p,db,now,limiter){

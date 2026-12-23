@@ -5,7 +5,7 @@ import {createLens} from './camera.js'
 import {createFiber} from './fiber.js'
 import {createRoutes} from './routes.js'
 import {canyon} from '../render/canyon.js'
-import {createClock,hourAt} from '../world/time.js'
+import {createClock,hourAt,heldTime} from '../world/time.js'
 import {createWeather} from '../world/weather.js'
 import {cityProfile} from '../island/theme.js'
 import {rainfall} from '../render/rain.js'
@@ -37,9 +37,10 @@ export function play(ctx,asset,first){
   const state={paused:false,paint:true,night:false,summit:false}
   let frame=0,t=0,twilight=0,origin=0
   // The hour of the day (world/time.js). The test and capture builds hold
-  // the hour the city was painted at, so their pictures stay the same.
+  // the hour the city was painted at, or the one the address names, so
+  // their pictures stay the same.
   const held=typeof __HELD_SKY__!=='undefined'&&__HELD_SKY__
-  const clock=ctx.clock=createClock(held?{hold:'golden',storage:()=>null}:{})
+  const clock=ctx.clock=createClock(held?{hold:heldTime(location.search),storage:()=>null}:{})
   // The sun as the city was painted. The baked shadows keep being cast
   // from it (render/shadows.js) while the light and the sky follow the hour.
   const painted=u.sun.value.clone()
@@ -131,10 +132,10 @@ export function play(ctx,asset,first){
       paused:state.paused,speed:mode==='ground'||mode==='land'||mode==='swim'?motor.runSpeed:motor.velocity.length(),
       mode,age,hand,tension,impact,vy:motor.velocity.y,act:actor.feet.act,peak:actor.pace.peak,
       corners:(motor.action.cornerLeft?1:0)|(motor.action.cornerRight?2:0),
-      water:motor.action.water,splash:motor.action.splash,
+      water:motor.action.water,splash:motor.action.splash,glide:!!motor.action.glide,sling:motor.action.sling||0,
       immersion:motor.action.immersion,splashAge:motor.action.splashAge,stroke:actor.feet.stroke??0,
       crossing:ctx.crossing===true,borough:ctx.borough===true,placed:ctx.placedSounds!==false,
-      rain:u.weather.value.y,mark:routes.mark}
+      rain:u.weather.value.y,night:u.night?.value??0,mark:routes.mark}
   }
 
   function render(dt,hide=false){

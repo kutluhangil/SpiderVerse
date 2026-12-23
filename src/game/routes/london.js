@@ -1,5 +1,5 @@
 // London — City of London · The Shard · Canary Wharf race course. No imports.
-export const physics = '2.6'
+export const physics = '2.7'
 export const version = 'london-1-p2.6'
 export const title = 'City & Thames Run'
 export const north = [1, 0]

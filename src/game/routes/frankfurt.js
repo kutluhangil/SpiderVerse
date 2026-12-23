@@ -1,7 +1,7 @@
 // Frankfurt — "Mainhattan Skyline" race course.
 // Origin at Commerzbank Tower (259 m), +X north, +Z east. No imports.
 
-export const physics = '2.6'
+export const physics = '2.7'
 export const version = 'frankfurt-1-p2.6'
 export const title = 'Mainhattan Skyline Run'
 export const north = [1, 0]

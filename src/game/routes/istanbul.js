@@ -2,7 +2,7 @@
 // in the streamed island metric frame (origin at Istanbul Sapphire, +X north
 // toward Maslak, +Z east toward the Bosphorus). This file has no imports.
 
-export const physics = '2.6'
+export const physics = '2.7'
 export const version = 'istanbul-2-p2.6'
 export const title = 'Buyukdere Run'
 export const north = [1, 0]

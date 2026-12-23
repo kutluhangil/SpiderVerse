@@ -49,7 +49,8 @@ assert(first.length,'The build does not hold out/pack.bin')
 // people's small faces. A kind of file not named here fails the test.
 const types={'.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff',
   '.mp3':'audio/mpeg','.webp':'image/webp'}
-const faces=assets.filter(path=>path.endsWith('.webp'))
+// Each hero's portrait; their turning strips (turntable.js) are pictures too.
+const faces=assets.filter(path=>path.endsWith('.webp')&&!/-turn-/.test(path))
 for(const path of assets){
   assert(Object.hasOwn(types,extname(path)),'Unexpected public asset '+path)
   const disk=readFileSync(join(build,path))
@@ -139,7 +140,7 @@ function observe(){
     return result
   }
   q.audible=()=>{
-    if(!q.meter||q.context.state!=='running'||q.buffers.size!==2||!q.voices.size)return false
+    if(!q.meter||q.context.state!=='running'||q.buffers.size<2||!q.voices.size)return false
     const wave=new Float32Array(q.meter.fftSize)
     q.meter.getFloatTimeDomainData(wave)
     return wave.some(v=>Math.abs(v)>.0001)
@@ -205,7 +206,9 @@ const cityScripts=assets.filter(path=>CITY_LIST.some(({name})=>!['manhattan','su
 const importers=path=>assets.filter(f=>f!==path&&f.endsWith('.js')&&readFileSync(join(build,f),'utf8').includes(path.slice('/assets/'.length)))
 const away=[...cityScripts,...assets.filter(path=>path.endsWith('.js')&&!cityScripts.includes(path)&&
   importers(path).some(f=>cityScripts.includes(f))&&importers(path).every(f=>cityScripts.includes(f)||f.startsWith('/assets/index-')))]
-const later=path=>own.includes(path)||shared.includes(path)||debug.includes(path)||making.includes(path)||away.includes(path)
+// Each city's three missions (cities/missions/), fetched when Missions is pressed.
+const missionData=assets.filter(path=>path.endsWith('.js')&&/kind:"(delivery|rescue|chase|photo)"/.test(readFileSync(join(build,path),'utf8')))
+const later=path=>own.includes(path)||shared.includes(path)||debug.includes(path)||making.includes(path)||away.includes(path)||missionData.includes(path)
 // The scripts the Manhattan visit fetched: a city's own parts load only in
 // that city, so between them the two cities fetch the whole release.
 const fetched=new Set()
@@ -566,8 +569,11 @@ async function desktop(page,responses){
   }
   // Sound and music are on by default and start with the first key.
   await page.waitForFunction(()=>qa.audible())
-  assert.deepEqual(responses.map(pathOf).filter(p=>p.endsWith('.mp3')).sort(),
-    assets.filter(p=>p.endsWith('.mp3')).sort())
+  // The score and the city bank, and of the street beds one at most: the
+  // played city's (sound/streets.js), which may still be on its way.
+  const audio=responses.map(pathOf).filter(p=>p.endsWith('.mp3')),street=p=>/\/street-/.test(p)
+  assert.deepEqual(audio.filter(p=>!street(p)).sort(),assets.filter(p=>p.endsWith('.mp3')&&!street(p)).sort())
+  assert(new Set(audio.filter(street)).size<=1,audio.join(' '))
   log('Both MP3s decoded and playing from the first key')
   await pause(page)
   await page.waitForFunction(()=>!qa.voices.size)

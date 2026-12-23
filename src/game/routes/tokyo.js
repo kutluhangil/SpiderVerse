@@ -2,7 +2,7 @@
 // in the streamed island metric frame (origin at Tokyo Metropolitan Government
 // Building, +X north, +Z east). This file has no imports.
 
-export const physics = '2.6'
+export const physics = '2.7'
 export const version = 'tokyo-1-p2.6'
 export const title = 'Shinjuku Sky Run'
 export const north = [1, 0]

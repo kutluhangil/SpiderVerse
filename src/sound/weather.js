@@ -4,7 +4,7 @@
 // worked out once per strike, a sharp crack when it is near.
 const RAIN_SECONDS = 3
 
-function noise(ctx,seconds,{brown = false,seed = 1} = {}) {
+export function noise(ctx,seconds,{brown = false,seed = 1} = {}) {
   const rate = ctx.sampleRate, buffer = ctx.createBuffer(2,Math.ceil(seconds*rate),rate)
   let s = seed
   const white = () => ((s = (s*16807) % 2147483647)/2147483647)*2-1

@@ -131,6 +131,6 @@ test('board: a Manhattan page reads and posts to its own board, under its own ke
     const board=leaderboard()
     await board.probe()
     assert.equal(board.status,'on')
-    assert.deepEqual(asked,['/race/board?route='+island.version])
+    assert.deepEqual(asked,['/race/board?route='+island.version+'&physics='+island.physics])
   }finally{choose(loop)}
 })

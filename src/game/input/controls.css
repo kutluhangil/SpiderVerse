@@ -337,8 +337,11 @@ body:has(>#open-full) .ink-controls .play .corner {top:calc(var(--top) + 50px)}
   margin:12px -5px 0;
 }
 .ink-controls .settings:is([data-n="7"],[data-n="8"]) {--cols:4}
+.ink-controls .settings:is([data-n="9"],[data-n="10"]) {--cols:5}
+.ink-controls .settings:is([data-n="11"],[data-n="12"]) {--cols:6}
 @media (max-width:409px) {
   .ink-controls .settings[data-n="6"] {--cols:3}
+  .ink-controls .settings:is([data-n="9"],[data-n="10"],[data-n="11"],[data-n="12"]) {--cols:4}
 }
 .ink-controls .settings button {
   flex-direction:column;

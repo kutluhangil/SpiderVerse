@@ -1,7 +1,7 @@
 // Faz 10: the clock and the hours of the day.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { hourAt, createClock, TIMES, HOURS, HOUR_SECONDS } from '../src/world/time.js'
+import { hourAt, createClock, heldTime, TIMES, HOURS, HOUR_SECONDS } from '../src/world/time.js'
 
 const memory = () => { const m = new Map(); return () => ({getItem:k => m.get(k) ?? null, setItem:(k,v) => m.set(k,String(v))}) }
 
@@ -60,4 +60,14 @@ test('every held hour is offered in the menu order and the capture build can hol
   held.advance(3600)
   assert.equal(held.hour,TIMES.golden)
   assert.ok(HOURS.every((k,i) => i === 0 || k.at > HOURS[i-1].at))
+})
+
+test('a held build shows the golden hour unless the address names another', () => {
+  assert.equal(heldTime(''), 'golden')
+  assert.equal(heldTime('?proof&time=noon'), 'noon')
+  assert.equal(heldTime('?time=night'), 'night')
+  // A running clock or an unknown hour would change the picture.
+  assert.equal(heldTime('?time=cycle'), 'golden')
+  assert.equal(heldTime('?time=toString'), 'golden')
+  assert.equal(heldTime('?time=midnight'), 'golden')
 })

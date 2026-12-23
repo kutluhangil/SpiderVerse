@@ -516,7 +516,10 @@ function signalHead(b,detail) {
   }
 }
 
-export function signal(b,detail,far) {
+// form (a world city's, island/dress/regional.js): lie draws the head on
+// its side under the arm, frame sets it on a black backboard edged in
+// yellow, apart moves the walker's light to a short post of its own.
+export function signal(b,detail,far,{lie=false,frame=false,apart=false}={}) {
   const y=span.y
   const top=y+.784,foot=top-1.23
   mast(b,detail,top+.204)
@@ -546,19 +549,34 @@ export function signal(b,detail,far) {
     const p=([x,y,z])=>[x+arm,y+top,z]
     detail.rod(p(cable[j-1]),p(cable[j]),.022,ink,4,.022,false)
   }
-  b.push(arm,y,.145)
-  detail.push(arm,y,.145)
+  const head=lie?new Matrix4().makeRotationZ(pi/2).setPosition(arm,top-.42,.145):new Matrix4().setPosition(arm,y,.145)
+  b.push(head)
+  detail.push(head)
   signalHead(b,detail)
+  if(frame) {
+    b.box(0,0,-.31,.78,1.36,.03,ink)
+    for(const s of [-1,1]) {
+      b.box(s*.38,0,-.29,.035,1.38,.02,0xf2c52a)
+      b.box(0,s*.67,-.29,.79,.035,.02,0xf2c52a)
+    }
+  }
   b.pop()
   detail.pop()
   blade(b,3.856)
-  // Pedestrian repeater and elbows clamped to the post below the blades.
+  // Pedestrian repeater and elbows clamped to the post below the blades;
+  // or, apart, on a short post of its own a stride along the kerb.
+  if(apart) {
+    b.push(0,0,-1.6)
+    b.rod([0,0,0],[0,3.1,0],.06,steel,6,.05)
+  }
   b.box(.406,2.802,.031,.525,.566,.267,orange)
   b.box(.406,2.802,.16,.567,.595,.078,slate)
   for(const s of [-1,1]) {
     b.box(.188,2.802+s*.173,.022,.325,.051,.056,slate)
     detail.rod([0,2.773+s*.173,0],[0,2.838+s*.173,0],.13,tin,7,.13,false)
   }
+  if(apart)b.pop()
+  detail.push(0,0,apart?-1.6:0)
   detail.box(.406,3.091,.236,.582,.033,.185,ink)
   detail.box(.406,3.112,.238,.582,.019,.196,0xe49139)
   detail.box(.405,2.523,.214,.56,.019,.083,slate)
@@ -570,6 +588,7 @@ export function signal(b,detail,far) {
   for(const x of [.133,.68]) {
     detail.tri([x,3.086,.205],[x,3.086,.336],[x,2.842,.205],ink)
   }
+  detail.pop()
   far.rod([0,0,0],[0,top+.204,0],.145,steel,4,.093,false)
   far.box(arm,y,0,.442,1.086,.371,orange)
   far.quad([arm-.176,y-.47,.187],[arm+.176,y-.47,.187],

@@ -89,7 +89,7 @@ export function firmament(ctx,sky){
         // By day a clear sky, pale at the horizon, the painted cloud bank
         // lit white, and a soft glow round the sun.
         if(day>.001){
-          vec3 clear=mix(vec3(.80,.86,.94),vec3(.28,.48,.86),smoothstep(-.02,.78,height));
+          vec3 clear=mix(vec3(.74,.82,.93),vec3(.24,.44,.84),smoothstep(-.02,.42,height));
           float puffs=smoothstep(.36,.72,max(cloud,dot(direct,vec3(.31,.56,.13))))*(1.-smoothstep(.42,.95,height));
           clear=mix(clear,vec3(1.,.97,.95),.62*puffs);
           clear+=vec3(1.,.9,.72)*(.3*exp((starward-1.)*30.)+.2*exp((starward-1.)*6.));

@@ -74,3 +74,53 @@ test('a browser starts with the music as it was left, and asking for music turns
     assert.equal(store.map.size,0)
   } finally { restore() }
 })
+
+// Each city's street bed (scripts/sound/streets.mjs → sound/streets.js).
+import {existsSync,statSync} from 'node:fs'
+import {CITY_LIST} from '../src/cities/registry.js'
+import {STREETS,street} from '../scripts/sound/streets.mjs'
+import {BED,bedLevel,bedUrl,createStreetBed} from '../src/sound/streets.js'
+
+test('every city has a street bed of its own, under 300 KB once made',()=>{
+  assert.deepEqual(Object.keys(STREETS).sort(),CITY_LIST.map(c=>c.name).sort())
+  const made=CITY_LIST.map(c=>bedUrl(c.name)).filter(u=>existsSync(u))
+  // npm run sound makes them; a checkout without out/sound has none yet.
+  if(made.length)assert.equal(made.length,CITY_LIST.length)
+  for(const u of made)assert(statSync(u).size<300*1024,u.pathname)
+})
+
+test('a street bed is a seamless loop of the city\'s own sound',()=>{
+  const istanbul=street('istanbul'),dubai=street('dubai')
+  for(const bed of [istanbul,dubai]){
+    assert.equal(bed.length,Math.round(BED*48000))
+    assert(bed.every(Number.isFinite))
+    assert(bed.every(v=>Math.abs(v)<=1))
+    // Across the seam the step is no larger than between other samples.
+    const steps=bed.slice(1).map((v,i)=>Math.abs(v-bed[i])).sort((a,b)=>a-b)
+    assert(Math.abs(bed[0]-bed.at(-1))<=steps[Math.floor(steps.length*.999)])
+  }
+  let apart=0
+  for(let i=0;i<istanbul.length;i+=97)apart+=Math.abs(istanbul[i]-dubai[i])
+  assert(apart/(istanbul.length/97)>.01,'two cities sound alike')
+})
+
+test('only the city being played is fetched, and night, rain and height turn it down',async()=>{
+  const asked=[]
+  const bed=createStreetBed(url=>{asked.push(url.pathname.split('/').at(-1));return Promise.resolve({ok:true,arrayBuffer:async()=>new ArrayBuffer(8)})})
+  const nodes=[]
+  const node=()=>{const n={gain:{value:0,setTargetAtTime(v){n.gain.value=v}},connect:o=>o??n,start(){},stop(){}};nodes.push(n);return n}
+  const ctx={currentTime:0,createGain:node,createBufferSource:node,decodeAudioData:async()=>({duration:BED+.2})}
+  bed.update(ctx,node(),{})
+  assert.equal(asked.length,0,'no city, nothing fetched')
+  bed.choose('paris')
+  bed.update(ctx,node(),{})
+  await new Promise(r=>setTimeout(r,5))
+  bed.update(ctx,node(),{})
+  bed.update(ctx,node(),{})
+  assert.deepEqual(asked,['street-paris.mp3'])
+  bed.choose('tokyo')
+  bed.update(ctx,node(),{})
+  assert.deepEqual(asked,['street-paris.mp3','street-tokyo.mp3'])
+  const street=bedLevel({}),night=bedLevel({night:1}),rain=bedLevel({rain:1}),high=bedLevel({y:300})
+  assert(street>night&&street>rain&&street>high&&high>0)
+})

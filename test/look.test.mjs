@@ -235,3 +235,72 @@ test('the print is shed as the picture shrinks and returns as it grows back',()=
   low.quality(2)
   assert.equal(low.level,0,'a chosen level waits for the picture to grow back')
 })
+
+test('a city brings its own technique and paper, and they arrive with it',async()=>{
+  const {CITY_LOOKS,cityLook}=await import('../src/cities/looks.js')
+  const {SIGNS}=await import('../src/render/look.js')
+  const {ctx,style,frame}=stage()
+  const asked=[]
+  ctx.sign=n=>asked.push(n)
+  style.style(cityLook('istanbul'))
+  assert.deepEqual(asked,[SIGNS.indexOf('ebru')])
+  frame(10)
+  assert.equal(ctx.u.signature.value.x,0,'nothing on its first frame')
+  frame(10.6)
+  assert(ctx.u.signature.value.x>0&&ctx.u.signature.value.x<1,'halfway in')
+  frame(11.3)
+  assert.equal(ctx.u.signature.value.x,1)
+  assert.equal(ctx.u.signature.value.y,CITY_LOOKS.istanbul.paper.grain)
+  assert.deepEqual(ctx.u.paperTint.value.toArray(),CITY_LOOKS.istanbul.paper.tint)
+  // Each world city has a technique of its own; the reference cities none.
+  const kinds=Object.values(CITY_LOOKS).map(l=>l.sign.kind)
+  assert.equal(new Set(kinds).size,kinds.length)
+  for(const kind of kinds)assert(SIGNS.indexOf(kind)>0,kind)
+  for(const theme of ['manhattan','chicago']){
+    style.style(cityLook(theme))
+    frame(20);frame(22)
+    assert.deepEqual([ctx.u.signature.value.x,ctx.u.signature.value.y],[0,0],theme)
+  }
+  assert.equal(asked.at(-1),0)
+})
+
+test('Classic, Comic dots off and the lightest print take the city style away as they should',async()=>{
+  const {cityLook}=await import('../src/cities/looks.js')
+  const {ctx,style,frame}=stage()
+  style.style(cityLook('paris'))
+  frame(0);frame(2)
+  const full=[ctx.u.signature.value.x,ctx.u.signature.value.y]
+  style.cityStyle(false)
+  frame(2.1)
+  assert.deepEqual([ctx.u.signature.value.x,ctx.u.signature.value.y],[0,0],'Classic is the plain print')
+  style.cityStyle(true)
+  style.dots(0)
+  frame(2.2)
+  assert.deepEqual([ctx.u.signature.value.x,ctx.u.signature.value.y],[0,0],'Comic dots Off takes both')
+  style.dots(.5)
+  frame(2.3)
+  assert.deepEqual([ctx.u.signature.value.x,ctx.u.signature.value.y],full.map(v=>v*.5))
+  style.dots(1)
+  style.quality(0)
+  frame(2.4)
+  assert.equal(ctx.u.signature.value.x,0,'the lightest print keeps no technique')
+  assert.equal(ctx.u.signature.value.y,full[1],'only its paper')
+  // Motion comfort holds the slow clock still.
+  style.calm(true)
+  frame(30)
+  assert.equal(ctx.u.signature.value.z,0)
+})
+
+test('the city style never prints over what is played',async()=>{
+  const {readFileSync}=await import('node:fs')
+  const sign=readFileSync(new URL('../src/render/sign.frag',import.meta.url),'utf8')
+  const finish=readFileSync(new URL('../src/render/finish.frag',import.meta.url),'utf8')
+  // The runner and the shafts, rings and arrow (actorMask, beamMask) are
+  // left as they were, technique and paper alike.
+  assert.match(sign,/float open=\(1\.-actorMask\)\*\(1\.-beamMask\);/)
+  assert.match(sign,/return mix\(base,work,open\);/)
+  assert.doesNotMatch(sign.slice(sign.indexOf('vec3 citySign')),/return work;\s*\n\s*}\s*$/)
+  // The plain print builds without it.
+  assert.match(finish,/#if CITY_SIGN>0\n\s*work=citySign\(work,p,z,glint\);\n#endif/)
+  for(let n=1;n<=8;n++)assert.match(sign,new RegExp('CITY_SIGN=='+n))
+})

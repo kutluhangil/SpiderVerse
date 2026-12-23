@@ -1,7 +1,7 @@
 // Paris — Eiffel Tower → Arc de Triomphe → La Défense race course.
 // Origin at Eiffel Tower [2.294481, 48.858370], +X north, +Z east. No imports.
 
-export const physics = '2.6'
+export const physics = '2.7'
 export const version = 'paris-2-p2.6'
 export const title = 'Eiffel to La Defense'
 export const north = [1, 0]

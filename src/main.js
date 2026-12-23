@@ -20,6 +20,7 @@ import {figureShadows} from './player/shade.js'
 import {graphics,returns} from './graphics.js'
 import {viewDistance} from './distance.js'
 import {fpsCounter} from './fps.js'
+import {displaySettings,tooSoon} from './display.js'
 import {looker} from './render/fault.js'
 import {vitals,refusal,family} from './vitals.js'
 import {leaderboard,ownBest} from './game/routes/board.js'
@@ -36,12 +37,21 @@ import {photo} from './photo.js'
 import {comfortSettings} from './game/input/comfort.js'
 import {accents} from './sound/accents.js'
 import {sketchPages} from './game/pages.js'
+import {missions} from './game/missions/index.js'
+import {ghost} from './game/ghost/index.js'
 import {comboHud} from './game/input/combo.js'
 import {feats} from './player/feats.js'
 import {splitMode} from './island/perf/runs.js'
 import {earlyMode,androidPhone} from './island/perf/early.js'
 import {livePill,citySwitch} from './game/live.js'
+import {arrive} from './rift.js'
+import {chooseLang,keepLang,localize,LANG_NAMES} from './i18n/index.js'
 
+// Come from another city: the bands the last page tore open part here.
+arrive()
+// English or Turkish, for everything put on the page from here on (i18n/).
+const lang=chooseLang()
+localize(document.body,lang)
 let canvas=document.getElementById('scene')
 const screen=document.getElementById('dawn')
 const dial=document.getElementById('dawn-progress')
@@ -174,13 +184,20 @@ function fastest(){
 
 function realtime(ctx,game,wardrobe){
   const sound=createSound()
+  sound.place(mapName)
   ctx.thunder=()=>sound.thunder()
   const assist=cameraAssist(),pulse=haptics()
   // Motion comfort and field of view (input/comfort.js), set on the lens and the look.
   const comfort=comfortSettings()
   const fps=fpsCounter()
+  // Frame-rate cap, shadows and render scale (display.js). A capture build
+  // keeps none: its tools choose for themselves.
+  const display=displaySettings(proof?()=>null:undefined)
   game.lens.flexNear=!ctx.renderer.capabilities.reversedDepthBuffer
+  // What the people on the pavement react to (world/sidewalk/cheer.js).
+  ctx.crowdMood??={mult:1,calm:false}
   const settle=()=>{
+    ctx.crowdMood.calm=comfort.calm
     game.lens.calm=comfort.calm
     game.lens.widen=comfort.widen
     ctx.look.calm(comfort.calm)
@@ -233,6 +250,13 @@ function realtime(ctx,game,wardrobe){
     },
     quality(){gfx.cycle();sync()},
     toggleFps(){fps.toggle();sync()},
+    toggleGhost(){shade.toggle();sync()},
+    // The other language, kept, then the page again in it.
+    toggleLang(){keepLang(lang==='tr'?'en':'tr');location.reload()},
+    cycleCap(){display.cycle('cap');shown();sync()},
+    cycleShadows(){display.cycle('shadows');shown();sync()},
+    cycleScale(){display.cycle('scale');shown();sync()},
+    cycleStyle(){display.cycle('style');shown();sync()},
     toggleSound(){sound.toggle();sync()},
     toggleMusic(){sound.toggleMusic();sync()},
     assist,
@@ -272,6 +296,11 @@ function realtime(ctx,game,wardrobe){
     },
     // Make a course, from the pause menu (game/courses).
     maker(){making().then(c=>{if(!c)return;resume();c.make()})},
+    // The next of the city's missions, or giving up the one running.
+    mission(){
+      if(race.state==='run'||courses?.running)return
+      quest.next().then(()=>{if(state.paused)actions.togglePause()})
+    },
     // Out of a course from a link, into free roam where the player is.
     leaveCourse(){courses?.leave()},
     // On a course this browser published, its page, with its link.
@@ -367,12 +396,21 @@ function realtime(ctx,game,wardrobe){
     if(!line||!pages.total)return
     line.hidden=false
     line.textContent=`Sketch pages ${pages.found} / ${pages.total} · Best combo ${chainHud.best().toLocaleString('en-US')}`
+    const tally=document.querySelector('[data-do="mission"] span')
+    if(tally)tally.textContent=quest.running?'Give up mission':`Missions ${quest.done} / 3`
   }
   // Lost sketch pages along the city's course (game/pages.js).
   const pages=sketchPages(ctx,{city:mapName,plan:chosen.rings,cast:game.motor.cast,street:game.motor.street,found(n,of){
     chainHud.note(n===of?'ALL '+of+' SKETCH PAGES':'SKETCH PAGE '+n+' / '+of)
     if(sound.enabled)sound.effect((bell,out)=>chime(bell,out,n%6,n===of))
   }})
+  // Three missions in the city (game/missions): picked from the pause menu,
+  // played on the free roam, watched but never steered.
+  const quest=missions(ctx,{city:mapName,course:chosen,cast:game.motor.cast,street:game.motor.street,
+    note:text=>chainHud.note(text),
+    chime:won=>{if(sound.enabled)sound.effect((bell,out)=>chime(bell,out,won?5:0,won))}})
+  // The city's record run, flown again beside the next (game/ghost).
+  const shade=ghost(ctx,{course:chosen,low})
   if(!proof)remember()
   // Courses players make: the maker, and a course a link brings, loaded the
   // first time either is wanted and never before.
@@ -423,6 +461,15 @@ function realtime(ctx,game,wardrobe){
     if(!lightened)lightened=!!viewDistance({low}).lower()
   })
 
+  // The display settings reach the governor and the shadows.
+  function shown(){
+    pace.limit(display.fps)
+    pace.hold(display.held)
+    ctx.shade?.(display.shadows)
+    ctx.look.cityStyle(display.style==='on')
+  }
+  shown()
+
   function fit(){
     const {clientWidth:w,clientHeight:h,width,height}=canvas
     ctx.resize(...pace.size(w,h))
@@ -456,7 +503,8 @@ function realtime(ctx,game,wardrobe){
   function sync(){
     // Under the title page the game waits without its pause menu.
     ui.sync({...state,paused:state.paused&&!title,sound:sound.on,music:sound.music,assist:assist.on,haptics:pulse.on,comfort:comfort.calm,fov:comfort.fov,dots:comfort.dots,distance:viewDistance({low}).name,time:ctx.clock.name,weather:ctx.weather.choice,
-      boundary:game.motor.action.boundary,quality:quality.mode,fps:fps.on,board:board.available})
+      boundary:game.motor.action.boundary,quality:quality.mode,fps:fps.on,board:board.available,
+      cap:display.cap,shadows:display.shadows,scale:display.scale,style:display.style,ghost:shade.on,lang})
     sound.update(game.listen())
     pending=0;lastStep=prev=performance.now()
     refresh=true
@@ -481,6 +529,9 @@ function realtime(ctx,game,wardrobe){
     switcher.show(!ui.hide&&(!state.paused||ui.menu.card))
     chainHud.show(chain,ui.hide||state.paused||!!courses?.holds)
     switcher.name(courses?.title)
+    // Under a frame-rate cap, a frame too soon is left undrawn; its time
+    // goes to the next one, so the fixed tick still runs all of it.
+    if(tooSoon(now,prev,display.fps)&&!refresh&&!resize)return
     // A queued callback may predate a reset or resume.
     now=Math.max(now,prev)
     const elapsed=(now-prev)*.001
@@ -524,6 +575,9 @@ function realtime(ctx,game,wardrobe){
       look.span=due-n
       game.step(input,look)
       chain.step(game.motor.action,beat,feats)
+      ctx.crowdMood.mult=chain.mult
+      quest.step(input,game.motor,beat,ctx.camera)
+      shade.step(race,game.motor)
       ui.feel?.(game.motor.action)
       stats?.step(input,ui.device,game.motor.action,game.challengeOn,game.finished,beat,clock)
       attempts?.step(!!(input.x||input.y||input.jump||input.grip||input.dive),beat)
@@ -562,6 +616,7 @@ function realtime(ctx,game,wardrobe){
     if(snap){
       snap=false
       photo(ctx.canvas,getCity(mapName)?.label??mapName)
+      quest.photo(ctx.canvas,ctx.camera)
       ui.rumble?.(.15,.3,40)
     }
     playing.show(!state.paused&&!ui.hide)
@@ -578,16 +633,21 @@ function realtime(ctx,game,wardrobe){
   // The city is in: the title page's Play starts it, in the hero picked there.
   if(title){
     state.paused=true
-    const choice=(label,act,get)=>({label,get,run:()=>actions[act]()})
+    const choice=(group,label,act,get)=>({group,label,get,run:()=>actions[act]()})
     title.ready([
-      choice('Graphics','quality',()=>quality.mode),
-      choice('FPS counter','toggleFps',()=>fps.on?'on':'off'),
-      choice('Time of day','cycleTime',()=>ctx.clock.name),
-      choice('Weather','cycleWeather',()=>ctx.weather.choice),
-      choice('View distance','cycleDistance',()=>viewDistance({low}).name),
-      choice('Comic dots','cycleDots',()=>comfort.dots),
-      choice('Motion comfort','toggleComfort',()=>comfort.calm?'on':'off'),
-      choice('Sound','toggleSound',()=>sound.on?'on':'off')
+      choice('Display','Graphics','quality',()=>quality.mode),
+      choice('Display','Shadows','cycleShadows',()=>display.shadows),
+      choice('Display','Resolution','cycleScale',()=>display.scale==='auto'?'auto':display.scale+'%'),
+      choice('Display','FPS limit','cycleCap',()=>display.cap),
+      choice('Display','FPS counter','toggleFps',()=>fps.on?'on':'off'),
+      choice('Display','City style','cycleStyle',()=>display.style),
+      choice('Display','View distance','cycleDistance',()=>viewDistance({low}).name),
+      choice('Display','Comic dots','cycleDots',()=>comfort.dots),
+      choice('Game','Time of day','cycleTime',()=>ctx.clock.name),
+      choice('Game','Weather','cycleWeather',()=>ctx.weather.choice),
+      choice('Game','Motion comfort','toggleComfort',()=>comfort.calm?'on':'off'),
+      choice('Game','Sound','toggleSound',()=>sound.on?'on':'off'),
+      choice('Game','Language','toggleLang',()=>LANG_NAMES[lang])
     ]).then(async({hero})=>{
       if(hero!==game.playing)await closetPanel.cast(hero)
       title=null
@@ -613,7 +673,7 @@ async function start(){
   // download at once and is put on when Play is pressed.
   if(!proof&&wantsTitle({linked:!!linkedMap()}))title=createTitle({
     people:wardrobe.people.filter(p=>!p.look||__PEOPLE__[p.id]),cities,city:mapName,hero:wardrobe.person.id,
-    onHero:id=>join(wardrobe.cast(id)),onCity:chooseMap})
+    onHero:id=>join(wardrobe.cast(id)),onCity:chooseMap,calm:()=>comfortSettings().calm})
   let downloaded=0,built=0,loadError
   const loading=load(n=>{
     downloaded=.2*n

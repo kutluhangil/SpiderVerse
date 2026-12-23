@@ -72,6 +72,14 @@ The swinging is physics, not canned animation. The line is a real constraint, mo
 | **Day and weather** | A day passes in 24 minutes: sunrise, noon, the golden hour, dusk and night. Rain, storms with lightning and fog come and go by each city's climate. Streets, roofs and the hero get wet. Hold any hour or weather from the menu. |
 | **View distance** | Standard, Far or Max. Far and Max stream more of the city and its trees to the horizon. |
 | **Rift transition** | Switching city tears the screen in red and cyan bands before the next city loads. |
+| **Title page** | A turning hero, a globe to spin and pick a city on, and each city's mission count. |
+| **Missions** | Three per city, 39 in all: deliveries, rooftop rescues, drone chases and landmark photos, scored in stars. |
+| **Race ghost** | Your best run rides beside you as a cyan silhouette. |
+| **Glide and slingshot** | Physics 2.7: hold jump while falling to glide; on a roof, swing with the stick pulled back to draw and throw yourself. 2.7 times have their own leaderboard tab, beside Classic. |
+| **People react** | Land close to a crowd and the nearest few stop to look, wave, hold up a phone or clap when your combo runs high. |
+| **Street sounds** | Every city has its own synthesised street bed, loaded only for the city you play. |
+| **English and Türkçe** | The interface follows your browser's language, or pick one under Settings. |
+| **Your keys** | Change any main key on the title page's Controls page; a clash lights up red. |
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
@@ -128,6 +136,8 @@ flowchart LR
 | Jump · wall kick · air zip | <kbd>Space</kbd> | × | A |
 | Zip to point | <kbd>Space</kbd> in the air | L2 + R2, △ or □ | LT + RT, Y or X |
 | Dive | <kbd>Q</kbd> or <kbd>Ctrl</kbd> | L3 or ○ | LS or B |
+| Glide | Hold <kbd>Space</kbd> while falling | Hold × | Hold A |
+| Slingshot | <kbd>E</kbd> + <kbd>S</kbd> on a roof | R2 + stick back | RT + stick back |
 | Face the next checkpoint | <kbd>F</kbd> or <kbd>T</kbd> | R3 | RS |
 | Zoom | Mouse wheel | L1 / R1 | LB / RB |
 | Photo | <kbd>G</kbd> | | |
@@ -135,11 +145,13 @@ flowchart LR
 | Restart from the top | <kbd>R</kbd> | Create or touchpad | View |
 | Pause | <kbd>Esc</kbd> or <kbd>P</kbd> | Options | Menu |
 
+The keyboard keys can be changed on the title page's Controls page.
+
 <img src="docs/media/divider.svg" width="100%" alt="">
 
 ## Türkçe özet
 
-SpiderVerse, tarayıcıda 60 FPS çalışan açık dünya bir ağ sallanma oyunu. Manhattan, İstanbul, Tokyo, Paris, Dubai ve Londra dahil 13 gerçek şehir, açık 3B bina verisinden kuruluyor ve gün batımında boyanmış bir çizgi roman gibi çiziliyor. Her şehrin kendine özgü çizim stili, ağaç renkleri, cephe ve çatı kuralları, sesleri ve bir yarışı var. Havada art arda yapılan hareketler combo puanı topluyor, her şehirde 20 kayıp eskiz sayfası bekliyor, G tuşu çerçeveli bir fotoğraf kaydediyor. Rook, Nova, Rafa, Ilse, Deniz, Juno, Atlas ve Sora, her biri kendi yüzü, saçı ve sırt baskısıyla 8 karakter oynanabiliyor; PS5 ve Xbox kolları destekleniyor. Gün 24 dakikada dönüyor (gün doğumu, öğle, altın saat, akşam, gece); yağmur, şimşekli fırtına ve sis şehrin iklimine göre gelip gidiyor, sokaklar ve karakter ıslanıyor. Saat, hava ve çizim mesafesi menüden sabitlenebiliyor. Kâr amacı gütmeyen bir hayran projesi; Marvel ya da Sony ile bir bağı yok.
+SpiderVerse, tarayıcıda 60 FPS çalışan açık dünya bir ağ sallanma oyunu. Manhattan, İstanbul, Tokyo, Paris, Dubai ve Londra dahil 13 gerçek şehir, açık 3B bina verisinden kuruluyor ve gün batımında boyanmış bir çizgi roman gibi çiziliyor. Her şehrin kendine özgü çizim stili, ağaç renkleri, cephe ve çatı kuralları, sesleri ve bir yarışı var. Havada art arda yapılan hareketler combo puanı topluyor, her şehirde 20 kayıp eskiz sayfası bekliyor, G tuşu çerçeveli bir fotoğraf kaydediyor. Rook, Nova, Rafa, Ilse, Deniz, Juno, Atlas ve Sora, her biri kendi yüzü, saçı ve sırt baskısıyla 8 karakter oynanabiliyor; PS5 ve Xbox kolları destekleniyor. Gün 24 dakikada dönüyor (gün doğumu, öğle, altın saat, akşam, gece); yağmur, şimşekli fırtına ve sis şehrin iklimine göre gelip gidiyor, sokaklar ve karakter ıslanıyor. Saat, hava ve çizim mesafesi menüden sabitlenebiliyor. Her şehirde üç görev, en iyi koşuyu gösteren bir hayalet, süzülme ve sapan fırlatma, oyuncuya tepki veren yayalar ve şehre özgü sokak sesleri var. Arayüz Türkçe ve İngilizce; klavye tuşları başlık sayfasından değiştirilebiliyor. Kâr amacı gütmeyen bir hayran projesi; Marvel ya da Sony ile bir bağı yok.
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
@@ -156,11 +168,13 @@ npm ci
 npm run pack            # sky paintings and the compressed hero into out/pack.bin
 npm run sound           # synthesise the score and street sounds into out/sound/
 npm run dev             # build, then serve on http://127.0.0.1:4173 with a local SQLite board
-npm run test:activity   # 704 unit tests in 110 files
+npm run test:activity   # 761 unit tests in 119 files
 npm run audit           # dependency audit, fails on high severity
 scripts/deploy-server.sh  # publish to the home server: https://spiderverse.kutluhangil.dev
 npm run capture         # a build for stills: open ?proof&map=<city> and use window.study
 node scripts/portraits.mjs  # repaint the hero portraits in art/people/ from the capture build
+npm run looks           # every city at noon, golden hour and night, compared with the last run
+npm run bench:gpu       # frame rate on this machine's GPU in Manhattan, Istanbul and Tokyo
 ```
 
 The local server (`scripts/serve.mjs`) sends text files with Brotli or gzip, keeps recent files and their compressed copies in memory, answers repeat visits with ETags and 304s, and caches hashed assets for a year. It limits POSTs per address (429 past the limit). The page carries a strict Content Security Policy built from the hashes of its own inline scripts. `--db out/local/play.sqlite` keeps the leaderboard between runs. Measurements and the full policy: [docs/PERFORMANS-GUVENLIK.md](docs/PERFORMANS-GUVENLIK.md).
@@ -198,6 +212,8 @@ Development notes and the phase plans, in Turkish: [`DEVELOPMENT.md`](DEVELOPMEN
 - **Heights:** TU Munich [GlobalBuildingAtlas LoD1](https://source.coop/tge-labs/globalbuildingatlas-lod1).
 - **Tokyo:** MLIT [Project PLATEAU](https://www.mlit.go.jp/plateau/). **Paris:** [IGN BD TOPO V3](https://geoservices.ign.fr/). **Rotterdam and Amsterdam:** [3DBAG](https://3dbag.nl/) (TU Delft / Kadaster, CC BY 4.0). **Manhattan:** [NYC Open Data](https://opendata.cityofnewyork.us/).
 - **Rain and thunder:** synthesised live in Web Audio from noise. No recorded samples.
+- **Street beds:** synthesised offline from noise and oscillators (`scripts/sound/streets.mjs`). No recorded samples.
+- **Title page globe:** coastlines from [Natural Earth](https://www.naturalearthdata.com/) 110m, public domain.
 - **Extra hero base meshes:** [MakeHuman MPFB 2](https://github.com/makehumancommunity/mpfb2) (CC0) and [ICT-FaceKit](https://github.com/ICT-VGL/ICT-FaceKit) (MIT).
 - **Hero faces, hair, back prints and portraits:** made for this project in code (`src/player/people/`, `scripts/portraits.mjs`).
 - **Title page:** the misprint headline is a vanilla JS/CSS take on [Chromatic Text](https://21st.dev/@hyperiux/components/chromatic-text) from 21st.dev.

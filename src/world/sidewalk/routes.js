@@ -6,6 +6,7 @@ import { clamp, pi } from './pattern.js'
 import { furnish } from './places.js'
 import { showtime } from './showtime.js'
 import { column as avenue, row as street, islandBlocks } from './island.js'
+import { cheering } from './cheer.js'
 
 const sin=Math.sin, cos=Math.cos
 const smooth=x=>(x=clamp(x),x*x*(3-2*x))
@@ -476,6 +477,8 @@ export function routes(ctx,players,outside) {
   let max=most,far=max*max
   const trail=new Sphere(undefined,5.31)
   const sun=ctx.u?.sun?.value
+  const cheer=ctx.cheer=cheering()
+  const cheers=new Set(['walk','wait','talk'])
   let frame=0
   person.radius=1.21
   // One block in view: its people placed, and those in sight listed.
@@ -490,6 +493,7 @@ export function routes(ctx,players,outside) {
       if(a.route)place(a,t)
       else if(a.anchor){a.x=a.anchor.x;a.z=a.anchor.z}
       mingle(a,player,dt,reset||a.lastFrame!==frame-1,nearby)
+      if(cheers.has(a.role))cheer.offer(a,player.x-a.x,player.z-a.z,player.y-a.y)
       a.lastFrame=frame
     }
     if(nearby.length>1)giveRoom(nearby,player)
@@ -516,6 +520,7 @@ export function routes(ctx,players,outside) {
     far=max*max
     frame++
     list.length=0
+    cheer.begin()
     if(outside)outside.length=0
     const sunset=outside&&sun&&(ctx.u.night?.value??0)<.995
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
@@ -536,6 +541,7 @@ export function routes(ctx,players,outside) {
         stroll(g,t,dt,pos,player,reset,sunset)
       }
     }
+    cheer.end(t,dt,ctx.crowdMood)
     if(resident.size>(ctx.low?20:32)){
       for(const g of resident)if(g.frame<frame-1){
         g.people=null

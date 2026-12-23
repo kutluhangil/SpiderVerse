@@ -1,0 +1,48 @@
+/* A running mission: a comic panel across the top that slips in like a
+   misregistered print, then holds; a ring that fills while Swing is held;
+   and the card at the end. */
+.mission {
+  position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;z-index:12;
+  translate:-50% 0;width:min(520px,calc(100vw - 32px));
+  padding:10px 16px 12px;background:#fff3dc;color:#1b1030;
+  border:3px solid #1b1030;box-shadow:6px 6px 0 #e2384d;
+  font:600 15px/1.3 'Barlow Condensed',system-ui,sans-serif;
+  pointer-events:none;animation:mission-slip .4s steps(4) both
+}
+.mission b {
+  display:block;font:italic 800 24px/1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;letter-spacing:.02em;
+  text-shadow:2px 1px 0 #2fd6ff,-2px -1px 0 #e2384d
+}
+.mission p {margin:4px 0 0;max-width:42ch}
+.mission-time {
+  position:absolute;top:8px;right:12px;font:800 22px/1 'Barlow Condensed',sans-serif;
+  font-variant-numeric:tabular-nums
+}
+.mission-hold {
+  position:absolute;right:14px;bottom:-26px;width:40px;height:40px;border-radius:50%;
+  background:conic-gradient(#e2384d var(--fill,0deg),#fff3dc 0);border:3px solid #1b1030
+}
+.mission-card {
+  position:fixed;left:50%;top:22%;z-index:12;translate:-50% 0;
+  display:grid;gap:6px;justify-items:center;padding:16px 22px;
+  background:#fff3dc;color:#1b1030;border:3px solid #1b1030;box-shadow:8px 8px 0 #2fd6ff;
+  font:600 16px/1.3 'Barlow Condensed',system-ui,sans-serif;text-align:center;
+  animation:mission-slip .4s steps(4) both
+}
+.mission-card b {font:italic 800 26px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.mission-card p {margin:0}
+.mission-stars {font-size:30px;color:#e2a91c;letter-spacing:.1em;-webkit-text-stroke:1px #1b1030}
+.mission-photo {width:192px;border:3px solid #1b1030;rotate:-3deg}
+@keyframes mission-slip {
+  0% {opacity:0;transform:translate(-14px,-10px)}
+  50% {opacity:1;transform:translate(6px,3px)}
+  100% {transform:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  .mission,.mission-card {animation:none}
+}
+@media (max-width:600px) {
+  .mission {padding:8px 12px 10px;font-size:13px}
+  .mission b {font-size:19px}
+}

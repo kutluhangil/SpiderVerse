@@ -1,4 +1,4 @@
-// npm run sound [-- music|city]
+// npm run sound [-- music|city|streets]
 // No samples, VSTs, Python packages or network. ffmpeg supplies libmp3lame.
 import { mkdirSync, renameSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -59,4 +59,14 @@ if (!only || only==='city') {
   // Average bitrate leaves space for more detail in impacts and the
   // flight music, borrowing bits from the quieter ambient beds.
   await encode('crossings',bank,1,83)
+}
+if (!only || only==='streets') {
+  const { street, cities } = await import('./streets.mjs')
+  const { BED } = await import('../../src/sound/streets.js')
+  // One bed per city, mono at 64 kbps: about 200 KB each, loaded one at a time.
+  for (const name of cities()) {
+    const bed = new Float32Array(toSamples(BED+guard*2))
+    pad(bed,[street(name)],guard)
+    await encode('street-'+name,bed,1,64)
+  }
 }

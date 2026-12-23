@@ -63,13 +63,17 @@ export function makeStage(renderer,{sky,art={},low=false,portions=false,pads=fal
   // for draw distances (detail, crowd) and may subscribe with quality.on.
   // The printed marks shed with the level: all of them, most, then lines only.
   const marks={full:2,trim:2,lean:1,bare:0}
+  // The shadows as the player set them (display.js): Auto follows the level.
+  let shade='auto'
   function tune(){
-    u.solar_low.value=!quality.softShadows
+    u.solar_low.value=shade==='auto'?!quality.softShadows:shade!=='high'
+    u.solar_off.value=shade==='off'
     print.tune(quality)
     style.quality(quality.print??marks[quality.name]??2)
   }
   quality.on(tune)
   tune()
+  ctx.shade=choice=>{shade=choice;tune()}
   const cutInk=ctx.cut
   ctx.cut=()=>{
     cutInk()

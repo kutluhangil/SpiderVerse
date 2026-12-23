@@ -4,7 +4,7 @@ uniform sampler2D reflected;
 uniform mat4 invProj;
 uniform vec2 shaftPx;
 uniform vec2 stepSize;
-uniform float nearZ,farZ,focus,paint,night,vision,inkLoad,depthShade;
+uniform float nearZ,farZ,focus,paint,night,vision,inkLoad,depthShade,day;
 uniform vec3 sunRay;
 uniform vec4 press,extra,burst,dash,panel;
 varying vec2 point;
@@ -56,6 +56,7 @@ float hash(vec2 p){
   return fract((q.x+q.y)*q.z);
 }
 /* water */
+/* sign */
 /* gesture */
 /* contact */
 vec3 filmic(vec3 col){
@@ -254,7 +255,10 @@ void main(){
   float halo=gray(veil);
   float raster=mix(1.,.5+1.3*smoothstep(-.12,.2,dots+.4*halo),press.w*smoothstep(.02,.1,halo)*(1.-smoothstep(.2,.6,halo))*step(z,3000.));
   veil=mix(vec3(halo),veil,1.+.5*press.w)*raster;
-  work+=veil*(.39+.12*night)*(1.-.36*clamp(work,0.,1.));
+  // A clear noon sky is bright enough to halo itself white: by day the
+  // open sky keeps most of its own blue.
+  float bare=smoothstep(5200.,7400.,z)*day;
+  work+=veil*(.39+.12*night)*(1.-.36*clamp(work,0.,1.))*(1.-.75*bare);
   work=(work-.42)*vec3(1.047,1.049,1.06)+vec3(.429,.431,.429);
   work=mix(vec3(gray(work)),work,1.011);
   // Cool the shadow side as the warm window lights stretch into strokes.
@@ -293,6 +297,9 @@ void main(){
     work*=1.-figure*pen*(1.-orange*.69)*vec3(.26,.3,.32);
     work+=figure*orange*vec3(.064,.012,.0);
   }
+#if CITY_SIGN>0
+  work=citySign(work,p,z,glint);
+#endif
   work=edgeActor(work,p,z);
   work=impressionInk(work,p,q,dots,grain);
   if(extra.x>.001)work=flourishes(work,p,grain);

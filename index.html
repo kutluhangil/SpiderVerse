@@ -9,6 +9,11 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/src/screen.css">
+<script>
+// Reached by leaving another city (src/rift.js): ink over the page from
+// the first paint, for the bands to part.
+try{if(sessionStorage.getItem('swing-rift')){sessionStorage.removeItem('swing-rift');document.documentElement.dataset.rift=''}}catch{}
+</script>
 </head>
 <body>
 <canvas id="scene" aria-label="Move with WASD, hold Shift to sprint, press Space to jump, hold E to swing, and press Escape for all controls."></canvas>

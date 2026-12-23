@@ -4,6 +4,7 @@
 // under the player's name; nothing about a player is sent before.
 import { course } from './chosen.js'
 import { check } from './names.js'
+import { laneOf } from './lane.js'
 
 const racerKey = 'swing-racer'
 const uuid = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
@@ -38,9 +39,10 @@ function write(key,value) {
 // this one) keeps no board for this one.
 const family = route=>String(route).replace(/-\d.*$/,'')
 // This browser's best time on the boards, in hundredths, or null. Only read.
+// On either lane's boards (lane.js).
 export function ownBest() {
-  const m = read(mineKey)
-  const times = [m?.all?.time,m?.day?.time].filter(t=>Number.isSafeInteger(t) && t > 0)
+  const times = ['','~'].map(l=>read('swing-race-'+course.version+(l && laneOf(course.physics))))
+    .flatMap(m=>[m?.all?.time,m?.day?.time]).filter(t=>Number.isSafeInteger(t) && t > 0)
   return times.length ? Math.min(...times) : null
 }
 
@@ -82,12 +84,18 @@ export function named(name,id = crypto.randomUUID()) {
 // given (a published course's, courses/).
 export function leaderboard(subject = course) {
   const { version, physics } = subject
-  const mineKey = 'swing-race-'+version
+  // The run's own lane, and the one the board shows: Classic shows the
+  // boards from before it (lane.js). This browser's entries, by lane.
+  const lane = laneOf(physics)
+  let viewing = lane
+  const mineKey = l=>'swing-race-'+version+l
+  const mines = {}
+  const board = ()=>'/race/board?route='+version+(viewing ? '&physics='+physics : '')
   const other = route=>typeof route === 'string' && family(route) !== family(version)
   // undefined until the first answer, then 'on', 'none' (the site has no
   // board), 'down' (a board that cannot be reached right now) or 'stale'
   // (this page is older than the Worker).
-  let status, racer, seen = 0, mine, probing, timer = 0, latest = null
+  let status, racer, seen = 0, probing, timer = 0, latest = null
   // The fastest finished run of this visit not yet on the board. `wanted`
   // holds the name once it has been sent: it is sent again by itself when
   // the board can be reached again.
@@ -108,11 +116,12 @@ export function leaderboard(subject = course) {
     seen = ++changes
   }
   // This browser's own best entries, so its row can be shown without asking who it is.
-  const own = ()=>{
-    if (mine === undefined) {
-      const m = read(mineKey)
-      mine = m && typeof m === 'object' ? m : {}
+  const own = (l = viewing)=>{
+    if (mines[l] === undefined) {
+      const m = read(mineKey(l))
+      mines[l] = m && typeof m === 'object' ? m : {}
     }
+    const mine = mines[l]
     if (mine.day && mine.day.date !== today()) delete mine.day
     return mine
   }
@@ -147,7 +156,7 @@ export function leaderboard(subject = course) {
   // site without one hides it: a board out of reach is still offered, and
   // asked again at the next natural moment.
   function probe() {
-    probing ??= call('/race/board?route='+version).then(({status:code,data})=>{
+    probing ??= call(board()).then(({status:code,data})=>{
       probing = null
       return learn(code,data) !== 'none'
     })
@@ -160,7 +169,7 @@ export function leaderboard(subject = course) {
     const o = own(), known = !!saved()
     // Only a player already on the board asks where their time stands.
     const ask = known && (o.day || o.all) ? '&mine='+(o.day?.time||0)+','+(o.all?.time||0) : ''
-    const {status:code,data} = await call('/race/board?route='+version+ask)
+    const {status:code,data} = await call(board()+ask)
     return learn(code,data) === 'on' ? data : null
   }
 
@@ -186,7 +195,7 @@ export function leaderboard(subject = course) {
       const id = saved()?.id || crypto.randomUUID()
       // A first name is kept for the next run whatever the board answers.
       // One already on the board changes when the board takes the new one.
-      if (!own().day && !own().all) {
+      if (!own(lane).day && !own(lane).all) {
         remember({id,name})
       }
       let reply
@@ -204,9 +213,9 @@ export function leaderboard(subject = course) {
       if (code === 200 && data?.name) {
         remember({id,name:data.name})
         const at = today()
-        mine = {...own(),day:{time:data.best.day,date:data.day,rank:data.rank.day},
-          all:{time:data.best.all,rank:data.rank.all,date:data.best.all === result.time ? at : own().all?.date || at}}
-        write(mineKey,mine)
+        mines[lane] = {...own(lane),day:{time:data.best.day,date:data.day,rank:data.rank.day},
+          all:{time:data.best.all,rank:data.rank.all,date:data.best.all === result.time ? at : own(lane).all?.date || at}}
+        write(mineKey(lane),mines[lane])
         result.sent = true
         if (held && (held.result === result || held.result.time >= result.time)) held = null
         become('on')
@@ -249,6 +258,10 @@ export function leaderboard(subject = course) {
   }
 
   return {probe,retry,load,keep,submit:send,rename,
+    // Two lanes when the run has one of its own; Classic shows the older.
+    get lanes(){return !!lane},
+    get classic(){return viewing !== lane},
+    showClassic(on){ viewing = on ? '' : lane; latest = null },
     on(f){ listeners.add(f); return ()=>listeners.delete(f) },
     // Offered unless the site has said it has no board.
     get available(){return !!status && status !== 'none'},
@@ -257,7 +270,7 @@ export function leaderboard(subject = course) {
     get own(){return own()},
     // The fastest run of this visit not on the board, if it would better an entry.
     get held(){
-      const o = own(), t = held?.result.time
+      const o = own(lane), t = held?.result.time
       return held && !held.result.sent && !(t >= (o.day?.time ?? Infinity) && t >= (o.all?.time ?? Infinity)) ? held : null
     },
     // The last board read: the top of the first board shown, for the summit.

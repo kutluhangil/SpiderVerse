@@ -2,6 +2,7 @@ import * as T from 'three'
 import frag from './finish.frag?raw'
 import dust from './dust.frag?raw'
 import wet from './puddles.frag?raw'
+import sign from './sign.frag?raw'
 import {gesture} from './gesture.js'
 import {contactInk,wallShade} from './touch.js'
 import {shadowCode} from './shadows.js'
@@ -77,7 +78,7 @@ export function film(ctx){
   }
   const gestureLayer=gesture(ctx,hdr,quad)
   const climbing=wallShade()
-  const surface=frag.replace('/* actor */',()=>edgeActor).replace('/* water */',()=>wet)
+  const surface=frag.replace('/* actor */',()=>edgeActor).replace('/* water */',()=>wet).replace('/* sign */',()=>sign)
     .replace('/* gesture */',()=>gestureLayer.pigment)
     .replace('/* contact */',()=>contactInk)
   const output=new T.ShaderMaterial({vertexShader:quad,fragmentShader:surface,depthTest:false,depthWrite:false,
@@ -86,6 +87,13 @@ export function film(ctx){
       rain:ctx.rain,rainy:value(false),depthShade:value(low?0:1),
       shafts:value(rays.texture),reflected:value(rays.textures[1]),shaftPx:value(new T.Vector2()),
       aura1:value(pyramid[1].texture),aura2:value(pyramid[2].texture),aura3:value(pyramid[3].texture),aura4:value(pyramid[5].texture)}})
+  // A city's own technique (render/sign.frag), chosen before the city's
+  // programs are built: 0 is the plain print and costs nothing.
+  ctx.sign=n=>{
+    if((output.defines.CITY_SIGN??0)===n)return
+    output.defines.CITY_SIGN=n
+    output.needsUpdate=true
+  }
   const plane=new T.Mesh(new T.PlaneGeometry(2,2),blit)
   plane.frustumCulled=false
   const frame=new T.OrthographicCamera(-1,1,1,-1,0,1)

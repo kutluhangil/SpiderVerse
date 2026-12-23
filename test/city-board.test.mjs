@@ -48,15 +48,18 @@ function site(){
   return {db,sql,call,run,attempt}
 }
 
+const lane='&physics='+loop.physics
+
 test('each city keeps its own board under its course key',async()=>{
   const s=site()
   assert.equal((await s.run(island,uuid(),'Heron',island.fastestRun*2)).status,200)
   assert.equal((await s.run(loop,uuid(),'Rook',4500)).status,200)
-  const isle=await s.call('/race/board?route='+island.version)
+  // Runs on today's physics, read from its own boards (lane.js).
+  const isle=await s.call('/race/board?route='+island.version+lane)
   assert.equal(isle.status,200)
   assert.equal(isle.data.route,island.version)
   assert.deepEqual(isle.data.boards.all.rows.map(r=>r.name),['Heron'])
-  const home=await s.call('/race/board?route='+loop.version)
+  const home=await s.call('/race/board?route='+loop.version+lane)
   assert.deepEqual(home.data.boards.all.rows.map(r=>r.name),['Rook'])
   assert.deepEqual(s.sql.prepare('SELECT DISTINCT route FROM race_times ORDER BY route').all().map(r=>r.route),
     [loop.version,island.version].sort())
@@ -66,15 +69,15 @@ test('a board asked for by the city\'s name carries its course, the city and the
   const s=site()
   await s.run(island,uuid(),'Heron',island.fastestRun*2)
   await s.run(loop,uuid(),'Rook',4500)
-  const byName=await s.call('/race/board?city=manhattan')
+  const byName=await s.call('/race/board?city=manhattan'+lane)
   assert.equal(byName.status,200)
   assert.deepEqual([byName.data.route,byName.data.city,byName.data.title],[island.version,'manhattan',island.title])
   assert.deepEqual(byName.data.boards.all.rows.map(r=>r.name),['Heron'])
-  const sunset=await s.call('/race/board?city=sunset')
+  const sunset=await s.call('/race/board?city=sunset'+lane)
   assert.deepEqual([sunset.data.route,sunset.data.city,sunset.data.title],[loop.version,'sunset',loop.title])
   // The same board as by its key, with the two names added.
   const {city,title,...rest}=sunset.data
-  assert.deepEqual(rest,(await s.call('/race/board?route='+loop.version)).data)
+  assert.deepEqual(rest,(await s.call('/race/board?route='+loop.version+lane)).data)
   const nowhere=await s.call('/race/board?city=atlantis')
   assert.deepEqual([nowhere.status,nowhere.data],[400,{error:'version',route:loop.version}])
 })

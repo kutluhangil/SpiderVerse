@@ -4,6 +4,7 @@
 // instance. Colours are those of the city at dusk; each instance's tint
 // (swatches.js) multiplies them, so no two roofs or trees match.
 import {AdditiveBlending,BufferAttribute,BufferGeometry,DoubleSide,FrontSide,ShaderMaterial,Sphere,Vector3} from 'three'
+import {region,regionalLamp,hydrantCover} from './regional.js'
 import {lamp as cityLamp,signal as citySignal} from '../../world/street/lamps.js'
 import {plate,gully,metalMaterial} from '../../world/street/iron.js'
 import {form,overview,patterns,pavingAtlas} from '../../world/street/concrete.js'
@@ -196,8 +197,9 @@ function city(build,turn = 0) {
   if (turn) g.rotateY(turn)
   return g
 }
-const lamp = () => city(cityLamp,Math.PI)
-const signal = () => city(citySignal)
+// A world city draws its own post and signal (regional.js).
+const lamp = () => region().lamp ? regionalLamp(region().lamp) : city(cityLamp,Math.PI)
+const signal = () => city((b,d,f) => citySignal(b,d,f,region().signal))
 // The street-name post at a corner: the city's slate post and its two
 // green blades, one along each street, lettered in the city's road white.
 function nameplate() {
@@ -570,7 +572,7 @@ export const kinds = {
   tree:{geometry:treeMarker,material:treeMaterial,reach:{high:460,low:260},shadow:false},
   lamp:{geometry:lamp,material:'trim',reach:{high:380,low:220},shadow:false},
   pool:{geometry:pool,material:poolMaterial,reach:{high:300,low:0},shadow:false},
-  hydrant:{geometry:() => fixture('hydrant').geometry(),material:'trim',reach:{high:200,low:110},shadow:false},
+  hydrant:{geometry:() => region().hydrant === false ? hydrantCover() : fixture('hydrant').geometry(),material:'trim',reach:{high:200,low:110},shadow:false},
   bin:{geometry:() => fixture('bin').geometry(),material:'trim',reach:{high:180,low:0},shadow:false},
   rack:{geometry:() => fixture('rack').geometry(),material:'trim',reach:{high:160,low:0},shadow:false},
   bench:{geometry:() => fixture('bench').geometry(),material:'trim',reach:{high:180,low:0},shadow:false},

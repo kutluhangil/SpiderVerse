@@ -10,6 +10,7 @@ import {race,save,digest} from '../worker/race.js'
 import * as loop from '../src/game/routes/course.js'
 import * as island from '../src/game/routes/manhattan.js'
 import {plain} from '../src/game/routes/names.js'
+import {laneOf} from '../src/game/routes/lane.js'
 import {database} from '../scripts/d1.mjs'
 
 const origin='https://example.com'
@@ -167,7 +168,9 @@ test('a run is told the same best and rank as before, on both boards',async()=>{
     if(r.status!==200)continue
     const player=await digest(id),key=plain(name)
     const place=n=>n>=1000?null:n+1
-    const daily=before.stands(sql,course.version,date(now),player,key),ever=before.stands(sql,course.version,'all',player,key)
+    // On the boards of the physics it was set on (lane.js).
+    const lane=laneOf(course.physics)
+    const daily=before.stands(sql,course.version,date(now)+lane,player,key),ever=before.stands(sql,course.version,'all'+lane,player,key)
     assert.deepEqual(r.data.best,{day:daily.time,all:ever.time})
     assert.deepEqual(r.data.rank,{day:place(daily.n),all:place(ever.n)})
     checked++

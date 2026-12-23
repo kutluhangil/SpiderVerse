@@ -1,5 +1,5 @@
 // Dubai — Burj Khalifa Drop & Sheikh Zayed Road race course. No imports.
-export const physics = '2.6'
+export const physics = '2.7'
 export const version = 'dubai-1-p2.6'
 export const title = 'Burj & Sheikh Zayed Run'
 export const north = [1, 0]

@@ -78,6 +78,9 @@ function sample(row,j,t) {
     row[k]=mix(a[j][k],b[j][k],f)+gap*u*(1-u)*((1-u)*slope[i][j][k]-u*slope[i+1][j][k])
 }
 
+// "Kick out on the other side, hold the arms open against the air."
+const OPEN=2.28
+
 export function descent({spine,pelvis,arm,leg,pitch,roll,yaw}) {
   const [body,a,b,left,right]=arc[0].slice(1).map(row=>row.slice())
   const face={}
@@ -93,6 +96,19 @@ export function descent({spine,pelvis,arm,leg,pitch,roll,yaw}) {
     }
     if(action.mode!=='air' || down<1) return 0
     now=t
+    // Gliding (physics 2.7): the arms held open against the air, the
+    // drawing at OPEN on the arc, without the roll.
+    if(action.glide) {
+      room=true
+      steep=turn=false
+      clock+=(OPEN-clock)*Math.min(1,dt*3)
+      elapsed+=dt
+      angle=phase=0
+      bank=lean
+      force=hurry=.3
+      tilt=1
+      return smooth(.34,.98,clock)
+    }
     distance=action.drop??distance+down*dt
     const gap=action.clearance??0
     if(!room && distance>.5 && gap>(action.dive ? 75 : 51)) {

@@ -301,3 +301,39 @@ test('Medium holds the two middle levels and a budget between High and Low',()=>
   assert.equal(medium.budget,budgets.medium)
   assert.deepEqual(modes,['auto','high','medium','low'])
 })
+
+test('a frame-rate cap of 30 costs no quality: the governor is told, and never sheds',()=>{
+  // Told of the cap, the device drawing 30 a second is at its goal from the first window.
+  const capped=device({cpu:2,fixed:2,fill:6,rate:30})
+  capped.governor.limit(30)
+  capped.run(60)
+  assert.equal(capped.quality.level,0)
+  assert.equal(capped.quality.scale,1)
+  assert.equal(capped.resizes,0)
+  assert.equal(capped.changes,0)
+  assert(capped.governor.peak<=30)
+  // Not told, the same device first takes the cap for slowness.
+  const blind=device({cpu:2,fixed:2,fill:6,rate:30})
+  blind.run(60)
+  assert(blind.resizes>0)
+  // The cap lifted, the governor expects the display's own rate again.
+  capped.governor.limit(0)
+  assert.equal(capped.governor.peak,60)
+})
+
+test('a held render scale stays put: the governor sheds features alone, and never under the legible floor',()=>{
+  const d=device({cpu:3,fixed:4,fill:30})
+  d.governor.hold(.85)
+  assert.equal(d.quality.scale,.85)
+  d.run(40)
+  assert.equal(d.quality.scale,.85)
+  assert(d.quality.level>0,'features go instead')
+  // A share under the floor (fit's lowest, .6 here) is raised to it.
+  d.governor.hold(.5)
+  assert.equal(d.quality.scale,.6)
+  // Auto again: the scale is the governor's to move.
+  d.governor.hold(null)
+  d.settle()
+  d.run(30)
+  assert(d.quality.scale<.85||d.quality.level>0)
+})

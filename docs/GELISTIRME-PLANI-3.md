@@ -113,25 +113,58 @@ Faz 17 ve 18 önce gelir, çünkü sonraki görsel işlerin ölçülebilmesi ve 
 
 ### Faz 17: Ölçüm ve görsel karşılaştırma altyapısı
 
-**Neden:** Bu plandaki görsel işlerin çoğu ekran efekti. Bir şehrin tarzı değiştirilirken başka bir şehrin bozulması, ya da Medium'un sessizce yavaşlaması gözden kaçabilir. Önce bunu yakalayan bir altyapı kurulur.
+**Durum: tamamlandı (2026-12-19).** Sonuçlar ve taban çizgisi `docs/archive/olcumler-plan3.md` dosyasında.
 
-**Yapılacaklar:**
-1. `scripts/looks.mjs` adında bir araç. Yakalama build'ini (`out/capture`) açar ve her şehir için sabit bir kamera konumunda üç kare çeker: gündüz, gün batımı, gece. Saat `?time=` ile sabitlenir, hava `?weather=clear` ile.
-   - Kareler `out/looks/<tarih>/<şehir>-<saat>.png` altına yazılır.
-   - Bir önceki çalıştırmayla piksel farkı yüzdesi raporlanır. Sharp ile ortalama mutlak fark yeterlidir; yeni bağımlılık gerekmez.
-   - `scripts/portraits.mjs` içindeki Chrome açma ve sahne gizleme kalıbı yeniden kullanılır.
-2. `scripts/bench.mjs` (zaten var) üç şehirde `?hud` değerlerini JSON olarak toplayacak şekilde genişletilir: ortalama FPS, p95 kare süresi, draw call, üçgen sayısı. Sonuç `docs/archive/olcumler-plan3.md` tablosuna eklenir.
-3. `package.json` içine `npm run looks` ve `npm run bench:plan3` komutları.
+**Neden:** Bu plandaki görsel işlerin çoğu ekran efekti. Bir şehrin tarzı değiştirilirken başka bir şehrin bozulması, ya da Medium'un sessizce yavaşlaması gözden kaçabilir. Önce bunu yakalayan bir altyapı kuruldu.
 
-**Kabul:**
-- İki ardışık `npm run looks` çalıştırması arasında fark %0,1'in altında. Bu, belirlenimciliğin kanıtıdır.
-- Bench üç şehirde bugünkü değerleri kaydetmiş durumda; sonraki fazlar bu tabloya karşı karşılaştırılır.
+**Yapılanlar:**
+1. **`scripts/looks.mjs` (`npm run looks`):** yakalama build'ini gerçek GPU'da açar ve her şehri iki yerden, üç saatte çeker.
+   - Yerler: yarışın zirvesi (`ctx.summit`, ufka bakış) ve oyuncunun başladığı sokak.
+   - Saatler: `noon`, `golden`, `night`.
+   - Kareler `out/looks/<zaman>/<şehir>-<yer>-<saat>.png` altına yazılır. Her kare bir önceki çalıştırmayla Sharp üzerinden ortalama mutlak piksel farkıyla karşılaştırılır; yeni bağımlılık eklenmedi.
+   - Kalite seviyesi `--level 0` ile sabitlenir.
+   - Akış şehirlerinde bekleyen parçalar gelene kadar çizim sürdürülür.
+2. **Yakalama build'inde saat seçimi:** `?time=<saat>` eklendi. `src/world/time.js` içindeki `heldTime()` adresi okur ve `src/game/play.js` saati buna göre tutar. Bilinmeyen bir değer ya da `cycle` verilirse altın saat kalır; resim yine sabittir. `test/time.test.mjs` içine birim testi eklendi.
+3. **`scripts/gpu-bench.mjs` (`npm run bench:gpu`):** gerçek GPU'da, canlı oyunda, görüş bir tur dönerken ölçer.
+   - Ölçülenler: ortalama FPS, 1% low, p95 ve en kötü kare süresi, CPU ms, draw call, üçgen ve bitişteki kalite seviyesi.
+   - Her şehir üç kez ölçülür; 1% low değeri ortanca olan tur yazılır.
+   - Plan ilk yazıldığında `bench.mjs` genişletilecekti. Ancak o araç yazılım rasterleştiriciyle ve çizim çağrıları kapalı halde ana iş parçacığını ölçüyor, yani başka bir şey ölçüyor. Bu yüzden ayrı bir araç yazıldı.
+4. **`scripts/chrome.mjs`:** yerel sunucu, Metal üzerinde Chrome ve "yalnız resim" görünümü artık tek yerde. `portraits.mjs`, `looks.mjs` ve `gpu-bench.mjs` bunu kullanıyor.
 
-**Risk:** Headless yazılım GPU'su gerçek GPU'dan farklı resim verebilir. Bu yüzden araç `channel:'chrome'` ve `--use-angle=metal` ile gerçek GPU'da çalışır, `portraits.mjs` gibi.
+**Kabul (sağlandı):**
+- İki ardışık `npm run looks` arasında 78 karenin en büyük farkı %0,00005 çıktı; sınır %0,1'di.
+- Taban çizgisi Manhattan, İstanbul ve Tokyo için Auto, Medium ve telefon boyu Low ayarlarında kaydedildi. Üç şehir de 60 FPS'te, 1% low 59.5'te. CPU süresi kare başına 1,3 ile 2,3 ms arasında.
+
+**Öğrenilenler:**
+- **60 Hz tavanı:** M6 ekranın 60 Hz tavanına dayanıyor. Sonraki fazlarda karşılaştırmanın asıl ölçüsü CPU ms ve 1% low olacak.
+- **Makine yükü:** yük 6'nın üstündeyken tek bir tur takılabiliyor. Bu yüzden ölçüm üç tekrarla yapılıyor.
+- **Öğle göğü:** öğle karelerinde gökyüzünün üst bandı beyaza yanıyor. Faz 19'da gök geçişinde ele alınacak.
 
 ---
 
 ### Faz 18: Ayrıntılı grafik ayarları ve FPS sınırı
+
+**Sonuç (tamamlandı, 2026-12-22):**
+- **`src/display.js`:** üç yeni ayar ve kayıt (`swing-fps-cap`, `swing-shadows`, `swing-scale`). Okuma ve yazma `try/catch` içinde; Auto seçilince anahtar silinir. Yakalama build'i bu ayarları okumaz.
+- **FPS sınırı Auto, 30, 60.** Plandaki "Sınırsız" çıkarıldı, çünkü tarayıcı ekranın yenileme hızından hızlı çizmiyor; Sınırsız, Auto ile aynı şey olurdu.
+  - `tooSoon()` erken gelen kareyi atlar. Atlanan karenin süresi bir sonraki çizilen kareye geçer, böylece sabit fizik adımı (`beat`) bütün zamanı görür.
+  - Bunun testi `test/display.test.mjs` içinde: 60 ve 120 Hz ekranda 30 ve 60 sınırlarıyla kare sayısı ve geçen sürenin toplamı doğrulanıyor.
+- **Yönetici sınırı biliyor.** `createGovernor().limit(fps)` hedefi `min(goal, sınır − 5)` yapar ve en iyi hızı (`peak`) sınırla kırpar. `hold(scale)` çözünürlük ölçeğini sabitler. Sabit ölçekte yönetici yalnız özellikleri kısar; ölçek okunurluk tabanının (`lowest`) altına inmez.
+  - Yeni testler `test/quality.test.mjs` içinde:
+    - "30 sınırında kalite düşmez": haber verilen yönetici 60 saniyede hiç yeniden boyutlandırma yapmıyor. Haber verilmeyen yönetici ise yapıyor.
+    - "Sabit ölçek yerinde kalır": ölçek sabit kalıyor, ama okunurluk tabanının altına inmiyor.
+- **Gölgeler Auto, High, Low, Off.** `solar_off` uniform'u gölge örneklemesini ve oyuncu silüeti geçişini kapatır; `solar_low` tek dokunuşlu süzme seçer. Gölge haritalarının boyutu sabit kaldı. Haritalar seyrek pişiriliyor, asıl maliyet piksel başına örneklemede.
+- **Ayar düzeni:**
+  - Başlık sayfasında 11 ayar iki grupta: Display ve Game. Grup başlıkları küçük italik Barlow Condensed. Değer değişince 120 ms'lik baskı kayması oynar; azaltılmış harekette oynamaz.
+  - Duraklatma menüsünde Graphics'in yanında **More** düğmesi var. Plandaki ad "Advanced"tı; satıra sığmadığı için kısaltıldı. Düğme satırı Shadows, Scale ve Limit ile değiştirir ve **Back** ile geri döner, böylece kart uzamaz.
+  - Kapanmış bir hata da düzeltildi. Ayar sayısı 9'u geçince satır, ayar sayısı kadar sütuna bölünüp sıkışıyordu. Artık masaüstünde 5–6, telefonda 4 sütun kullanılıyor.
+
+**Kabul (sağlandı):**
+- 30 sınırında Manhattan, Auto, 1440×900, DPR 2: 30,0 FPS, kalite 40 saniye boyunca `full ×1.00` kaldı. Sınırsız karşılaştırma: 60,0 FPS, aynı kalite.
+- Gölge Off'ta kare süresi Manhattan zirvesinde, 2880×1800 ve `gl.finish` ile ölçüldü: yedi tekrarın ortancası 4,22 ms'den 3,97 ms'ye indi (yaklaşık %6).
+- Ayarlar sayfa yenilenince korunuyor (birim testi).
+- `test/menu.test.mjs` yeni sırayı ve More satırını doğruluyor.
+- 1280×800 ve 390×844 ekran görüntülerinde konsol hatası yok.
 
 **Durum:** 2026-12-19'da Graphics ayarına Medium eklendi (Auto / High / Medium / Low) ve bir FPS sayacı geldi. İkisi de başlık sayfasında ve duraklatma menüsünde. Kalite merdiveni `src/quality.js` dosyasında: `full`, `trim`, `lean`, `bare`.
 
@@ -159,6 +192,37 @@ Faz 17 ve 18 önce gelir, çünkü sonraki görsel işlerin ölçülebilmesi ve 
 ---
 
 ### Faz 19: Şehir imza çizim tarzları
+
+**Sonuç (tamamlandı, 2026-12-22):**
+- **Altyapı:** `src/render/sign.frag` yeni. Son geçişin (`finish.frag`) sonunda, `edgeActor`'dan önce çalışır. `#define CITY_SIGN n` şehrin tekniğini seçer; şehir yüklenmeden önce `ctx.sign(n)` ile verilir. Böylece yalnız o şehrin dalı derlenir, 0 (klasik baskı) hiç kod eklemez.
+  - Uniform'lar `render/look.js` içinde: `signature` (x teknik, y kâğıt, z yavaş saat, w kâğıt adımı) ve `paperTint`.
+  - Şehir girdileri `src/cities/looks.js` içinde `sign:{kind}` ve `paper:{tint, grain}` olarak duruyor.
+- **Okunurluk maskesi:** yeni bir bit gerekmedi. Son geçiş zaten oyuncuyu (`actorMask`) ve ip, halka ve oku (`beamMask`) alfa kanalından okuyor. İmza ve kâğıt `(1-actorMask)*(1-beamMask)` ile bunların dışında kalıyor. Testi `test/look.test.mjs` içinde.
+- **Şehirler:**
+  - İstanbul ebru: gökte dakikalar süren mermer akış, aydınlık kenarlarda altın varak.
+  - Paris suluboya: kenarlarda pigment birikmesi, düşük frekanslı yıkama. Gece %70 azalır.
+  - Tokyo cel: ışık üç düz banda iner; histerezis yok, düz `step`.
+  - Londra noir: renk üçte bire iner, kırmızılar kalır, gölgede çapraz tarama.
+  - Almanya ağaç baskı: kesikler derinlik eğimine göre yön alır.
+  - Dubai art deco: gök yatay bantlar, camda altın.
+  - Hong Kong risograf: pembe ve turkuaz iki mürekkep.
+  - Hollanda Delft: gölgeler kobalta çekilir.
+  - Manhattan, Sunset ve Chicago değişmedi: `npm run looks` karşılaştırmasında fark %0,000.
+- **Kalem işi yakın şehirde:** Londra taraması ve Almanya kesikleri 180–900 m arasında söner. İlk denemede uzak şehirde ağ gibi duruyorlardı.
+- **Kâğıt:** iki oktav değer gürültüsü ve lif çizgileri. Ekrana yapışık, 8 saniyede bir biraz kayıyor. Yakalama build'inde ve azaltılmış harekette (Motion comfort, işletim sistemi ayarı) duruyor.
+- **Ayar:** "City style: On / Classic" (`swing-city-style`). Başlık sayfasında Display grubunda, duraklatma menüsünde More satırında.
+  - Comic dots kâğıdı ve imzayı birlikte ölçekler; Off ikisini de kapatır.
+  - En hafif baskı seviyesinde (look level 0) yalnız kâğıt kalır.
+  - Şehre girişte imza 1,2 saniyede gelir.
+- **Yan düzeltme:** öğle göğü fazla soluktu. Bulut olmayan gökte son geçişin parıltısı (`veil`) gökyüzünü beyaza boğuyordu. Gündüz açık gökte bu parıltı %75 azaltıldı ve gök mavisi biraz koyulaştı (`sky.js`).
+- **Kareler:** `docs/media/plan3/faz19-golden.webp`, `faz19-noon.webp`, `faz19-night.webp`. Her biri sekiz imzalı şehrin zirve görüntüsü.
+
+**Kabul:**
+- GPU maliyeti 2880×1800'de, `gl.finish` ile ölçüldü: İstanbul 0,01 ms, Londra (en ağır dal) 0,12 ms. Sınır 0,6 ms.
+- Oyuncu ve ip maskeli; maske testi var.
+- Yakalama build'i belirlenimci: saat ve kâğıt adımı sıfır.
+- **Kutluhan'ın onayı bekleniyor:** şehir başına beğeni. Beğenilmeyen şehir Classic'e döner; bunun için `cities/looks.js` içinde o şehrin `sign` alanını silmek yeterli. Plandaki 20 saniyelik sallanma kaydı yerine şimdilik sabit kareler var.
+
 
 **Durum:** `src/cities/looks.js` yalnız mevcut efektlerin kazancını ölçekliyor. `render/look.js` içindeki son geçiş (`screen`, `hatch`, `ink`, `plates`, `glow` ve diğerleri) her şehirde aynı kodu çalıştırıyor.
 
@@ -203,6 +267,30 @@ Faz 17 ve 18 önce gelir, çünkü sonraki görsel işlerin ölçülebilmesi ve 
 ---
 
 ### Faz 20: Şehir sokak donanımı, zemin ve su trafiği
+
+**Sonuç (tamamlandı, 2026-12-22):**
+- **Doğrulama tablosu (önceki durum):** tekne yalnız Manhattan ve Sunset'te vardı (`island/water/index.js`, `FLEET`). Diğer 11 şehrin boyalı suyu boştu.
+- **Lambalar:** `src/island/dress/regional.js` (plandaki `lamps/` klasörü yerine tek dosya; sekiz model kısa).
+  - Paris lir, Londra Viktorya, Almanya gaz lambası, Hollanda kanal lambası, İstanbul klasik tek kol ve yuvarlak fener, Tokyo ince direk, Dubai hurma tepeli, Hong Kong sodyum.
+  - Başlar şehir lambasının yerinde (`HEAD`, kol 3,92 m, 8,46 m yükseklik). Böylece `optics` ışığı ve havuzu aynı kodla düşüyor. Test her modelde baş yüksekliğini doğruluyor.
+  - İstanbul'da tarihi yarımada ayrımı yapılmadı: şehrin hepsi klasik.
+- **Trafik ışığı** (`world/street/lamps.js`, `signal(..., form)`): Tokyo'da baş yatay, Londra ve Hong Kong'da sarı çerçeveli siyah arka levha, Paris, Almanya ve Hollanda'da yaya ışığı kendi kısa direğinde.
+- **Yangın musluğu** yalnız ABD şehirlerinde. Diğerlerinde kaldırıma gömülü dökme kapak var, çarpışma kutusu yok.
+- **Zemin** (`island/look/paving.js`, `PAVES`): Paris ve Almanya granit küp taş, İstanbul Arnavut kaldırımı, Hollanda çapraz tuğla, Tokyo küçük kare karo, Londra büyük levha, Dubai açık renk taş.
+  - Desen dünya koordinatına bağlı.
+  - Derz pikselden incelince çizilmiyor, yani uzakta desen taşın ortalama rengine söner.
+  - Tokyo'nun sarı hissedilebilir şeridi yapılmadı: kaldırımın yönü şaderde bilinmiyor.
+- **Su trafiği:** `src/island/water/lanes.js` şeritleri şehrin kara testinden bulur.
+  - Mesafe dönüşümü yapılır, sonra kanalın ortası kıvrımlarıyla birlikte izlenir.
+  - Her nokta kıyıdan en az 40 m uzakta. Harita sınırı da kıyı sayılır. Dar kanallara (Amsterdam'ın iç kanalları) tekne girmez.
+  - Yeni tekneler `craft.js` içinde: Boğaz vapuru (beyaz gövde, sarı baca bandı), Seine gezi teknesi, iki uçlu liman feribotu, kanal teknesi. Londra mevcut katamaranı kullanıyor. Hepsi markasız.
+- **Test:** `test/regional.test.mjs`, 7 test. Kıyıdan uzaklık örnek bir nehirde kaba kuvvetle ölçülüyor, adanın nehri ikiye böldüğü de doğrulanıyor.
+
+**Kabul:**
+- Draw call: lamba, ışık ve musluk mevcut türlerin yerini alıyor, ek çağrı yok. Tekneler tür başına bir örneklenmiş çağrı (şehirde en çok 4).
+- Paris'te 4 gezi teknesi, Londra'da 2 katamaran yakalama build'inde görüldü.
+- İstanbul'un Boğaz'ı bu veride haritanın içinde değil, bu yüzden vapur çıkmadı. Kara maskesi Boğaz'ı kapsarsa vapur kendiliğinden gelir.
+
 
 **Durum:**
 - Lambalar `src/world/street/light.js` (`optics`) ve `src/island/look/lights.js` üzerinden her şehirde New York tipi.
@@ -252,6 +340,13 @@ Faz 17 ve 18 önce gelir, çünkü sonraki görsel işlerin ölçülebilmesi ve 
 
 ### Faz 21: Başlık sayfası: dönen kahraman, küre seçici, iki yanlı geçiş
 
+**Sonuç (tamamlandı, 2026-12-23):**
+- **Küre:** `src/globe.js` ve `scripts/globe-data.mjs`. Kıyı verisi Natural Earth 110m'den (kamu malı) üretilir: 88 halka, 2787 nokta, `src/cities/globe-data.js` 16,1 KB. Küre parmakla ya da fareyle döner, bir şehre dokununca seçer. Şehir listesi klavye ve ekran okuyucu için kartlarda kalır.
+- **Dönen kahraman:** `src/turntable.js` ve `scripts/portraits.mjs --turn`. Her kahraman için 24 karelik bir WebP şeridi (288×360). Kamera sabit, yalnız kahraman döner. Şeritler 100–114 KB (Rook ve Atlas q38, diğerleri q44).
+- **Geçiş:** `src/rift.js`. Şehir değişince sayfa yeniden yüklenirken yırtılma perdesi `sessionStorage` (`swing-rift`) ile iki yanda sürer; hareket konforu açıkken atlanır.
+- **Görev sayacı:** şehir kartlarında "Missions n / 3".
+- **Test:** `test/globe.test.mjs` (5 test).
+
 **Durum:**
 - Başlık sayfası (`src/title.js`, `src/title.css`) Chromatic Text dilinde.
 - Kahraman portresi 480×600 sabit WebP (`art/people/<id>.webp`, `scripts/portraits.mjs` ile üretiliyor).
@@ -299,6 +394,14 @@ Faz 17 ve 18 önce gelir, çünkü sonraki görsel işlerin ölçülebilmesi ve 
 ---
 
 ### Faz 22: Görev sistemi
+
+**Sonuç (tamamlandı, 2026-12-23):**
+- **Makine:** `src/game/missions/machine.js`. Dört tür: teslimat, kurtarma, kovalama, fotoğraf. Süre, kalan zaman, yıldız (`stars(time, par)`) ve tarayıcıda kayıt (`swing-missions`).
+- **Sahne:** `src/game/missions/index.js`. Paket, yardım bekleyen kişi, dron, altın halka ve camgöbeği hedef ışığı; pankart ve yıldızlı sonuç kartı (fotoğraf görevinde küçük resimle).
+- **Veri:** `src/cities/missions/<şehir>.js`, 13 şehirde 3'er görev, toplam 39. Noktalar şehrin parkurundan türetilir ve 1,2 saniye sonra çatıya oturtulur.
+- **Menü:** duraklatma menüsünde "Missions"; görev sürerken "Give up mission".
+- Görevler yarış motoruna ve skor tablosuna dokunmaz (testle doğrulandı).
+- **Test:** `test/missions.test.mjs` (7 test).
 
 **Durum:**
 - Yarış rotası `src/game/routes/` altında.
@@ -348,6 +451,12 @@ Faz 17 ve 18 önce gelir, çünkü sonraki görsel işlerin ölçülebilmesi ve 
 
 ### Faz 23: Hayalet yarış
 
+**Sonuç (tamamlandı, 2026-12-23):**
+- **Kayıt:** `src/game/ghost/trace.js`. 20 Hz örnek, ilk kare Float32, sonrası 2 cm adımlı int16 farklar (hata geri beslemeli), base64. 90 saniyelik bir koşu 14 KB ham, 18,8 KB base64; geri okuma hatası 0,3 m ve 1° altında.
+- **Çizim:** `src/game/ghost/index.js`. Kahramanın kopyası yerine %35 opak camgöbeği bir siluet ve 30 noktalık iz çizgisi; Low kademede nokta ve çizgi. Yalnız rekor koşu kaydedilir (`swing-ghost-<parkur sürümü>`).
+- **Ayar:** "Ghost" (`swing-ghost-on`).
+- **Test:** `test/ghost.test.mjs` (3 test).
+
 **Durum:** `src/game/attempts.js` her yarış denemesinin anonim kaydını tutuyor, ama konum izi yok.
 
 **Yapılacaklar:**
@@ -372,6 +481,17 @@ Faz 17 ve 18 önce gelir, çünkü sonraki görsel işlerin ölçülebilmesi ve 
 ---
 
 ### Faz 24: Süzülme ve sapan fırlatma (fizik sürümü 2.7)
+
+**Sonuç (kod tamamlandı, his onayı bekliyor, 2026-12-23):**
+- **Hareket:** `src/game/motion/glide.js`, motor `PHYSICS_VERSION = '2.7'`.
+  - Süzülme: düşerken zıplama 0,3 saniye basılı tutulunca açılır. Düşüş 6 m/s'ye yumuşar, yatay hız 6–24 m/s arasında kalır, yön yavaşça döner. Sokağa ya da suya 4 m kala kendiliğinden kapanır; bir ip tutulurken ya da dalışta açılmaz.
+  - Sapan: çatıda sallanma tuşu ve çubuk geri. 0,8 saniyede gerilir, en çok 32 m/s fırlatır, sonra 3 saniye dinlenir; 0,15 saniyeden kısa çekiş fırlatmaz.
+  - Kamera geri çekilir (konforda çekilmez), süzülmede kollar açık poz, iki yeni ses (`src/sound/moves.js`).
+- **Bit kimliği:** yeni girişler kullanılmayan koşular 2.6 ile bit bit aynı. `test/fixtures/motor-runs.mjs` beş koşunun hash'i 2532503326, glide eklendikten sonra da aynı.
+- **Skor tablosu (karar 3):** önerilen yol uygulandı, 2.7 koşuları ayrı şeritte. `src/game/routes/lane.js` (`laneOf`), sunucuda `'<tarih>~2.7'` ve `'all~2.7'` tabloları; panelde "2.7 · Glide" ve "Classic" sekmeleri. Eski koşular Classic'te kalır, parkur sürüm anahtarları değişmedi.
+- **Ertelenenler:** sapanın iki ip görseli çizilmedi; dokunmatikte sapan için ayrı tuş yok; topluluk parkurlarının gönderimi (`worker/community.js`) şeride ayrılmıyor. Modlar yeni mod adı yerine `action.glide` ve `action.sling` bayraklarıyla tutuldu.
+- **Kutluhan'ın onayı bekleniyor:** süzülme ve sapanın hissi, oyun testiyle (en iyi sürenin %5'ten fazla değişmemesi kuralı).
+- **Test:** `test/motor-glide.test.mjs` (7 test).
 
 **Durum:**
 - `motor.js` 51 KB, sallanma, duvar koşusu, dalış ve yüzmeyi yönetiyor.
@@ -408,6 +528,14 @@ Faz 17 ve 18 önce gelir, çünkü sonraki görsel işlerin ölçülebilmesi ve 
 
 ### Faz 25: Yaya tepkileri
 
+**Sonuç (tamamlandı, 2026-12-23):**
+- **Tepki:** `src/world/sidewalk/cheer.js`. Oyuncu 10 m içine inince ya da 8 m'den alçak geçince 40 m içindeki en yakın en çok 6 yaya 2–4 saniye durur: bakar, el sallar ya da telefonu kaldırır; kombo ×5'in üstündeyken alkışlar. Sonra kaldığı yerden yürüyüşe döner ve 6 saniye yeniden tepki vermez.
+- **Yol:** yaya konumu zamanın işlevi olduğu için durma, rota saatini geri çekerek yapılır; yaya rotadan çıkmaz, yola ya da binaya girmez.
+- **Poz:** `sidewalk/pose.js` içinde, mevcut poz dokusuyla. Figür başına yeni çizim yok; telefon flaşları altısı tek bir nokta çiziminde, hareket konforunda flaş yok.
+- **Süre:** 300 yayalık sahnede kare başına 0,011 ms (kabul sınırı 0,3 ms).
+- **Ertelenen:** kurtarma görevindeki kişi henüz bu sistemi kullanmıyor; kendi el sallama modelini koruyor.
+- **Test:** `test/cheer.test.mjs` (5 test).
+
 **Durum:** Yayalar `src/world/sidewalk/` ve `src/island/traffic/people.js` ile kaldırımda yürüyor, pozlar `sidewalk/pose.js` içinde. Tepki yok.
 
 **Yapılacaklar:**
@@ -426,6 +554,12 @@ Faz 17 ve 18 önce gelir, çünkü sonraki görsel işlerin ölçülebilmesi ve 
 ---
 
 ### Faz 26: Şehre özgü sokak sesleri
+
+**Sonuç (tamamlandı, 2026-12-23):**
+- **Sentez:** `scripts/sound/streets.mjs`, `npm run sound` (ya da `npm run sound -- streets`). 13 şehrin her birine bir sokak yatağı, hepsi gürültü ve osilatörden, dışarıdan dosya yok. Ortak trafik ve bina uğultusunun üstüne şehrin sesi: İstanbul'da martı, uzak vapur motoru ve kalabalık; Tokyo'da gerçek geçitlere benzemeyen iki tonlu bir sinyal ve tren; Paris'te kafe tabakları ve scooter; Amsterdam'da bisiklet zili ve kanal suyu; Dubai'de klima uğultusu ve rüzgâr.
+- **Boyut:** 22 saniyelik kesintisiz döngü, mono 64 kbps, her biri yaklaşık 164 KB. Döngü 24 saniye yerine 22: `foley/dsp.mjs` içindeki `drift()` tablosu 24 saniyeyi kapsar.
+- **Yükleme:** `src/sound/streets.js` yalnız oynanan şehrin dosyasını ilk sesle birlikte getirir (tarayıcıda yalnız `street-paris` yüklendiği görüldü). Efekt karıştırıcısına bağlı; gece, yağmur ve yükseklik seviyesini düşürür.
+- **Test:** `test/sound.test.mjs` içine 3 test: her şehrin yatağı var ve 300 KB altında, döngü dikişsiz ve şehirler birbirinden farklı, yalnız seçilen şehir yükleniyor.
 
 **Durum:**
 - Şehir vurguları (`src/sound/accents.js`) var: İstanbul'da vapur düdüğü, Londra'da çan ve diğerleri.
@@ -450,6 +584,14 @@ Faz 17 ve 18 önce gelir, çünkü sonraki görsel işlerin ölçülebilmesi ve 
 
 ### Faz 27: TR/EN arayüz ve tuş atama
 
+**Sonuç (tamamlandı, 2026-12-23):**
+- **Sözlük:** `src/i18n/en.js` ve `src/i18n/tr.js`, 286 anahtar. Anahtar metnin İngilizcesidir; `{0}` gibi boşluklar doldurulan sayı ya da adlar içindir ve dolan parça da sözlükteyse o da çevrilir.
+- **Çeviri yolu:** `src/i18n/index.js`. Oyun arayüzünü İngilizce yazmaya devam eder; Türkçede sayfaya giren her metin ve ekran okuyucu etiketi yerinde çevrilir, sonradan değişenler de (`MutationObserver`). Böylece metinler dosyalara dağılmadan tek sözlükte durur.
+- **Dil:** `navigator.language` ile seçilir, `swing-lang` ile kalır, `?lang=tr` ile denenir. Ayar başlık sayfasında ve menüde "Language: English / Türkçe"; değişince sayfa yeni dilde açılır. Logo her dilde kendi yazımını korur.
+- **Tuş atama:** `src/game/input/keys.js`. Başlık sayfasının Controls sayfasında 12 ana tuş düğme olarak durur; tıklayıp yeni tuşa basınca değişir, aynı tuştaki iki eylem kırmızı yanar, "Default keys" geri döndürür. Kayıt `swing-keys`, yalnız varsayılandan farklı olanlar. Yedek tuşlar (oklar, Ctrl, T, P, Escape) sabit kalır.
+- **Kontrol:** tarayıcıda Türkçe başlık sayfası, Controls, Settings ve oyun içi menü tarandı, sözlükte olup çevrilmeden kalan metin yok. 390 px telefonda metinler sarıyor, sekme şeridi zaten yatay kayıyor.
+- **Test:** `test/i18n.test.mjs` (6 test).
+
 **Yapılacaklar:**
 1. **Sözlük:** `src/i18n/en.js` ve `src/i18n/tr.js`.
    - Arayüzdeki yaklaşık 290 metin tek seferde taşınır: kontrol ipuçları, menü, başlık sayfası, sonuç kartı, görevler.
@@ -471,6 +613,10 @@ Faz 17 ve 18 önce gelir, çünkü sonraki görsel işlerin ölçülebilmesi ve 
 
 ### Faz 28: Gerçek cihaz turu
 
+**Durum (hazır, tur Kutluhan'da, 2026-12-23):** kontrol listesi ve ölçüm tablosu `docs/CIHAZ-TURU.md` içinde.
+
+**Faz 28 bulguları:** (tur yapıldıkça buraya yazılır)
+
 Bu faz Kutluhan'ın elindedir. Claude Code yalnız kontrol listesini ve ölçüm sayfasını hazırlar:
 
 - iPhone (Safari) ve iPad'de her şehirde 2 dakika oynama.
@@ -486,8 +632,8 @@ Bulunan her sorun bu belgeye "Faz 28 bulguları" başlığıyla yazılır ve ayr
 ## 6. Kararlar ve açık sorular
 
 1. **Kostüm kilitleri bu planda yok.** Önceki kararla karakterler herkese açık kalır; görev yıldızları yalnız kozmetik bir rozet verir.
-2. **Şehir tarzı onayı şehir şehir alınır.** Kutluhan bir şehrin tarzını beğenmezse o şehir Classic'te kalır; plan bu yüzden şehirleri ayrı alt faz olarak ele alır.
-3. **Süzülme ve sapanın skor tablosuna etkisi.** 2.7 satırlarının 2.6 satırlarından ayrı mı gösterileceği, yoksa ortak tabloda mı tutulacağı Faz 24 başında Kutluhan'a sorulur. Önerilen: ayrı sekme.
+2. **Şehir tarzı onayı şehir şehir alınır.** Kutluhan bir şehrin tarzını beğenmezse o şehir Classic'te kalır; plan bu yüzden şehirleri ayrı alt faz olarak ele alır. **Uygulanan (2026-12-23):** her şehir kendi tarzıyla açık, "City style: Classic" hepsini klasiğe döndürür; beğenilmeyen şehir için `cities/looks.js` içindeki `sign` alanı silinir.
+3. **Süzülme ve sapanın skor tablosuna etkisi.** 2.7 satırlarının 2.6 satırlarından ayrı mı gösterileceği, yoksa ortak tabloda mı tutulacağı Faz 24 başında Kutluhan'a sorulur. Önerilen: ayrı sekme. **Uygulanan (2026-12-23):** ayrı sekme ("2.7 · Glide" ve "Classic"); Kutluhan'ın onayı bekleniyor.
 4. **Dönen kahraman için canlı 3B.** Sprite şeridi yeterli bulunmazsa, ikinci aşamada ana WebGL bağlamında makas (scissor) ile portre bölgesine canlı çizim denenebilir. Bu, başlık sayfasındaki bulanıklık filtresinin şadere taşınmasını gerektirir ve ayrı bir iştir.
 
 ## 7. Kaynaklar

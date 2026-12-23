@@ -90,6 +90,19 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){
   70%{translate:calc(var(--from)*-.06) 0;box-shadow:-3px 0 0 #e2384d,3px 0 0 #2fd6ff}
   100%{opacity:1;translate:0 0;box-shadow:none}
 }
+/* Arriving: the head of the page inks it over (index.html), then the
+   bands part the other way (rift.js arrive). The ink gives way by itself
+   if the page's script never comes. */
+html[data-rift] body::after{content:'';position:fixed;inset:0;z-index:20;background:#18152f;animation:rift-give .3s 3s forwards}
+@keyframes rift-give{to{opacity:0;visibility:hidden}}
+.rift.open i{opacity:1;translate:0 0;animation:rift-open .42s cubic-bezier(.6,0,.3,1) var(--wait) forwards}
+@keyframes rift-open{
+  0%{opacity:1;translate:0 0;box-shadow:none}
+  30%{box-shadow:-3px 0 0 #e2384d,3px 0 0 #2fd6ff}
+  100%{opacity:0;translate:calc(var(--from)*-1) 0;box-shadow:-6px 0 0 #e2384d,6px 0 0 #2fd6ff}
+}
+.rift.open.calm i{animation:rift-fade .3s forwards}
+@keyframes rift-fade{to{opacity:0}}
 
 /* The FPS counter (fps.js), under the corner map of the route HUD. */
 #fps{

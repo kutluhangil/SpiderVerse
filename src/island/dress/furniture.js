@@ -8,11 +8,13 @@ import {inPlaza} from './plaza.js'
 import {BAND} from './common.js'
 import {STREET,avenue,walkSide,widthOf} from './streets.js'
 import {fixture,mailboxSolids,subwaySolids} from './fixtures.js'
+import {region} from './regional.js'
 
 export const FURNITURE = ['hydrant','bin','rack','bench','shelter','newsstand','newsbox','mailbox','subway','shed','scaffold']
 
+// A hydrant lies flush where a city keeps it under the pavement.
 const solidsOf = kind => kind === 'mailbox' ? mailboxSolids : kind === 'subway' ? subwaySolids :
-  kind === 'shed' ? [] : fixture(kind).solids
+  kind === 'shed' || kind === 'hydrant' && region().hydrant === false ? [] : fixture(kind).solids
 
 // Each kind's chance a side of a block, by band: fidi tribeca village
 // chelsea midtown upper harlem heights.

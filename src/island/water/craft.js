@@ -100,3 +100,72 @@ export function party(b) {
     }
   }
 }
+
+// A row of windows along both sides of a deck house: x from x0 to x1,
+// centred at y, `half` off the keel line; some lit warm.
+function windows(b,r,x0,x1,y,half,{pitch = 1.6,h = 1.1,warm = .75} = {}) {
+  for (let x = x0+pitch/2; x < x1; x += pitch) for (const s of [1,-1])
+    b.box(x,y,s*(half+.02),pitch*.7,h,.08,r() < warm ? lamp(r() < .5 ? 0xffd08a : 0xffbf6a,1.2+r()*.4) : {color:0x2a3346,kind:'glass'})
+}
+
+// The world cities' own boats, drawn plain and unbranded.
+
+// A Bosphorus passenger ferry of about 50 m: a white hull over a dark
+// boot, two decks of windows, a tall funnel with a yellow band.
+export function vapur(b) {
+  const r = rng(11)
+  hull(b,[[-24,4.8],[-14,5.6],[6,5.6],[16,4.6],[22,2],[25,0]],2.4,0xf4f1ea,0x23262e,0x8a7a6a)
+  b.box(-2,3.7,0,36,2.6,10.4,0xf4f1ea)
+  windows(b,r,-20,16,3.8,5.2)
+  b.box(-3,6.3,0,30,2.4,9.2,0xece8de)
+  windows(b,r,-17,12,6.4,4.6)
+  b.box(-3,7.6,0,31,.2,10,0x23262e)
+  b.box(12,8.6,0,4,1.8,6,0xf4f1ea)
+  b.box(13.9,8.8,0,.1,.9,5,{color:0x314965,kind:'glass'})
+  b.rod([-4,7.6,0],[-4,12.4,0],1.1,0xf4f1ea,10,1.0)
+  b.rod([-4,10.6,0],[-4,11.5,0],1.12,0xf2c52a,10,1.12,false)
+  b.rod([-4,12.4,0],[-4,12.9,0],1.02,0x1c1e24,10,1.0)
+  b.box(24.2,3.5,0,.5,.5,.5,lamp(0xfff1d8,1.6))
+}
+
+// A sightseeing boat of about 34 m on the Seine: low, long, under a
+// glass roof the length of the cabin.
+export function mouche(b) {
+  const r = rng(23)
+  hull(b,[[-16,3.2],[-8,3.6],[8,3.6],[13,2.8],[16,1.2],[17,0]],1.2,0x1f2a44,0x141a2c,0x6b5a4c)
+  b.box(-1,2,0,26,1.6,6.8,0xe8e2d6)
+  windows(b,r,-13.5,11.5,2.1,3.4,{pitch:1.4,h:1,warm:.65})
+  b.quad([-14,2.8,3.4],[12,2.8,3.4],[12,3.9,0],[-14,3.9,0],{color:0x5f7d98,kind:'glass'})
+  b.quad([12,2.8,-3.4],[-14,2.8,-3.4],[-14,3.9,0],[12,3.9,0],{color:0x5f7d98,kind:'glass'})
+  b.box(13,3.4,0,2.4,1.6,3.2,0xe8e2d6)
+  b.box(14.25,3.6,0,.1,.8,2.6,{color:0x314965,kind:'glass'})
+  b.box(16.4,1.6,0,.4,.4,.4,lamp(0xfff1d8,1.6))
+}
+
+// A harbour ferry of about 40 m that runs either end first: green below,
+// white above, an open upper deck under a canopy and a wheelhouse at
+// each end.
+export function twin(b) {
+  const r = rng(31)
+  hull(b,[[-20,1],[-17,4.6],[-8,5.2],[8,5.2],[17,4.6],[20,1]],2,0x2f6a4c,0x1c2a24,0x7a6a58)
+  b.box(0,3.4,0,30,2.4,9.6,0xf2efe6)
+  windows(b,r,-14,14,3.5,4.8)
+  b.box(0,5.9,0,32,.18,10.4,0x2f6a4c)
+  for (const x of [-14,-5,5,14]) for (const s of [1,-1]) b.rod([x,4.6,s*4.8],[x,5.8,s*4.8],.06,0x3a3f44,4)
+  for (const s of [1,-1]) {
+    b.box(s*15,6.9,0,3,1.8,4,0xf2efe6)
+    b.box(s*16.55,7.1,0,.1,.9,3.4,{color:0x314965,kind:'glass'})
+  }
+  b.box(0,7.6,0,1,2,1,0xf2c52a)
+}
+
+// A canal boat of about 22 m: low enough for the bridges, glass all
+// round, steered from the stern.
+export function canal(b) {
+  const r = rng(41)
+  hull(b,[[-10,2],[-6,2.3],[6,2.3],[9,1.6],[11,0]],.9,0x2b3d5c,0x151c2a,0x6b5a4c)
+  b.box(-.5,1.5,0,17,1.2,4.4,0xdcd6c8)
+  windows(b,r,-9,8,1.55,2.2,{pitch:1.2,h:.8,warm:.6})
+  b.box(-.5,2.15,0,17.4,.12,4.6,{color:0x5f7d98,kind:'glass'})
+  b.box(-9.6,1.6,0,.6,.6,.6,lamp(0xfff1d8,1.4))
+}

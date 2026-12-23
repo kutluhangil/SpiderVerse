@@ -4,21 +4,28 @@
 // A link straight into play (?play, a course link) and a capture build
 // pass it by, as does the reload after a city is picked here. Its look is
 // title.css, brought in by screen.css.
+import {createGlobe} from './globe.js'
+import {turntable} from './turntable.js'
+import {missionStore} from './game/missions/machine.js'
+import {BINDINGS,DEFAULT_KEYS,loadKeys,saveKeys,clashes,fixed,keyName} from './game/input/keys.js'
 
 const SKIP = 'swing-title-skip'
 const PAGES = [['heroes','Heroes'],['cities','Cities'],['controls','Controls'],['settings','Settings']]
-const CONTROLS = [
-  ['Move','W A S D','Left stick'],
+// The keyboard column from the player's keys (game/input/keys.js).
+const CONTROLS = k => [
+  ['Move',[k.forward,k.left,k.back,k.right].map(keyName).join(' '),'Left stick'],
   ['Look','Mouse or arrow keys','Right stick'],
-  ['Swing','E (hold)','R2 / RT (hold)'],
-  ['Sprint','Shift','R2 / RT on the ground'],
-  ['Jump · wall kick','Space','× / A'],
-  ['Zip to point','Space in the air','L2 + R2 / LT + RT'],
-  ['Dive','Q or Ctrl','L3 or ○ / LS or B'],
-  ['Next checkpoint','F or T','R3 / RS'],
+  ['Swing',`${keyName(k.grip)} (hold)`,'R2 / RT (hold)'],
+  ['Sprint',keyName(k.run),'R2 / RT on the ground'],
+  ['Jump · wall kick',keyName(k.jump),'× / A'],
+  ['Zip to point',`${keyName(k.jump)} in the air`,'L2 + R2 / LT + RT'],
+  ['Glide',`${keyName(k.jump)} held, falling`,'Hold × / A'],
+  ['Slingshot',`${keyName(k.grip)} + ${keyName(k.back)} on a roof`,'R2 / RT + stick back'],
+  ['Dive',`${keyName(k.dive)} or Ctrl`,'L3 or ○ / LS or B'],
+  ['Next checkpoint',`${keyName(k.face)} or T`,'R3 / RS'],
   ['Zoom','Mouse wheel','L1 · R1 / LB · RB'],
-  ['Photo · hide HUD','G · H',''],
-  ['Restart','R','Create / View'],
+  ['Photo · hide HUD',`${keyName(k.photo)} · ${keyName(k.hide)}`,''],
+  ['Restart',keyName(k.reset),'Create / View'],
   ['Pause','Esc or P','Options / Menu']
 ]
 const title = word => String(word).replace(/^./,c => c.toUpperCase())
@@ -100,14 +107,17 @@ function misprint(page) {
 // people: [{id,name,picture,about}], cities: [{name,label}], city and
 // hero: the current ones, onHero(id): a hero was picked, onCity(name): Play
 // in another city (the page reloads into it).
-export function createTitle({people,cities,city,hero,onHero,onCity,root = document.body}) {
+// calm(): the player asked for calmer motion (Motion comfort).
+export function createTitle({people,cities,city,hero,onHero,onCity,calm = () => false,root = document.body}) {
   let chosen = {hero,city}, settings = null, resolve = null, loaded = 0, open = true
   const stage = el('div',{class:'title-stage'})
   const page = el('section',{id:'title',role:'dialog','aria-modal':'true','aria-labelledby':'title-name'},stage)
   // The name is printed three times, ink over two misregistered plates
   // that shift with the pointer's speed (chroma below).
   const masthead = el('header',{class:'title-mast'},
-    el('h1',{id:'title-name','aria-label':'SpiderVerse'},
+    // The name keeps its own casing in any language (i18n/: lang="tr" would
+    // capitalise its i with a dot).
+    el('h1',{id:'title-name','aria-label':'SpiderVerse',lang:'en'},
       el('span',{class:'chroma','data-text':'Spider','aria-hidden':'true',text:'Spider'}),
       el('span',{class:'chroma','data-text':'Verse','aria-hidden':'true',text:'Verse'})),
     el('p',{text:'Swing through thirteen cities painted like a comic, from sunrise to a stormy night.'}))
@@ -125,6 +135,8 @@ export function createTitle({people,cities,city,hero,onHero,onCity,root = docume
   const footer = el('footer',{class:'title-go'},pick,play)
   stage.append(side,el('aside',{class:'title-hero'},frame,footer))
   const chroma = misprint(page)
+  const still = () => calm() || matchMedia('(prefers-reduced-motion: reduce)').matches
+  const turning = turntable(frame,face,{still})
 
   const panels = {}
   for (const [id,label] of PAGES) {
@@ -147,18 +159,62 @@ export function createTitle({people,cities,city,hero,onHero,onCity,root = docume
   const cityGrid = el('div',{class:'title-grid cities'})
   for (const c of cities) {
     const [place,part] = c.label.split(' — ')
+    // The city's missions done in this browser (game/missions).
+    const done = missionStore().done(c.name,[1,2,3].map(i => `${c.name}-${i}`))
     const card = el('button',{type:'button',class:'title-city','data-city':c.name,'aria-pressed':'false'},
-      el('b',{text:place}),part ? el('span',{text:part}) : '')
+      el('b',{text:place}),part ? el('span',{text:part}) : '',el('i',{class:'title-missions',text:`Missions ${done} / 3`}))
     card.onclick = () => { chosen.city = c.name; paint() }
     cityGrid.append(card)
   }
-  panels.cities.append(cityGrid)
+  // The globe above the list, for the pointer; the list stays for keys
+  // and screen readers.
+  const sphere = el('canvas',{class:'title-globe','aria-hidden':'true'})
+  const globe = createGlobe(sphere,cities,{still:still(),onPick:name => { chosen.city = name; paint() }})
+  panels.cities.append(sphere,cityGrid)
 
   // Controls: the keyboard and a gamepad, side by side.
+  const rows = el('tbody')
   const table = el('table',{class:'title-keys'},
     el('thead',{},el('tr',{},el('th',{scope:'col',text:'Action'}),el('th',{scope:'col',text:'Keyboard & mouse'}),el('th',{scope:'col',class:'pad',text:'Gamepad'}))),
-    el('tbody',{},...CONTROLS.map(([what,keys,pad]) => el('tr',{},el('th',{scope:'row',text:what}),el('td',{text:keys}),el('td',{class:'pad',text:pad})))))
-  panels.controls.append(table,el('p',{class:'title-note',text:'Connect a DualSense or Xbox controller at any time: the pad column lights up and the menu follows the stick.'}))
+    rows)
+  // The main keys, each a button: press it, then the new key. Two actions
+  // on one key both light up red until one moves (title.css .clash).
+  let bound = loadKeys(), waiting = null
+  const rebind = el('div',{class:'title-rebind'})
+  const back = el('button',{type:'button',class:'title-rebind-reset',text:'Default keys'})
+  function paintKeys() {
+    rows.replaceChildren(...CONTROLS(bound).map(([what,keys,pad]) =>
+      el('tr',{},el('th',{scope:'row',text:what}),el('td',{text:keys}),el('td',{class:'pad',text:pad}))))
+    const red = clashes(bound)
+    rebind.replaceChildren(...BINDINGS.map(b => {
+      const key = el('button',{type:'button',class:'title-key'+(red.has(b.id)?' clash':''),
+        'aria-label':`Change the key for ${b.name}`,text:waiting === b.id ? 'Press a key…' : keyName(bound[b.id])})
+      key.onclick = () => { waiting = b.id; paintKeys(); rebind.querySelectorAll('.title-key')[BINDINGS.indexOf(b)]?.focus() }
+      return el('label',{class:'title-bind'},el('span',{text:b.name}),key)
+    }))
+    back.disabled = BINDINGS.every(b => bound[b.id] === DEFAULT_KEYS[b.id])
+  }
+  function keep(next) {
+    bound = next
+    saveKeys(bound)
+    // The game's controls read them again (game/controls.js).
+    window.dispatchEvent(new Event('swing-keys'))
+    paintKeys()
+  }
+  window.addEventListener('keydown',e => {
+    if (!waiting) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    const id = waiting
+    waiting = null
+    if (e.code === 'Escape' || fixed(e.code)) return paintKeys()
+    keep({...bound,[id]:e.code})
+  },{capture:true})
+  back.onclick = () => { waiting = null; keep({...DEFAULT_KEYS}) }
+  paintKeys()
+  panels.controls.append(table,
+    el('p',{class:'title-note',text:'Click a key to change it. Two actions on one key light up red.'}),rebind,back,
+    el('p',{class:'title-note',text:'Connect a DualSense or Xbox controller at any time: the pad column lights up and the menu follows the stick.'}))
 
   const settingList = el('div',{class:'title-grid settings'})
   panels.settings.append(settingList,el('p',{class:'title-note',text:'Every setting is also in the pause menu.'}))
@@ -169,9 +225,23 @@ export function createTitle({people,cities,city,hero,onHero,onCity,root = docume
       settingList.append(el('p',{class:'title-note',text:'Settings open as soon as the city has loaded.'}))
       return
     }
+    // Two groups, each under its own small heading: Display, then Game.
+    let group = null
     for (const s of settings) {
-      const button = el('button',{type:'button',class:'title-setting'},el('span',{text:s.label}),el('b',{text:title(s.get())}))
-      button.onclick = () => { s.run(); paintSettings(); button.focus?.() }
+      if (s.group && s.group !== group) {
+        group = s.group
+        settingList.append(el('h3',{class:'title-group',text:group}))
+      }
+      const value = el('b',{text:title(s.get())})
+      const button = el('button',{type:'button',class:'title-setting'},el('span',{text:s.label}),value)
+      // A new value comes in with a short misprint slip (title.css).
+      button.onclick = () => {
+        s.run()
+        value.textContent = title(s.get())
+        value.classList.remove('slip')
+        void value.offsetWidth
+        value.classList.add('slip')
+      }
       settingList.append(button)
     }
   }
@@ -184,6 +254,7 @@ export function createTitle({people,cities,city,hero,onHero,onCity,root = docume
     if (who && frame.dataset.hero !== who.id) {
       frame.dataset.hero = who.id
       face.src = who.picture
+      turning.show(who.turn)
       nameplate.textContent = nameplate.dataset.text = who.name
       about.textContent = who.about ?? ''
       chroma.kick(1)
@@ -191,6 +262,7 @@ export function createTitle({people,cities,city,hero,onHero,onCity,root = docume
       void frame.offsetWidth
       frame.classList.add('swap')
     }
+    if (globe.chosen !== chosen.city) globe.select(chosen.city,{animate:globe.chosen !== undefined})
     pick.textContent = place
     const moving = chosen.city !== city
     play.disabled = !moving && !resolve
@@ -233,6 +305,8 @@ export function createTitle({people,cities,city,hero,onHero,onCity,root = docume
   function close() {
     open = false
     chroma.stop()
+    globe.stop()
+    turning.stop()
     page.classList.add('closing')
     document.body.classList.remove('titled')
     removeEventListener('keydown',keys,true)

@@ -16,7 +16,11 @@ const start=Date.UTC(2026,11,12,12)
 const day=86400000,minute=60000
 const uuid=()=>crypto.randomUUID()
 const date=ms=>new Date(ms).toISOString().slice(0,10)
+// The fill reads back a week from SQLite's own today. These records are
+// from mid-December 2026, so its today is pinned to the day after them,
+// as when it ran, and the test does not expire with the calendar.
 const history=readFileSync(new URL('../worker/history.sql',import.meta.url),'utf8')
+  .replaceAll("date('now',",`date('${new Date(start+4*day).toISOString().slice(0,10)}',`)
 const counters=['active_ms','frames','swings','dives','jumps','climbs','resets','challenges','finishes','metres',
   'swing_ms','run_ms','air_ms','climb_ms','swim_ms']
 

@@ -10,7 +10,7 @@ uniform mat3 solar_axes;
 uniform vec4 solar_cityEye, solar_coreEye, solar_roofsEye, solar_actorEye;
 uniform vec3 solar_cityScale, solar_coreScale, solar_roofsScale, solar_actorScale;
 uniform int solar_active;
-uniform bool solar_low, solar_expanded;
+uniform bool solar_low, solar_expanded, solar_off;
 uniform float solar_skew;
 
 float solar_pcf(highp sampler2DShadow depthMap, vec3 p, float radius) {
@@ -68,7 +68,7 @@ float solar_shafts(vec3 eye, vec3 unitRay, float distanceM, float jitter) {
 
 float sunlit(vec3 wp, vec3 worldNormal, out float sky) {
   sky=1.;
-  if (solar_active==0) return 1.;
+  if (solar_active==0 || solar_off) return 1.;
   vec3 q=solar_lightSpace(wp), n=solar_lightSpace(worldNormal);
   if (n.z<0.) n=-n;
   // The polygon offset at bake time accounts for the larger of the two
@@ -270,6 +270,8 @@ export function makeShadows(ctx) {
   u.solar_active={value:0}
   u.solar_axes={value:new T.Matrix3()}
   u.solar_low={value:!!ctx.low}
+  // The player turned the shadows off (display.js): every surface is sunlit.
+  u.solar_off={value:false}
   u.solar_expanded={value:false}
 
   const plain=new T.MeshDepthMaterial({
@@ -338,7 +340,7 @@ export function makeShadows(ctx) {
   let subject, silhouette
   const center=new T.Vector3()
   function update(player) {
-    if (!u.solar_active.value) return
+    if (!u.solar_active.value || u.solar_off.value) return
     if (!player?.root.visible || u.night?.value>=.999) {
       u.solar_active.value=1
       return

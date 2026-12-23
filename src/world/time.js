@@ -50,6 +50,13 @@ export function hourAt(h,painted = 13) {
 
 const store = storage => { try { return storage() } catch { return null } }
 
+// The hour a held build shows: the golden hour, or another the address
+// names (?time=noon), to compare a city's look across the day (looks.mjs).
+export function heldTime(search = '') {
+  const asked = new URLSearchParams(search).get('time')
+  return asked !== 'cycle' && Object.hasOwn(TIMES, asked ?? '') ? asked : 'golden'
+}
+
 // The clock: `hold` the name of a held hour, or 'cycle'. A capture build
 // holds the golden hour, so its pictures stay the same.
 export function createClock({storage = () => localStorage, hold, start = GOLDEN} = {}) {

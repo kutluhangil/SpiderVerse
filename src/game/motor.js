@@ -11,10 +11,11 @@ import { zipline, ZIP } from './motion/zip.js'
 import { tether } from './motion/tether.js'
 import { stance } from './motion/stance.js'
 import { wallRun } from './motion/wallrun.js'
+import { glider, slingshot } from './motion/glide.js'
 
 // Bumped whenever a change to the movement would alter a timed run. Each
 // leaderboard row records the version it was set on; boards carry over.
-export const PHYSICS_VERSION = '2.6'
+export const PHYSICS_VERSION = '2.7'
 
 const G = 23.5
 const { clamp } = MathUtils
@@ -63,6 +64,8 @@ export function createMotor(ctx) {
   const zip = zipline(geo,feet,p,v,action)
   const corner = tether(geo,feet,p,v,action)
   const runner = wallRun(geo,feet,p,v,action,G)
+  // 2.7: glide and slingshot, each on an input of its own (motion/glide.js).
+  const glide = glider(feet,p,v,action), sling = slingshot(v,action)
   const intent = new Vector3(), heading = new Vector3(), forward = new Vector3()
   const course = new Vector3(), delta = new Vector3()
   const launch = new Vector3(), deck = new Vector3()
@@ -698,7 +701,10 @@ export function createMotor(ctx) {
     // Leaving a low pipe on foot should not launch a jog into a sprint.
     // Restore free flight immediately at a roof edge or on a fresh cast.
     if (stepDown && (grip || dive || !feet.below(p.x,p.y,p.z,1.5,.02))) stepDown = false
-    if (!rising) steer(dt,steering,dive,grip,input.run,stepDown ? pace(input) : 12)
+    const gliding = !!input.glide && glide.wanted(!grip && !dive && !rising && !action.anchor)
+    if (gliding) glide.step(dt,intent,dt*gravity*(1-drag))
+    else if (action.glide) glide.stop()
+    if (!rising && !gliding) steer(dt,steering,dive,grip,input.run,stepDown ? pace(input) : 12)
     if (action.anchor && !rope.swing(dt,heading,steering,input.run,pitch,rising,ascent.aiming())) {
       if (rising || ascent.aiming()) rope.release(.12)
       else rope.launch(heading,false)
@@ -1209,6 +1215,20 @@ export function createMotor(ctx) {
       return
     }
 
+    // The slingshot draws with the feet held, and throws on the release.
+    const slung = sling.step(dt,!!input.sling,!!support && onFoot(action.mode),viewYaw)
+    if (slung === 'hold') {
+      face(forward.x,forward.z,dt)
+      platform()
+      return
+    }
+    if (slung === 'throw') {
+      support = null
+      grace = 0
+      leapTime = 0
+      p.y += .05
+      mode('air')
+    }
     walls.approach(support,intent)
     const ready = grip && support && feet.clear(p.x,p.y+.6,p.z)
     if (support && !support.s?.dynamic && (braced >= .17 || ready && flat(v) <= .18) && buffer <= 0 &&

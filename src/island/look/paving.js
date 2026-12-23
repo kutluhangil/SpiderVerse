@@ -6,6 +6,7 @@
 // the buildings, the plazas' paving and its kerb).
 import {kinds} from '../build.js'
 import {TINT} from '../landmarks/times.js'
+import {cityProfile} from '../theme.js'
 
 // How much lighter than it was built a flag is laid (1 leaves it), how
 // far its violet is turned toward the old flags' warm grey in the sun, and
@@ -15,6 +16,26 @@ export const PAVE_LIFT = 1, PAVE_WARM = 2.5, PAVE_SHADE = .8
 // How much of the raised shadow sun the pavements give up, as the roadway
 // does (road.js): the old streets' floors sit in the evening's shade.
 export const PAVE_DUSK = .9
+
+// Each world city's own paving, in place of the two-metre flags: how its
+// stones are laid (in metres, from the world's own place, so they hold
+// still under a moving eye) and the colour they take. A joint narrower
+// than a pixel is not drawn, so far paving is its stones' mean colour.
+//   setts     granite cubes in staggered rows (Paris, Germany)
+//   cobble    rounded stones, unevenly laid (Istanbul)
+//   herring   brick on the diagonal (the Netherlands)
+//   tile      small square tiles (Tokyo)
+//   slab      large grey slabs (London)
+//   pale      wide pale stone (Dubai)
+export const PAVES = {
+  setts:{cell:'p.xz*vec2(7.,7.)',stagger:true,tint:'vec3(.92,.92,.97)'},
+  cobble:{cell:'p.xz*5.+.16*sin(p.zx*vec2(7.1,6.3))',stagger:true,tint:'vec3(1.,.95,.88)'},
+  herring:{cell:'mat2(.7071,.7071,-.7071,.7071)*p.xz*vec2(5.,10.)',stagger:true,tint:'vec3(1.16,.86,.76)'},
+  tile:{cell:'p.xz*3.33',stagger:false,tint:'vec3(.98,.99,1.02)'},
+  slab:{cell:'p.xz*vec2(1.11,1.67)',stagger:true,tint:'vec3(.9,.92,.96)'},
+  pale:{cell:'p.xz*1.67',stagger:false,tint:'vec3(1.1,1.05,.96)'}
+}
+export const CITY_PAVES = {paris:'setts',germany:'setts',istanbul:'cobble',netherlands:'herring',tokyo:'tile',london:'slab',dubai:'pale'}
 
 // What the paving's finish reads beyond the shared uniforms: the evening.
 export const PAVE_DECL = 'uniform float dusk;\n'
@@ -31,7 +52,8 @@ export const pavingGlaze = /* glsl */`
       float day=glow/.35*mix(.35,1.,night);
       lit=mix(mix(bare,base*max(1.,day),clamp(day,0.,1.)),bare,dusk);
     }
-    vec2 q=p.xz*.5;
+    vec2 q=PAVE_CELL;
+    PAVE_STAGGER
     vec2 cell=floor(q);
     vec2 f=fract(q);
     // Each flag its own grey, warmer or cooler, as the old pours are.
@@ -45,7 +67,7 @@ export const pavingGlaze = /* glsl */`
     float g=gray(lit);
     vec3 sunny=mix(lit,vec3(g)*vec3(1.+.12*PAVE_WARM,1.,1.-.14*PAVE_WARM),.4);
     vec3 shaded=lit*vec3(.74,.86,1.06)*PAVE_SHADE;
-    lit=mix(shaded,sunny,sunlight)*grey*PAVE_LIFT;
+    lit=mix(shaded,sunny,sunlight)*grey*PAVE_TINT*PAVE_LIFT;
     // Joints and lips, drawn only while a joint is wider than a pixel.
     vec2 fw=fwidth(q);
     float wide=1.-smoothstep(.02,.06,max(fw.x,fw.y));
@@ -60,7 +82,9 @@ export const pavingGlaze = /* glsl */`
 // The finish for the trim that lays the pavements (a capture build can
 // leave it out, ?ipave=0, or try another lift, ?ipave=, warmth, ?ipwarm=,
 // shade, ?ipshade=, or the share of the sun given up, ?ipdusk=).
-export function paveFinish(lift = PAVE_LIFT,warm = PAVE_WARM,shade = PAVE_SHADE,dusk = PAVE_DUSK) {
+// pave: the city's own paving (PAVES), or the flags.
+export function paveFinish(lift = PAVE_LIFT,warm = PAVE_WARM,shade = PAVE_SHADE,dusk = PAVE_DUSK,
+  pave = PAVES[CITY_PAVES[cityProfile().theme]]) {
   if (typeof __CAPTURE__ !== 'undefined' && __CAPTURE__ && typeof location !== 'undefined') {
     const q = new URLSearchParams(location.search)
     if (q.get('ipave') === '0') return ''
@@ -69,6 +93,9 @@ export function paveFinish(lift = PAVE_LIFT,warm = PAVE_WARM,shade = PAVE_SHADE,
     if (q.has('ipshade')) shade = +q.get('ipshade')
     if (q.has('ipdusk')) dusk = +q.get('ipdusk')
   }
-  return pavingGlaze.replace('PAVE_LIFT',lift.toFixed(3)).replaceAll('PAVE_WARM',warm.toFixed(3))
+  return pavingGlaze.replace('PAVE_CELL',pave?.cell ?? 'p.xz*.5')
+    .replace('PAVE_STAGGER',pave?.stagger ? 'q.x+=.5*mod(floor(q.y),2.);' : '')
+    .replace('PAVE_TINT',pave?.tint ?? 'vec3(1.)')
+    .replace('PAVE_LIFT',lift.toFixed(3)).replaceAll('PAVE_WARM',warm.toFixed(3))
     .replace('PAVE_SHADE',shade.toFixed(3)).replaceAll('PAVE_DUSK',dusk.toFixed(3))
 }

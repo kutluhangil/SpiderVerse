@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {race,digest,recount,save} from '../worker/race.js'
+import {race,digest,recount,save,laneOf} from '../worker/race.js'
 import {version,rings,fastest,fastestRun,windows} from '../src/game/routes/course.js'
 import {check,tidy,suggest,plain} from '../src/game/routes/names.js'
 import {shown,counted,everyone} from '../src/game/routes/board.js'
@@ -432,7 +432,9 @@ test('the count rides with the shared lists, and the board stands without it',as
   await assert.rejects(recount(db,noon))
 })
 
-test('the Worker recounts on its schedule, and does nothing without a database',async()=>{
+test('the Worker recounts on its schedule, and does nothing without a database',async t=>{
+  // The schedule counts the last week from the clock: ten minutes after the play.
+  t.mock.timers.enable({apis:['Date'],now:noon+600000})
   const {default:worker}=await import('../worker/index.js')
   const {db,sql}=database()
   await play(db,uuid(),2)
@@ -780,13 +782,14 @@ test('a run records the physics it was set on, and keeps the board without it',a
     assert.equal(r.status,200,JSON.stringify(bad))
     assert.deepEqual(physics(await digest(c)),[null,null],JSON.stringify(bad))
   }
-  // The physics follows the row's best time, as its splits do.
+  // The physics follows the row's best time, as its splits do, among the
+  // physics that share the classic boards.
   skip(10000)
-  await run(a,'Rook',5500,{physics:'2.7'})
+  await run(a,'Rook',5500,{physics:'2.5'})
   assert.deepEqual(physics(await digest(a)),['2.6','2.6'])
   skip(10000)
-  await run(a,'Rook',4800,{physics:'2.7'})
-  assert.deepEqual(physics(await digest(a)),['2.7','2.7'])
+  await run(a,'Rook',4800,{physics:'2.5'})
+  assert.deepEqual(physics(await digest(a)),['2.5','2.5'])
   assert.equal(rows().length,6)
   // Two keys more than a run has are still refused.
   skip(10000)
@@ -794,7 +797,7 @@ test('a run records the physics it was set on, and keeps the board without it',a
   // A database made before the column: the run still goes on the board.
   sql.exec('ALTER TABLE race_times DROP COLUMN physics')
   skip(10000)
-  const r=await run(a,'Rook',4600,{physics:'2.7'})
+  const r=await run(a,'Rook',4600,{physics:'2.6'})
   assert.equal(r.status,200)
   assert.deepEqual(r.data.best,{day:4600,all:4600})
   skip(10000)
@@ -845,4 +848,24 @@ test('the game shows the all-time board',async()=>{
   const {data}=await board()
   assert.equal(data.boards.day.rows[0].name,'Wren')
   assert.equal(data.boards.all.rows[0].name,'Rook')
+})
+
+test('from 2.7 on, runs race on boards of their own, and the classic boards keep the rest',async()=>{
+  assert.deepEqual(['2.6','2.5',null,'','2.7','2.7.1','2.10','3.0'].map(laneOf),['','','','','~2.7','~2.7','~2.10','~3.0'])
+  const {run,rows,skip,board}=site()
+  const a=uuid(),b=uuid()
+  assert.equal((await run(a,'Rook',5000,{physics:'2.6'})).status,200)
+  skip(10000)
+  const fast=await run(b,'Wren',4000,{physics:'2.7'})
+  assert.equal(fast.status,200)
+  assert.equal(fast.data.rank.all,1)
+  skip(10000)
+  // The same browser on both: one row per board, each its own best.
+  assert.equal((await run(a,'Rook',4500,{physics:'2.7'})).status,200)
+  assert.deepEqual(rows().map(r=>[r.board.replace(/^\d{4}-\d\d-\d\d/,'day'),r.name,r.time_cs]),
+    [['day','Rook',5000],['day~2.7','Wren',4000],['day~2.7','Rook',4500],['all','Rook',5000],['all~2.7','Wren',4000],['all~2.7','Rook',4500]])
+  const classic=await board(), glide=await board('&physics=2.7')
+  assert.deepEqual(classic.data.boards.all.rows.map(r=>r.name),['Rook'])
+  assert.deepEqual(glide.data.boards.all.rows.map(r=>r.name),['Wren','Rook'])
+  assert.deepEqual(glide.data.boards.day.rows.map(r=>r.time),[4000,4500])
 })

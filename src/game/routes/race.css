@@ -171,6 +171,9 @@
 /* Leaderboard. The list scrolls; the header, tabs and own row stay put. */
 .ink-controls .race .tabs {display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ink-controls .race .tabs [aria-selected="true"] {color:var(--sheet);background:var(--ink)}
+.ink-controls .race .lanes {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ink-controls .race .lanes button {min-height:30px;font:italic 700 15px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:4px;cursor:pointer}
+.ink-controls .race .lanes [aria-pressed="true"] {color:var(--sheet);background:var(--pop,#e2384d);border-color:var(--pop,#e2384d)}
 .ink-controls .race .list {
   height:min(46vh,372px);
   overflow-y:auto;

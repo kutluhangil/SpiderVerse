@@ -118,11 +118,16 @@ export const arrival={quiet:1.5,most:10}
 // world either, on clear headroom (for a device that started low).
 // floored: called once the device runs slow with nothing left to shed, so
 // what quality cannot reach (how far the city is drawn) can be lightened.
+// limit(fps) tells it the player capped the frame rate (display.js): the
+// rate it aims for and the best it expects stay under the cap, so a capped
+// device is not taken for a slow one. hold(scale) fixes the render scale
+// (null gives it back): the governor then sheds features alone.
 export function createGovernor(quality,{goal=50,now=()=>performance.now(),arriving=null,waits=true,climbs=false,floored=null}={}){
   // peak is the best rate this device has shown lately. A display capped at
   // 30 Hz, or a frame bound by something quality cannot change, lowers it, so
   // the governor settles for what is achievable instead of shedding forever.
   let peak=60,lowest=.54
+  let cap=Infinity,held=null
   let settle=20
   let good=0,trial=null,descent=null,last=0,busy=0
   let hold=0,patience=8,ceiling=null,mainUntil=0
@@ -136,11 +141,12 @@ export function createGovernor(quality,{goal=50,now=()=>performance.now(),arrivi
   // to where they were dropped. A frame bound by the main thread leaves the
   // GPU ladder alone, which could not help it, and sheds main-thread effort.
   const floorOf=level=>Math.max(lowest*.8,1-(1-lowest)*levels[level].floor)
+  const target=()=>Math.min(goal,cap-5)
   const state=()=>({level:quality.level,scale:quality.scale,effort:quality.effort})
   function place(level,scale,effort=quality.effort){
     const moved=quality.setLevel(level)
     const lighter=quality.setEffort(effort)
-    scale=clamp(scale,floorOf(quality.level),1)
+    scale=held===null?clamp(scale,floorOf(quality.level),1):clamp(held,lowest,1)
     const resized=Math.abs(scale-quality.scale)>.004
     if(resized)quality.scale=scale
     if(moved||lighter||resized)settle=3
@@ -149,8 +155,8 @@ export function createGovernor(quality,{goal=50,now=()=>performance.now(),arrivi
   function down(fps,bound){
     const {level,scale,effort}=quality,low=floorOf(level),[,last]=quality.range
     if(bound)return quality.setEffort(effort+1)?(settle=3,false):null
-    if(scale>low+.004)
-      return place(level,Math.max(low,scale*clamp(Math.sqrt(fps/(goal+4)),.8,.94)))
+    if(held===null&&scale>low+.004)
+      return place(level,Math.max(low,scale*clamp(Math.sqrt(fps/(target()+4)),.8,.94)))
     if(level<last)return place(level+1,scale)
     return null
   }
@@ -158,8 +164,8 @@ export function createGovernor(quality,{goal=50,now=()=>performance.now(),arrivi
     const {level,scale,effort}=quality,[first]=quality.range
     // Main-thread work comes back first: it was the last thing shed.
     if(effort>0)return place(level,scale,effort-1)
-    if(level>first&&scale>=floorOf(level-1)-.004)return place(level-1,scale)
-    if(scale<.996)return place(level,Math.min(1,scale+.075))
+    if(level>first&&(held!==null||scale>=floorOf(level-1)-.004))return place(level-1,scale)
+    if(held===null&&scale<.996)return place(level,Math.min(1,scale+.075))
     return null
   }
   function reset(){
@@ -178,7 +184,7 @@ export function createGovernor(quality,{goal=50,now=()=>performance.now(),arrivi
     // frame: treat it as the limit. A frame the main thread leaves mostly
     // idle is set by neither, and sheds nothing for it.
     if(at.effort===quality.effort&&busy>.4)mainUntil=time+30
-    peak=Math.max(24,best)
+    peak=Math.min(cap,Math.max(24,best))
     descent=trial=null
     good=0
     return place(at.level,at.scale,at.effort)
@@ -206,8 +212,8 @@ export function createGovernor(quality,{goal=50,now=()=>performance.now(),arrivi
     // The best rate is raised by two windows in a row, not by one lucky one.
     const prev=last||fps,pair=(fps+prev)/2
     last=fps
-    if(Math.min(fps,prev)>peak)peak=Math.min(fps,prev)
-    const shed=Math.min(goal,.88*peak),raise=Math.min(57,.96*peak)
+    if(Math.min(fps,prev)>peak)peak=Math.min(cap,fps,prev)
+    const shed=Math.min(target(),.88*peak),raise=Math.min(57,.96*peak)
     const time=now()/1000
     let resized=false
     // The world is still arriving: the scale and the level stay put, and a
@@ -293,6 +299,17 @@ export function createGovernor(quality,{goal=50,now=()=>performance.now(),arrivi
     frame,reset,
     // Call when the canvas or the mode changes: the lowest scale is new.
     fit(least){lowest=least;return place(quality.level,quality.scale)},
+    limit(fps){
+      cap=fps>0?fps:Infinity
+      peak=Math.min(peak,cap)
+      if(cap===Infinity)peak=Math.max(peak,60)
+      reset()
+    },
+    hold(scale){
+      held=scale>0?scale:null
+      reset()
+      return place(quality.level,quality.scale)
+    },
     get peak(){return peak}
   }
 }

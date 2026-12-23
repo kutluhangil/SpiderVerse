@@ -1,5 +1,7 @@
 import { createScene, durations, lengths, starts, song } from './sound/scene.js'
 import { createWeatherSound } from './sound/weather.js'
+import { createMoveSound } from './sound/moves.js'
+import { createStreetBed } from './sound/streets.js'
 
 async function decode(ctx,url,seconds) {
   const response = await fetch(url)
@@ -48,7 +50,7 @@ function tuned(on) {
 // there is no AudioContext, sound download or per-frame audio work.
 export function createSound() {
   const cue = createScene()
-  const weather = createWeatherSound()
+  const weather = createWeatherSound(), moves = createMoveSound(), street = createStreetBed()
   const playing = new Map()
   const heard = stored()
   // Two levels, the score and the rest. Sound is both; Music, the score alone.
@@ -60,6 +62,8 @@ export function createSound() {
     if (!audible) return
     audible = false
     weather.stop()
+    moves.stop()
+    street.stop()
     const end = ctx.currentTime+.075
     master.gain.setTargetAtTime(0,ctx.currentTime,.011)
     for (const {source} of playing.values()) source.stop(end)
@@ -192,6 +196,8 @@ export function createSound() {
     generation++
     cue(state,submit)
     weather.update(ctx,mix.effects.level,on.effects ? state.rain ?? 0 : 0)
+    moves.update(ctx,mix.effects.level,on.effects ? state : {})
+    street.update(ctx,mix.effects.level,on.effects ? state : null)
     for (const [id,voice] of playing) {
       if (voice.tick!==generation) {
         if (voice.source.loop) voice.source.stop()
@@ -204,7 +210,9 @@ export function createSound() {
     effect((context,out)=>weather.thunder(context,out))
   }
   document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop() })
-  return { start, toggle, toggleMusic, set, effect, update, thunder, get enabled(){return enabled},
+  // The city whose street bed plays (sound/streets.js).
+  const place = name => street.choose(name)
+  return { start, toggle, toggleMusic, set, effect, update, thunder, place, get enabled(){return enabled},
     get on(){return on.effects},
     get music(){return on.music} }
 }

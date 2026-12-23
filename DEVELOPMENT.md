@@ -145,6 +145,43 @@ Her karakterin varsayılan kıyafeti açık kıyafetlerden biridir (dusk, tide, 
 - **`src/title.js`:** sahne iki sütun: solda dev `SPIDER / VERSE` başlığı, sekmeler ve kadro; sağda eğik çizgi roman karesinde seçili karakterin büyük portresi, adı ve `about` satırı, altta Play. `misprint()` imleç hızını `--cx/--cy` renk kaymasına, konumunu `--tx/--ty` 3B eğimine çevirir; 3–7 saniyede bir kendiliğinden "baskı kayması" yapar. Karakter değişince kare silinerek yeniden girer.
 - **`src/title.css`:** mürekkep laciverdi zemin, kayan yarım ton noktalar, dönen hız çizgileri, `mix-blend-mode: screen` ile iki renk katmanı, `play-beat` vuruşu. 860 px altında dikey düzen; `prefers-reduced-motion` tüm hareketi kapatır. Başlık açıkken yarış HUD'u gizlenir.
 
+### Faz E — Plan 3: şehir kimliği, görevler ve hareket (`docs/GELISTIRME-PLANI-3.md`)
+
+Ayrıntı ve ölçümler planın her fazının "Sonuç" paragrafında ve `docs/archive/olcumler-plan3.md` dosyasında.
+
+- **Faz 17, ölçüm:**
+  - `npm run looks`: şehir karelerini alır ve bir önceki çalıştırmayla karşılaştırır.
+  - `npm run bench:gpu`: gerçek GPU'da FPS ölçer.
+  - Yakalama build'inde `?time=` saati seçer.
+- **Faz 18, ayrıntılı grafik ayarları:**
+  - `src/display.js`: FPS sınırı, gölge ve çözünürlük ölçeği ayarları.
+  - Yönetici (`createGovernor`) FPS sınırını ve sabit ölçeği biliyor.
+  - `solar_off` gölgeyi kapatır.
+  - Başlık sayfasında ayarlar iki grupta; duraklatma menüsünde More düğmesi.
+- **Faz 19, şehir imzaları:**
+  - `src/render/sign.frag`: kâğıt ve şehre özgü çizim tekniği; `CITY_SIGN` yalnız o şehrin dalını derler.
+  - Oyuncu ve oynanış öğeleri maskeli.
+  - City style ayarı (On / Classic).
+- **Faz 20, sokak donanımı ve su:**
+  - `island/dress/regional.js`: şehir lambaları, trafik ışığı biçimi, musluk yerine kapak.
+  - `island/look/paving.js`: şehir zeminleri.
+  - `island/water/lanes.js`: kanal ortasından tekne şeritleri.
+- **Faz 21, başlık sayfası:**
+  - `src/globe.js`: Natural Earth 110m kıyılarıyla dönen küre, şehre dokununca seçer.
+  - `src/turntable.js`: kahraman başına 24 karelik dönen WebP şeridi (`scripts/portraits.mjs --turn`).
+  - `src/rift.js`: şehir değişiminde iki yanlı geçiş.
+- **Faz 22, görevler:** `src/game/missions/`. Dört tür (teslimat, kurtarma, kovalama, fotoğraf), 13 şehirde 39 görev, yıldızlar ve kayıt.
+- **Faz 23, hayalet:** `src/game/ghost/`. En iyi koşu 20 Hz sıkıştırılmış iz olarak saklanır, siluet olarak çizilir.
+- **Faz 24, süzülme ve sapan (fizik 2.7):**
+  - `src/game/motion/glide.js`; eski girişlerle motor 2.6 ile bit bit aynı.
+  - 2.7 koşuları skor tablosunda ayrı şeritte (`src/game/routes/lane.js`).
+- **Faz 25, yaya tepkileri:** `src/world/sidewalk/cheer.js`. Bakma, el sallama, telefon flaşı, alkış.
+- **Faz 26, sokak sesleri:** `scripts/sound/streets.mjs` ile şehir başına sentezlenmiş döngü; `src/sound/streets.js` yalnız oynanan şehrinkini yükler.
+- **Faz 27, dil ve tuşlar:**
+  - `src/i18n/`: İngilizce ve Türkçe arayüz.
+  - `src/game/input/keys.js`: başlık sayfasında değiştirilebilen ana tuşlar.
+- **Faz 28, cihaz turu:** `docs/CIHAZ-TURU.md` kontrol listesi ve ölçüm tablosu; tur Kutluhan'da.
+
 ---
 
 ## 5. Repo Hijyeni ve Hariç Tutulan Ham Veriler

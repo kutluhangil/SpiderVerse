@@ -13,6 +13,7 @@ const kneeY=.536, headY=1.544
 const hip=new Vector3(),socket=new Vector3(),knee=new Vector3(),ankle=new Vector3()
 const elbow=new Vector3(),wrist=new Vector3(),spine=new Vector3()
 const feet=[{},{}]
+const lifted=new Vector3()
 const seated=a=>a.seatHeight!==undefined||a.role==='sit'
 const height=a=>(a.seatHeight??.618)/a.scale
 
@@ -297,6 +298,20 @@ function arms(a,d,s,p,t,beat,sip){
       mount(luggage,x+.052,wristY,wrist,swing*.152+sway,.083*beat,.042+.021*beat)
     }
   }
+  // A reaction (cheer.js) takes the hands over: one waves overhead, both
+  // hold a phone up to the eyes, or both clap in front of the chest.
+  const cheer=a.cheer||0, react=a.react
+  if(cheer>0&&(react==='photo'||react==='clap'||react==='wave'&&s===(a.side||1))){
+    const k=smooth(cheer), clap=.5+.5*sin(t*13.7)
+    if(react==='wave')lifted.set(s*(.27+.09*sin(t*8.4)),1.78,.1)
+    else if(react==='photo')lifted.set(s*.075,1.52,.31)
+    else lifted.set(s*(.028+.1*clap),1.24,.29)
+    wrist.lerp(lifted.applyMatrix4(bones[1]),k)
+    tilt+=((react==='wave'?-2.95:-1.62)-tilt)*k
+    turn+=((react==='wave'?0:-s*.9)-turn)*k
+    roll+=(0-roll)*k
+    free=false
+  }
   if(grip)pole.set(.436*s,-.814,-.57)
   else if(a.role==='piano')pole.set(.653*s,-.67,-.518)
   else if(prop==='guitar')pole.set(.65*s,-.64,s<0?.704:-.389)
@@ -335,7 +350,7 @@ export function pose(a,t,buffer,base) {
   const p=a.phase%1, phase=tau*p
   const beat=sin(t*1.814+a.seed)*.47+sin(t*.761+a.seed)*.69
   const sip=d.prop==='coffee'?smooth((1.132-Math.abs((t+a.seed)%8.9-4.23))/.777):0
-  const attention=(a.notice??0)*(1-sip)
+  const attention=Math.max(a.notice??0,a.cheer??0)*(1-sip)
   const small=sin(t*3.172+a.seed)*.03
   const watch=a.role==='watch',playing=a.role==='football'
   if(playing)kick(a,t)

@@ -1,7 +1,7 @@
 // Rotterdam — "Manhattan on the Maas" race course.
 // Origin at De Zalmhaventoren (215 m), +X north, +Z east. No imports.
 
-export const physics = '2.6'
+export const physics = '2.7'
 export const version = 'rotterdam-1-p2.6'
 export const title = 'Maas & Erasmus Run'
 export const north = [1, 0]

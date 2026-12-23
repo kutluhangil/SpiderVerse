@@ -1,7 +1,7 @@
 // Berlin — Mitte · Alexanderplatz · Potsdamer Platz · Spree race course.
 // Origin at Fernsehturm / Alexanderplatz, +X north, +Z east. No imports.
 
-export const physics = '2.6'
+export const physics = '2.7'
 export const version = 'berlin-1-p2.6'
 export const title = 'Spree & Mitte Run'
 export const north = [1, 0]

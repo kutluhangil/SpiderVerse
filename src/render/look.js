@@ -1,4 +1,4 @@
-import {Vector3,Vector4,MathUtils,CustomBlending,AddEquation,OneFactor,DstAlphaFactor,
+import {Vector3,Vector4,Color,MathUtils,CustomBlending,AddEquation,OneFactor,DstAlphaFactor,
   SrcAlphaFactor,OneMinusSrcAlphaFactor} from 'three'
 
 import {words} from './words.js'
@@ -27,6 +27,10 @@ export const levels=[
 const pitch=1/96
 const LENS=2*Math.tan(44*Math.PI/360)
 const kinds={burst:0,lines:1,impact:2}
+// The cities' own techniques (render/sign.frag), by their CITY_SIGN number.
+export const SIGNS=['','ebru','watercolour','cel','noir','woodcut','deco','riso','delft']
+// A city's print comes in over this many seconds as it opens.
+const ARRIVE=1.2
 // How strongly a run at its peak draws the speed lines.
 const PEAK=.8
 
@@ -37,6 +41,9 @@ export function look(ctx){
   const grade=u.grade={value:new Vector4()}
   const press=u.press={value:new Vector4()}
   const extra=u.extra={value:new Vector4()}
+  // A city's own print: technique gain, paper gain, a slow clock, a paper step.
+  const signature=u.signature={value:new Vector4()}
+  const paperTint=u.paperTint={value:new Color(1,1,1)}
   // The gain of the layered air, the hour without the shade of a canyon,
   // the thickness of the air (1 as drawn, less for a longer view,
   // ctx.air.view, more in fog, ctx.air.fog, and at dawn, ctx.air.hour) and
@@ -59,6 +66,11 @@ export function look(ctx){
   const scale={},lift={}
   const g=name=>gain[name]*(scale[name]??1)+(lift[name]??0)
   let calm=false,dotGain=1
+  // The city's technique and paper (cities/looks.js), and whether the
+  // player keeps them (City style; Classic is the plain print).
+  let signGain=0,paperGain=0,cityStyle=true,since=null
+  const capture=typeof __CAPTURE__!=='undefined'&&__CAPTURE__
+  const still=()=>calm||capture||!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   let chosen=2,ceiling=2
   function quality(n){
     chosen=clamp(Math.round(n),0,levels.length-1)
@@ -162,6 +174,12 @@ export function look(ctx){
     grade.value.set(g('group')*paint,g('rim')*paint,g('glass')*paint,g('layers')*paint)
     press.value.set(g('ink'),g('plates'),g('ghost'),g('glow'))
     extra.value.set(calm?0:gain.flourish*paint,0,0,0)
+    // The print arrives with the city, and on the lightest print level
+    // only its paper stays. Comic dots scale both, and Off takes both away.
+    since??=t
+    const arrive=capture?1:smoothstep(t-since,0,ARRIVE)
+    const on=cityStyle?dotGain*arrive*paint:0
+    signature.value.set(level>0?signGain*on:0,paperGain*on,still()?0:t,capture?0:Math.floor(t/8))
     mist.value.set(g('layers')*paint,u.dusk?.value??0,air.view*air.fog*(air.hour??1),u.day?.value??0)
     for(const mark of marks){
       const age=(t-mark.start)/mark.life
@@ -199,9 +217,19 @@ export function look(ctx){
     set(name,value){if(name in gain)gain[name]=+value},
     // style({scale:{ink:1.2},lift:{layers:.3}}) draws a city its own way;
     // style() goes back to the plain print.
-    style({scale:s={},lift:l={}}={}){
+    // A city's sign ({kind, gain}) and paper ({tint, grain}) are its own
+    // technique and sheet (render/sign.frag).
+    style({scale:s={},lift:l={},sign,paper}={}){
       for(const k of Object.keys(gain)){scale[k]=s[k]??1;lift[k]=l[k]??0}
+      const kind=Math.max(0,SIGNS.indexOf(sign?.kind??''))
+      signGain=kind?sign.gain??1:0
+      paperGain=kind?paper?.grain??0:0
+      paperTint.value.setRGB(...(paper?.tint??[1,1,1]))
+      ctx.sign?.(kind)
+      since=null
     },
+    // City style (display.js): false draws every city in the plain print.
+    cityStyle(on){cityStyle=!!on},
     auto(on){auto=!!on},
     // Motion comfort: no accents, no words, no held drawings (input/comfort.js).
     calm(on){calm=!!on},

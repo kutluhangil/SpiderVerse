@@ -10,18 +10,25 @@
 //   shaftDivisor the light-shaft buffer is 1/n of the frame on each side
 //   detail       multiplier on the distance at which small props are drawn
 //   crowd        multiplier on how far away people and traffic are animated
-//   occlusion    shade the creases of the city from the depth buffer
+//   occlusion    how many times a pixel looks round itself for the shade of
+//                the creases (render/survey.js), 0 for none
 //   floor        lowest render scale of this level, as a fraction of the way
 //                from full resolution (0) to the pixel floor (1)
 export const levels=[
-  {name:'full',samples:4,softShadows:true,shaftDivisor:3,detail:1,crowd:1,occlusion:true,floor:.4},
-  {name:'trim',samples:2,softShadows:true,shaftDivisor:3,detail:.85,crowd:1,occlusion:true,floor:.7},
-  {name:'lean',samples:0,softShadows:false,shaftDivisor:5,detail:.7,crowd:.8,occlusion:false,floor:1},
-  {name:'bare',samples:0,softShadows:false,shaftDivisor:6,detail:.5,crowd:.6,occlusion:false,floor:1.18}
+  {name:'full',samples:4,softShadows:true,shaftDivisor:3,detail:1,crowd:1,occlusion:10,floor:.4},
+  {name:'trim',samples:2,softShadows:true,shaftDivisor:3,detail:.85,crowd:1,occlusion:6,floor:.7},
+  {name:'lean',samples:0,softShadows:false,shaftDivisor:5,detail:.7,crowd:.8,occlusion:0,floor:1},
+  {name:'bare',samples:0,softShadows:false,shaftDivisor:6,detail:.5,crowd:.6,occlusion:0,floor:1.18},
+  {name:'press',samples:4,softShadows:true,shaftDivisor:2,detail:1.25,crowd:1.2,occlusion:16,floor:.4}
 ]
-// Auto moves along the whole ladder; High holds the top level, Medium the
-// two middle ones, Low the plainest.
-export const modes=['auto','high','medium','low']
+// The press level stands past the ladder: only the player chooses it.
+const PRESS=4
+// Auto moves along the whole ladder; Ultra holds the press level, High
+// the top level, Medium the two middle ones, Low the plainest.
+// The light tier, whose shaders lack what Ultra adds, has no Ultra.
+export const modes=['auto','ultra','high','medium','low']
+const light=modes.filter(mode=>mode!=='ultra')
+const full=mode=>mode==='ultra'||mode==='high'
 // Main-thread effort: a device bound by its CPU rather than its GPU gains
 // nothing from fewer pixels or plainer shading. It sheds work on the main
 // thread instead, by drawing small detail and animating people and traffic
@@ -30,7 +37,7 @@ export const efforts=[1,.8,.62]
 
 // Pixels drawn per frame: the most a tier asks for, and the least that
 // still keeps the linework, street signs and the rope legible.
-export const budgets={high:{most:3110400,least:695000},medium:{most:1900000,least:560000},low:{most:1100000,least:430000}}
+export const budgets={ultra:{most:3686400,least:695000},high:{most:3110400,least:695000},medium:{most:1900000,least:560000},low:{most:1100000,least:430000}}
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 
@@ -39,12 +46,14 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 // samples, the scene buffer's multisample count. Without it nothing is capped.
 export function createQuality({tier='high',mode='auto',pin,hold,limit}={}){
   const listeners=new Set()
+  const open=tier==='low'?light:modes
+  if(!open.includes(mode))mode='high'
   // Auto keeps a phone-class device on the two cheapest levels: its shaders
   // and shadow maps were already built for them at load.
-  const range=()=>pin>=0&&pin<levels.length?[pin,pin]:mode==='high'?[0,0]:mode==='medium'?[1,2]:mode==='low'?[3,3]:tier==='low'?[2,3]:[0,3]
+  const range=()=>pin>=0&&pin<levels.length?[pin,pin]:mode==='ultra'?[PRESS,PRESS]:full(mode)?[0,0]:mode==='medium'?[1,2]:mode==='low'?[3,3]:tier==='low'?[2,3]:[0,3]
   // High asks for everything, and a pinned level is a measurement.
   const held=hold>=0&&hold<efforts.length
-  const lightest=()=>held?hold:pin>=0&&pin<levels.length||mode==='high'?0:efforts.length-1
+  const lightest=()=>held?hold:pin>=0&&pin<levels.length||full(mode)?0:efforts.length-1
   const capped=level=>limit?.samples>=0?{...levels[level],samples:Math.min(levels[level].samples,limit.samples)}:levels[level]
   const quality={
     tier,mode,level:range()[0],scale:1,effort:0,...capped(range()[0]),
@@ -52,6 +61,8 @@ export function createQuality({tier='high',mode='auto',pin,hold,limit}={}){
     // a resolution change alone.
     on(fn){listeners.add(fn);return()=>listeners.delete(fn)},
     get range(){return range()},
+    // The modes this device can choose from.
+    get modes(){return open},
     get budget(){
       const budget=budgets[mode==='auto'?tier:mode]
       return limit?.most<budget.most?{most:limit.most,least:Math.min(budget.least,limit.most)}:budget
@@ -71,9 +82,9 @@ export function createQuality({tier='high',mode='auto',pin,hold,limit}={}){
       return true
     },
     setMode(next){
-      if(!modes.includes(next))return false
+      if(!open.includes(next))return false
       mode=quality.mode=next
-      const moved=quality.setLevel(quality.level)
+      const moved=quality.setLevel(quality.level===PRESS?0:quality.level)
       if(!quality.setEffort(Math.min(quality.effort,lightest()))&&!moved)listeners.forEach(fn=>fn(quality))
       return true
     }

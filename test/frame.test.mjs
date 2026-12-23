@@ -117,8 +117,8 @@ test('what a gain of nought would multiply away is not worked out',()=>{
   // as the differences between them (fwidth) need.
   assert.match(fragment,/bool screens=tone\.x\+tone\.y>0\.;/)
   const inside=block(fragment,'if(screens){')
-  for(const part of ['fwidth(page)','fwidth(N)','fwidth(p)','graze=','hatching=','printed='])assert.ok(inside.includes(part),part)
-  assert.equal(fragment.split('fwidth(').length-1,3,'and nowhere else')
+  for(const part of ['dFdx(page)','dFdy(page)','fwidth(N)','fwidth(p)','graze=','hatching=','printed='])assert.ok(inside.includes(part),part)
+  assert.equal(fragment.split('fwidth(').length-1,2,'and nowhere else')
   // The layered air: the flats, the mist in the streets, the burn.
   const layered=aerial.split(/if\(mist\.x>[\d.]+\)\{/).length-1
   assert.equal(layered,3)

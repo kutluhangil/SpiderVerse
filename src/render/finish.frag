@@ -4,23 +4,18 @@ uniform sampler2D reflected;
 uniform mat4 invProj;
 uniform vec2 shaftPx;
 uniform vec2 stepSize;
-uniform float nearZ,farZ,focus,paint,night,vision,inkLoad,depthShade,day;
+uniform float nearZ,farZ,focus,paint,night,vision,inkLoad,day;
 uniform vec3 sunRay;
 uniform vec4 press,extra,burst,dash,panel;
+// The gains of the shade in the creases and of the pen that leans.
+uniform vec4 strokes;
 varying vec2 point;
 vec4 filmDepths;
 float actorMask;
 // How much of this pixel is a shaft of light laid over the scenery.
 float beamMask;
 
-float meters(vec2 p){
-  float d=texture2D(depths,p).r;
-  #ifdef USE_REVERSED_DEPTH_BUFFER
-  return nearZ*farZ/(farZ*d+nearZ*(1.-d));
-  #else
-  return nearZ*farZ/(farZ*(1.-d)+nearZ*d);
-  #endif
-}
+/* depth */
 float gray(vec3 c){return dot(c,vec3(.265,.61,.125));}
 vec4 litAir(vec2 uv, float d) {
   vec4 v=texture2D(shafts,uv);
@@ -157,33 +152,25 @@ vec3 flourishes(vec3 col,vec2 p,float grain){
   return col;
 }
 /* actor */
-// The creases of the city (a wall meeting the street, under a ledge,
-// between parked cars) shaded from the depth buffer: eight taps on a
-// spiral half a metre across. Each tap is measured against the plane of
-// the pixel, so open ground and walls seen at a slant stay clean. The
-// shade takes the violet of the print's shadows rather than grey.
-vec3 occlusion(vec2 p,float z){
-  float ry=clamp(.55/(2.*z*invProj[1].y),3.*stepSize.y,.08);
-  vec2 rad=vec2(ry*stepSize.x/stepSize.y,ry);
-  // A plane is a straight line in reciprocal depth.
-  vec2 gx=vec2(stepSize.x,0.),gy=vec2(0.,stepSize.y);
-  vec2 slope=vec2(1./meters(p+gx)-1./meters(p-gx),1./meters(p+gy)-1./meters(p-gy))*.5/stepSize;
-  float spin=hash(gl_FragCoord.xy)*6.283,shade=0.;
-  for(int i=0;i<8;i++){
-    float a=spin+float(i)*2.39996;
-    vec2 o=vec2(cos(a),sin(a))*rad*sqrt((float(i)+.5)/8.);
-    float plane=1./max(1./z+dot(slope,o),.0001);
-    float d=plane-meters(p+o);
-    shade+=smoothstep(.03,.2,d)*(1.-smoothstep(.8,2.2,d));
-  }
-  shade*=depthShade*(1.-smoothstep(50.,150.,z))/8.;
-  return mix(vec3(1.),vec3(.6,.56,.8),.85*shade);
+/* survey */
+// The creases of the city: the foot of a wall, under a ledge, between
+// parked cars. They are not greyed but drawn in, toward the ink of the
+// print, and what shines of itself is left alone.
+vec3 creased(vec3 col,float shut){
+  float a=strokes.x*shut*(1.-smoothstep(.75,1.3,gray(col)))*(1.-.6*actorMask)*(1.-beamMask);
+  return mix(col,col*vec3(.24,.21,.38)+vec3(.006,.004,.016),min(.86,a));
 }
 void main(){
   vec2 p=point;
   float z=meters(p);
   vec3 col=scan(p,z);
-  if(depthShade>0.&&z<150.)col*=occlusion(p,z);
+  vec4 form=vec4(0.,0.,1.,0.);
+#ifdef SURVEY
+  if(surveying&&z<5200.){
+    form=surveyed(p,z);
+    col=creased(col,form.w);
+  }
+#endif
   if(loadOnWall>.001)col=palmShadows(col,p,z);
   if(rainy && z<36. && paint>.001)col=wetPaper(col,p,z);
   vec3 veil=texture2D(aura1,p).rgb*.13+texture2D(aura2,p).rgb*.24+
@@ -197,6 +184,13 @@ void main(){
   // One pen for every screen: its width is a share of the picture's
   // height, never less than a pixel.
   float nib=clamp(stepSize.x>stepSize.y?.00091/stepSize.x:.00091/stepSize.y,.95,2.2);
+  // It leans on the shaded side of things and lifts in the light, and a
+  // city holds it its own way (penOf in render/sign.frag).
+  vec2 hand=vec2(1.);
+  if(strokes.y>.001&&z<420.){
+    hand=mix(penOf(p,z),vec2(1.),actorMask);
+    nib=max(.95,nib*mix(1.,mix(1.5,.95,smoothstep(.12,.6,y))*mix(1.,.72,smoothstep(20.,200.,z))*hand.x,strokes.y));
+  }
   vec2 ix=px*vec2(1.04,1.15)*nib;
   vec2 ex=vec2(ix.x,0.),ey=vec2(0.,ix.y);
   vec4 Z=vec4(meters(p-ex),meters(p+ex),meters(p-ey),meters(p+ey));
@@ -209,12 +203,12 @@ void main(){
   vec4 R=1./max(Z,vec4(.05));
   float fold=(R.x+R.y+R.z+R.w-4./max(.05,z))*z/(stepSize.y*1.1*nib);
   float behind=step(min(min(Z.x,Z.y),min(Z.z,Z.w)),z*.985);
-  float reach=1.-smoothstep(26.,92.,z);
+  float reach=1.-smoothstep(mix(26.,38.,strokes.y),mix(92.,210.,strokes.y),z);
   // The contour is heaviest on the side away from the sun.
   vec2 away=-sunRay.xy*inversesqrt(dot(sunRay.xy,sunRay.xy)+.0001);
   vec4 step4=smoothstep(vec4(.07),vec4(.3),Z/max(.05,z)-1.);
   float lee=dot(step4,.4+.6*max(vec4(0.),vec4(-away.x,away.x,-away.y,away.y)));
-  float outline=min(1.,lee)*(1.-smoothstep(38.,120.,z));
+  float outline=min(1.,lee)*(1.-smoothstep(mix(38.,80.,strokes.y),mix(120.,420.,strokes.y),z));
   float crease=smoothstep(.34,.8,fold)*(1.-behind)*reach*step(edges,.07);
   float arris=smoothstep(.3,.75,-fold)*(1.-behind)*reach*step(edges,.07);
   float figure=actorMask*(1.-smoothstep(2.,26.,z));
@@ -232,7 +226,7 @@ void main(){
   }
   // Press harder in shade and lift the pen in full light.
   float pen=mix(1.,.34,smoothstep(.3,.72,y))*(.82+.18*grain);
-  float inking=press.x*clamp(outline*(.5+.5*reach)+.7*crease,0.,1.)*mix(pen,1.22,.7*figure);
+  float inking=press.x*mix(1.,hand.y,strokes.y)*clamp(outline*(.5+.5*reach)+.7*crease,0.,1.)*mix(pen,1.22,.7*figure);
   float glint=press.x*arris*smoothstep(.16,.5,y)*(1.-night)*(1.-actorMask);
   vec2 q=coord*clamp(1100.*px.y,.68,1.4);
   mat2 tilt=mat2(.765,.644,-.644,.765);
@@ -295,7 +289,7 @@ void main(){
     work+=figure*orange*vec3(.064,.012,.0);
   }
 #if CITY_SIGN>0
-  work=citySign(work,p,z,glint);
+  work=citySign(work,p,z,glint,form.xyz);
 #endif
   work=edgeActor(work,p,z);
   work=impressionInk(work,p,q,dots,grain);

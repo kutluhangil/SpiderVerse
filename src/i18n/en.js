@@ -148,6 +148,7 @@ export const en = Object.fromEntries([
   "On",
   "Off",
   "Auto",
+  "Ultra",
   "High",
   "Medium",
   "Low",

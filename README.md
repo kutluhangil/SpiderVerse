@@ -67,7 +67,7 @@ The swinging is physics, not canned animation. The line is a real constraint, mo
 | **Races and courses** | A timed race in every city, a leaderboard, and a course maker to build and share your own. |
 | **Gamepad** | DualSense and Xbox with analog curves and dual rumble, laid out like Marvel's Spider-Man on PS5. |
 | **Comfort settings** | A Comfort switch steadies the speed-driven field of view and turns off speed lines, bursts and sound words. Field of view: Narrow, Normal or Wide. |
-| **Graphics and FPS** | Graphics: Auto (adapts to the device as you play), High, Medium or Low. An FPS counter can be switched on under the corner map. Both are on the title page and in the pause menu. |
+| **Graphics and FPS** | Graphics: Auto (adapts to the device as you play), Ultra (everything drawn, for a strong desktop card), High, Medium or Low. An FPS counter can be switched on under the corner map. Both are on the title page and in the pause menu. |
 | **Touch** | Plays on phones and tablets, with an optional camera assist. |
 | **Day and weather** | A day passes in 24 minutes: sunrise, noon, the golden hour, dusk and night. Rain, storms with lightning and fog come and go by each city's climate. Streets, roofs and the hero get wet. Hold any hour or weather from the menu. |
 | **View distance** | Standard, Far or Max. Far and Max stream more of the city and its trees to the horizon. |

@@ -66,17 +66,20 @@ vec3 lamplight(vec3 p,vec3 n,vec3 eye,vec3 base,float rough,out float reach){
 // and never slides across the wall. Every second dot and line thins out
 // on the way to the next octave. Returns the distance to the nearest dot
 // and line in units of their full size, and the width of one pixel.
-// w is the change of q across one pixel.
-vec3 halftone(vec2 q,vec2 w,float dist){
+// along and down are the change of q across one pixel. Last comes the
+// width of a pixel measured across the lines.
+vec4 halftone(vec2 q,vec2 along,vec2 down,float dist){
   float octave=log2(max(dist,1.5)*tone.z);
   float fine=floor(octave),between=octave-fine;
   float cell=exp2(fine),grow=exp2(between);
-  vec2 g=mat2(.7071,.7071,-.7071,.7071)*q/cell;
+  mat2 turn=mat2(.7071,.7071,-.7071,.7071);
+  vec2 g=turn*q/cell;
   vec2 id=floor(g+.5);
   vec2 odd=step(.25,fract(id*.5));
   float spot=length(g-id)/(grow*(1.-between*max(odd.x,odd.y))+.0001);
   float line=abs(g.x-id.x)/(grow*(1.-between*odd.x)+.0001);
-  return vec3(spot,line,.6*(w.x+w.y)/(cell*grow));
+  vec2 w=abs(along)+abs(down);
+  return vec4(spot,line,.6*(w.x+w.y)/(cell*grow),length(vec2((turn*along).x,(turn*down).x))/(cell*grow));
 }
 
 void main(){
@@ -241,7 +244,7 @@ void main(){
   // Most of a picture is none of these.
   // Where no screen is printed at all (tone, the same for the whole picture)
   // none of it is worked out.
-  vec3 mesh=vec3(1.,1.,.01);
+  vec4 mesh=vec4(1.,1.,.01,.01);
   // Things that move or stand small in the street (cars, people, birds,
   // street furniture) take their shade from the tone groups alone: a
   // screen on a small round form reads as rings that crawl as it turns.
@@ -251,10 +254,10 @@ void main(){
   bool screens=tone.x+tone.y>0.;
 #endif
   float printed=0.,graze=0.,hatching=0.;
-  vec2 pageStep=vec2(0.);
+  vec2 pageAlong=vec2(0.),pageDown=vec2(0.);
   if(screens){
     printed=(tone.x+tone.y)*(1.-smoothstep(260.,520.,dist))*smoothstep(.07,.3,abs(dot(N,eye)));
-    pageStep=fwidth(page);
+    pageAlong=dFdx(page);pageDown=dFdy(page);
     // The turn of the form per metre of surface, not per pixel: a far
     // wall is no rounder than a near one, and the dots stay where they are
     // as the view swings round.
@@ -277,7 +280,7 @@ void main(){
       poolRim=.5*smoothstep(.003,.02,pool)*(1.-smoothstep(.04,.26,pool));
     }
   }
-  if(printed*(tone.x*(graze+poolRim)+tone.y*hatching)>.004)mesh=halftone(page,pageStep,dist);
+  if(printed*(tone.x*(graze+poolRim)+tone.y*hatching)>.004)mesh=halftone(page,pageAlong,pageDown,dist);
   if(grade.x>.001){
     // Group the tones. Shade leans to one family of violet and blue
     // whatever the wall is made of, and sunlight to one of peach.
@@ -330,11 +333,13 @@ void main(){
     float ink=tone.x*printed*(1.-smoothstep(r-mesh.z,r+mesh.z,mesh.x))*smoothstep(.01,.08,graze);
     lit*=mix(vec3(1.),vec3(.66,.46,.62),.6*ink);
   }
-  if(tone.y>.001&&mesh.z<.5){
-    // Lines across a cast shadow.
+  if(tone.y>.001){
+    // Lines across a cast shadow, and the tone they make where they would
+    // stand closer than three pixels.
     float weight=hatching;
-    float r=(.04+.1*weight)*(1.-smoothstep(.2,.5,mesh.z));
-    float ink=tone.y*printed*(1.-smoothstep(r-mesh.z,r+mesh.z,mesh.y))*smoothstep(.02,.2,weight);
+    float r=.04+.1*weight;
+    float line=mix(1.-smoothstep(r-mesh.w,r+mesh.w,mesh.y),2.*r,smoothstep(.14,.3,mesh.w));
+    float ink=tone.y*printed*line*smoothstep(.02,.2,weight);
     lit*=mix(vec3(1.),vec3(.56,.5,.84),.3*ink);
   }
   if(tone.x>.001&&mesh.z<.5&&poolRim>.01){

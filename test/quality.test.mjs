@@ -139,7 +139,23 @@ test('fixed modes pin the level and the pixel budget',()=>{
   low.setMode('auto')
   assert.equal(seen,1)
   assert.equal(low.level,3)
-  assert.deepEqual(levels.map(l=>l.name),['full','trim','lean','bare'])
+  assert.deepEqual(levels.map(l=>l.name),['full','trim','lean','bare','press'])
+})
+
+test('Ultra is the player\'s alone: Auto never climbs to it and the light tier has none',()=>{
+  const q=createQuality({tier:'high'})
+  assert.deepEqual(q.range,[0,3])
+  q.setMode('ultra')
+  assert.equal(q.name,'press')
+  assert.equal(q.setLevel(0),false)
+  assert.equal(q.budget,budgets.ultra)
+  q.setMode('auto')
+  assert.equal(q.name,'full')
+  const phone=createQuality({tier:'low',mode:'ultra'})
+  assert.equal(phone.mode,'high')
+  assert.equal(phone.setMode('ultra'),false)
+  assert.deepEqual(phone.modes,['auto','high','medium','low'])
+  assert(q.occlusion>levels[1].occlusion&&!levels[2].occlusion&&!levels[3].occlusion)
 })
 
 test('a device bound by its main thread sheds detail and keeps its shading',()=>{
@@ -299,7 +315,7 @@ test('Medium holds the two middle levels and a budget between High and Low',()=>
   assert.equal(medium.name,'lean')
   assert(budgets.low.most<budgets.medium.most&&budgets.medium.most<budgets.high.most)
   assert.equal(medium.budget,budgets.medium)
-  assert.deepEqual(modes,['auto','high','medium','low'])
+  assert.deepEqual(modes,['auto','ultra','high','medium','low'])
 })
 
 test('a frame-rate cap of 30 costs no quality: the governor is told, and never sheds',()=>{

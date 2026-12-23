@@ -12,7 +12,7 @@ const modeKey='swing-quality',lostKey='swing-lost',loadKey='swing-loading'
 // So every load leaves a mark in this browser, removed once the game has run
 // stably or when the page is closed or left. A recent mark at the next load
 // means that load was killed, and this one opens lighter, one step per kill:
-//   step 1  the light tier, and High falls back to Auto, the saved choice too;
+//   step 1  the light tier, and Ultra and High fall back to Auto, the saved choice too;
 //   step 2  for a load killed on the light tier: Low, saved as the Graphics
 //           choice, and fewer pixels than the light tier draws.
 // Step 2 is the end of the ladder. A load killed there opens at step 2 again:
@@ -83,11 +83,11 @@ export function graphics(params,proof,{capPhoneHigh=false,city=''}={}){
   // A capture build never guards: its tools pick every setting themselves.
   const step=proof?0:stepAfter(stored(local,loadKey),now)
   const coarse=matchMedia('(pointer:coarse)').matches
-  // ?quality=auto|high|medium|low overrides the saved pause-menu choice for one visit.
+  // ?quality=auto|ultra|high|medium|low overrides the saved pause-menu choice for one visit.
   let mode=[params.get('quality'),proof?null:stored(local,modeKey)].find(m=>modes.includes(m))??'auto'
-  if(step>=1&&mode==='high'){
+  if(step>=1&&(mode==='high'||mode==='ultra')){
     mode='auto'
-    if(stored(local,modeKey)==='high')stored(local,modeKey,null)
+    if(['high','ultra'].includes(stored(local,modeKey)))stored(local,modeKey,null)
   }
   if(step>=2){
     mode='low'
@@ -101,7 +101,7 @@ export function graphics(params,proof,{capPhoneHigh=false,city=''}={}){
   const recovering=!proof&&(noted!==null||step>0)
   const low=proof?params.has('low'):
     coarse||navigator.deviceMemory<=4||mode==='low'||recovering
-  // In the capture build ?level=0..3 pins one quality level and ?effort=0..2
+  // In the capture build ?level=0..4 pins one quality level and ?effort=0..2
   // one main-thread effort, for measurements.
   const pin=proof&&params.has('level')?Number(params.get('level')):undefined
   const hold=proof&&params.has('effort')?Number(params.get('effort')):undefined
@@ -129,7 +129,7 @@ export function graphics(params,proof,{capPhoneHigh=false,city=''}={}){
 
   // The mark for this load. A load already as light as step 1 counts as one,
   // so a kill there goes straight to step 2.
-  const mark=JSON.stringify({at:now,step:step||(low&&mode!=='high'?1:0)})
+  const mark=JSON.stringify({at:now,step:step||(low&&mode!=='high'&&mode!=='ultra'?1:0)})
   let settled=proof,shown=false,timer=0
   const clear=()=>{if(stored(local,loadKey)===mark)stored(local,loadKey,null)}
   if(!proof){
@@ -181,9 +181,10 @@ export function graphics(params,proof,{capPhoneHigh=false,city=''}={}){
       shown=true
       timer=setTimeout(steady,guard.stable)
     },
-    // The pause menu's Graphics button: Auto, High, Low, and round again.
+    // The pause menu's Graphics button: Auto, Ultra, High, Medium, Low, and
+    // round again.
     cycle(){
-      const next=modes[(modes.indexOf(quality.mode)+1)%modes.length]
+      const next=quality.modes[(quality.modes.indexOf(quality.mode)+1)%quality.modes.length]
       quality.setMode(next)
       stored(local,modeKey,next==='auto'?null:next)
     },

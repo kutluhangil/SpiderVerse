@@ -300,7 +300,9 @@ test('the city style never prints over what is played',async()=>{
   assert.match(sign,/float open=\(1\.-actorMask\)\*\(1\.-beamMask\);/)
   assert.match(sign,/return mix\(base,work,open\);/)
   assert.doesNotMatch(sign.slice(sign.indexOf('vec3 citySign')),/return work;\s*\n\s*}\s*$/)
+  // Nor does a city's hand on the pen reach the runner's own outline.
+  assert.match(finish,/hand=mix\(penOf\(p,z\),vec2\(1\.\),actorMask\);/)
   // The plain print builds without it.
-  assert.match(finish,/#if CITY_SIGN>0\n\s*work=citySign\(work,p,z,glint\);\n#endif/)
+  assert.match(finish,/#if CITY_SIGN>0\n\s*work=citySign\(work,p,z,glint,form\.xyz\);\n#endif/)
   for(let n=1;n<=8;n++)assert.match(sign,new RegExp('CITY_SIGN=='+n))
 })

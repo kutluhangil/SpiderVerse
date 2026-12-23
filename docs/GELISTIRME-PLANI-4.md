@@ -2,7 +2,7 @@
 
 > Tarih: 2026-12-23. Önceki planlar: `GELISTIRME-PLANI.md` (Faz 0–7), `GELISTIRME-PLANI-2.md` (Faz 8–16), `GELISTIRME-PLANI-3.md` (Faz 17–28). Bu plan Faz 29'dan başlar.
 >
-> **Durum: Paket A (Faz 29–32) ve Faz 33 tamam, 2026-12-23.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
+> **Durum: Paket A (Faz 29–32), Faz 33 ve Faz 34 tamam, 2026-12-23.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
 >
 > Bu belge Claude Code'un faz faz uygulaması için yazıldı. Her faz tek başına teslim edilebilir; bir faz bitmeden sonrakine geçilmez. Bu planda her faz sonunda commit ve push yapılır (Kutluhan'ın 2026-12-23 izni); build ve testler geçtiğinde ev sunucusuna deploy sormadan yapılabilir.
 
@@ -341,6 +341,13 @@ Kabul ölçütleri: GPU farkı 1080p'de +0,1 ile +0,5 ms arası (sınır 1,2). 1
 **Kabul:** Titreme ölçüsü Faz 29 değerinden kötü değil. Manhattan öğle yolunda çapraz desen yok. Çizgiler 100 m'de kopmuyor.
 
 **Risk:** Orta. Ters derinlik (`reversedDepthBuffer`) kullanıldığı için yön hesabı ayrıca test edilir.
+
+**Sonuç (2026-12-23):** Kodda.
+- `src/render/survey.js` yarı çözünürlükte yüzey yönünü ve ortam gölgesini çıkarır, sonra derinliğe bakarak yumuşatır. İkinci malzeme çıkışına (MRT) gerek kalmadı. Ters derinlikle ve düz derinlikle alınan kareler gözle karşılaştırıldı, aynı görünüyor.
+- Ortam gölgesi mürekkep rengine çeker. Çizgi gölgede ve yakında kalın, ışıkta ve uzakta ince; Londra, Almanya ve Delft kendi kalemini kullanır. Kazançlar `look.js` içinde `crease` ve `lean`.
+- Londra ve Almanya taraması artık ekrana değil yüzeye bağlı; Berlin'deki halka deseni ve Londra'daki ağ kayboldu. Aralık yaklaşık 3 pikselin altına inince düz tona döner.
+- `press` kademesi ayarlarda **Ultra** adıyla duruyor. Yalnız oyuncu seçer; planda yazan otomatik öneri yapılmadı. Telefonun hafif shader'larında bu efektler olmadığı için orada Ultra seçeneği görünmez.
+- Sokak titremesi üç saatte de %8–9 azaldı. GPU farkı en çok +0,85 ms (Berlin gece). Ölçümler: `docs/archive/olcumler-plan4.md`.
 
 ---
 

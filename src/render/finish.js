@@ -9,6 +9,7 @@ import {shadowCode} from './shadows.js'
 import {scatter as streetLight} from './scatter.js'
 import {toneShader} from './tone.js'
 import {edgeActor} from '../player/edge.js'
+import {depthCode,surveyCode,surveyor} from './survey.js'
 
 const quad=/* glsl */`
 varying vec2 point;
@@ -78,15 +79,18 @@ export function film(ctx){
     scatter.needsUpdate=true
   }
   const gestureLayer=gesture(ctx,hdr,quad)
+  // The light tier reads no shapes from its picture.
+  const survey=low||!half?null:surveyor(lens,quad)
   const climbing=wallShade()
   const surface=frag.replace('/* actor */',()=>edgeActor).replace('/* water */',()=>wet).replace('/* sign */',()=>sign)
     .replace('/* tone */',()=>toneShader)
     .replace('/* gesture */',()=>gestureLayer.pigment)
     .replace('/* contact */',()=>contactInk)
+    .replace('/* depth */',()=>depthCode).replace('/* survey */',()=>survey?'#define SURVEY 1\nuniform bool surveying;'+surveyCode:'')
   const output=new T.ShaderMaterial({vertexShader:quad,fragmentShader:surface,depthTest:false,depthWrite:false,
     defines:low?{SHORT_TRACE:1}:{},
     uniforms:{...lens,...gestureLayer.uniforms,...climbing.uniforms,film:value(hdr.texture),stepSize:value(new T.Vector2()),
-      rain:ctx.rain,rainy:value(false),depthShade:value(low?0:1),
+      rain:ctx.rain,rainy:value(false),surveying:value(!!survey),survey:value(survey?.texture??null),
       shafts:value(rays.texture),reflected:value(rays.textures[1]),shaftPx:value(new T.Vector2()),
       aura1:value(pyramid[1].texture),aura2:value(pyramid[2].texture),aura3:value(pyramid[3].texture),aura4:value(pyramid[5].texture)}})
   // A city's own technique (render/sign.frag), chosen before the city's
@@ -130,7 +134,7 @@ export function film(ctx){
     r.setRenderTarget(null)
     r.compile(plane,frame,scene)
     r.setRenderTarget(into)
-    for(const material of [scatter,blit,gestureLayer.exposure]){
+    for(const material of [scatter,blit,gestureLayer.exposure,...survey?.materials??[]]){
       plane.material=material
       r.compile(plane,frame,scene)
     }
@@ -178,7 +182,10 @@ export function film(ctx){
   // buffer's size can change during play. Both reallocate like a resize.
   let shaft=low?5:3,width=1,height=1
   function tune({samples:count=hdr.samples,shaftDivisor=shaft,occlusion}){
-    if(occlusion!==undefined)output.uniforms.depthShade.value=occlusion&&!low?1:0
+    if(survey&&occlusion!==undefined){
+      output.uniforms.surveying.value=occlusion>0
+      survey.taps.value=occlusion
+    }
     count=test&&(test.has('single')||test.has('two'))?samples:Math.min(count,r.capabilities.maxSamples)
     if(hdr.samples!==count){
       hdr.samples=count
@@ -192,6 +199,7 @@ export function film(ctx){
   function resize(w,h){
     width=w;height=h
     gestureLayer.resize(w,h)
+    survey?.resize(w,h)
     hdr.setSize(w,h)
     pyramid.forEach((a,i)=>{a.setSize(Math.max(1,w>>(i+1)),Math.max(1,h>>(i+1)))})
     const scale=shaft
@@ -220,6 +228,7 @@ export function film(ctx){
       r.setRenderTarget(rays)
       r.render(plane,frame)
     }
+    if(output.uniforms.surveying.value&&u.paint.value>.001)survey.draw(r,plane,frame)
     gestureLayer.draw(plane,frame)
     climbing.update(actor,camera)
     plane.material=output

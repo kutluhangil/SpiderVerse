@@ -25,11 +25,51 @@ vec3 paperOf(vec3 c,vec2 q){
   vec3 sheet=mix(c,c*paperTint*1.06,smoothstep(.35,.95,gray(c)));
   return mix(c,sheet*(1.-rough),signature.y);
 }
-// Diagonal pen lines across the picture, `pitch` pixels apart.
-float penLines(vec2 c,vec2 dir,float pitch){
-  return 1.-smoothstep(.07,.16,abs(fract(dot(c,dir)/pitch)-.5));
+// The place in the city a pixel shows.
+vec3 placeOf(vec2 p,float z){return (world*vec4(fromLens(p,z),1.)).xyz;}
+// Metres one pixel covers there, at 1100 lines to the picture.
+float grainOf(float z){return z*2.*invProj[1].y*max(stepSize.y,1./1600.);}
+// Pen lines drawn on the surfaces themselves, `pitch` pixels apart and at
+// `slant` to the ground. The spacing doubles as the distance does, every
+// second line thinning out on the way, so they neither crawl nor crowd.
+// Where a surface turns away and they would stand closer than three pixels
+// they are laid as the flat tone they make.
+float penLines(vec3 at,vec3 n,float z,float slant,float pitch){
+  vec3 an=abs(n);
+  vec2 page=an.y>max(an.x,an.z)?at.xz:an.z>an.x?at.xy:at.zy;
+  float octave=log2(pitch*grainOf(z)),fine=floor(octave),between=octave-fine;
+  float g=dot(page,vec2(sin(slant),cos(slant)))/exp2(fine),id=floor(g+.5);
+  float every=1.-between*step(.25,fract(id*.5));
+  float seen=pitch*max(.05,abs(dot(n,normalize(cameraPosition-at)))),pixel=1./seen;
+  float line=1.-smoothstep(.13*every-.5*pixel,.13*every+.5*pixel,abs(g-id)/exp2(between));
+  return mix(line,.2,smoothstep(.12,.3,pixel));
 }
-vec3 citySign(vec3 work,vec2 p,float z,float glint){
+// How the pen is held: x its width and y its weight against the plain one.
+// What breaks or swells it is fixed to the city, not to the picture.
+vec2 penOf(vec2 p,float z){
+#if CITY_SIGN==2||CITY_SIGN==4||CITY_SIGN==5||CITY_SIGN==8
+  vec3 at=placeOf(p,z);
+  float octave=log2(26.*grainOf(z)),fine=floor(octave);
+  vec2 q=vec2(at.x+at.z,at.y+.31*at.x)/exp2(fine);
+  float n=mix(signNoise(q),signNoise(q*.5),octave-fine);
+#if CITY_SIGN==2
+  // Watercolour: a loose, pale line under the washes.
+  return mix(vec2(1.),vec2(.8+.5*n,.5+.5*n),signature.x);
+#elif CITY_SIGN==4
+  // Noir: a loaded nib.
+  return mix(vec2(1.),vec2(1.15+.5*n,1.15),signature.x);
+#elif CITY_SIGN==5
+  // Woodcut: heavy, and broken where the knife was lifted.
+  return mix(vec2(1.),vec2(1.45,1.2*smoothstep(.2,.34,n)),signature.x);
+#else
+  // Delft: a brush, filling and running dry.
+  return mix(vec2(1.),vec2(.7+1.1*n,.6+.6*n),signature.x);
+#endif
+#else
+  return vec2(1.);
+#endif
+}
+vec3 citySign(vec3 work,vec2 p,float z,float glint,vec3 form){
   float open=(1.-actorMask)*(1.-beamMask);
   if(open<.001)return work;
   vec3 base=work;
@@ -39,7 +79,9 @@ vec3 citySign(vec3 work,vec2 p,float z,float glint){
   // Pen work is for the near city: far off it would only be a mesh.
   float near=1.-smoothstep(180.,900.,z);
   vec2 q=p*vec2(stepSize.y/stepSize.x,1.);
-  vec2 c=gl_FragCoord.xy*clamp(1100.*stepSize.y,.68,1.4);
+#if CITY_SIGN==4||CITY_SIGN==5
+  vec3 at=placeOf(p,z),n=normalize(mat3(world)*form);
+#endif
 #if CITY_SIGN==1
   // Istanbul, ebru: marbled paint drifting in the sky, minutes to a turn,
   // and gold leaf on the lit edges of domes and minarets.
@@ -77,14 +119,12 @@ vec3 citySign(vec3 work,vec2 p,float z,float glint){
   float red=smoothstep(.06,.22,work.r-max(work.g,work.b));
   work=mix(work,mix(vec3(y),work,.35),s*(1.-red));
   float shade=1.-smoothstep(.1,.3,y);
-  float hatch=max(penLines(c,vec2(.7071,.7071),7.),penLines(c,vec2(.7071,-.7071),7.)*step(y,.14));
+  float hatch=max(penLines(at,n,z,.785,7.),penLines(at,n,z,-.785,7.)*(1.-smoothstep(.1,.16,y)));
   work*=1.-hatch*shade*.34*s*near;
 #elif CITY_SIGN==5
-  // Germany, woodcut: cuts that follow the slope of each face, read from
-  // the depth around the pixel, heavy in shade.
-  vec2 slope=vec2(filmDepths.y-filmDepths.x,filmDepths.w-filmDepths.z);
-  vec2 dir=normalize(vec2(-slope.y,slope.x)+vec2(.0001,.7071));
-  float cut=penLines(c,dir,6.);
+  // Germany, woodcut: cuts that change direction from face to face, flat
+  // on the ground and steep on the walls, heavy in shade.
+  float cut=penLines(at,n,z,n.y>.6?.12:abs(n.x)>abs(n.z)?.5:-.35,6.5);
   float shade=1.-smoothstep(.14,.42,y);
   work*=1.-cut*shade*.42*s*near;
 #elif CITY_SIGN==6

@@ -173,6 +173,7 @@ export const tr = {
   'On': 'Açık',
   'Off': 'Kapalı',
   'Auto': 'Otomatik',
+  'Ultra': 'Ultra',
   'High': 'Yüksek',
   'Medium': 'Orta',
   'Low': 'Düşük',

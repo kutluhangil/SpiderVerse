@@ -5,9 +5,8 @@
 // are the ones the ground is painted with (render/wash.frag). Dry weather
 // skips all of it.
 export const streetCode=/* glsl */`
-uniform vec4 weather,glaze;
+uniform vec4 glaze;
 uniform int bounces;
-uniform float dusk;
 // The rings of falling drops: the tilt they give the water, and how bright.
 vec3 dropRings(vec2 at,float z){
   vec3 tilt=vec3(0.);

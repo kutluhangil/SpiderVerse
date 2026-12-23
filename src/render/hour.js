@@ -16,6 +16,12 @@ export const HORIZON = {
 }
 // How strongly the lamps of the city light the foot of the night sky.
 export const SKYGLOW = .055
+// What colour a grey deck of cloud takes from the light over it: slate, as
+// the shade of the city is painted, never a dead grey.
+export const DECK = [.84,.92,1.16]
+// What the light of the lamps turns to under it: rose, not olive.
+export const UNDERGLOW = [1,.70,1.8]
+export const deckShader = `vec3(${DECK.map(v => v.toFixed(2))})`
 const mix = (a,b,t) => a+(b-a)*t
 
 // The horizon at an hour, toward the sun and away from it. overcast: 0 to 1
@@ -28,8 +34,8 @@ export function horizonAt(day,dusk,overcast = 0,tint = [1,1,1],lamp = {x:0,y:0,z
     // The grey deck the sky draws under cloud (render/sky.js), at its foot.
     const deck = .3*c[0]+.59*c[1]+.11*c[2], foot = .04*(1-dusk)
     // The light of the city's lamps on the haze over it.
-    const lit = [lamp.x,lamp.y,lamp.z].map(v => SKYGLOW*glow*dusk*v)
-    return c.map((v,i) => mix(v,deck*[.93,.96,1.04][i]*(1-.3*overcast)+foot,.85*overcast)+lit[i])
+    const lit = [lamp.x,lamp.y,lamp.z].map((v,i) => SKYGLOW*glow*dusk*v*mix(1,UNDERGLOW[i],overcast))
+    return c.map((v,i) => mix(v,deck*DECK[i]*(1-.3*overcast)+foot,.85*overcast)+lit[i])
   }
   return [side('toward'),side('away')]
 }
@@ -61,7 +67,7 @@ vec3 skyAt(vec3 ray,float day,float dusk,float overcast){
   float near=max(0.,dot(ray,sun));
   c+=vec3(1.,.82,.58)*(.35*pow(near,14.)+.9*pow(near,160.))*(1.-dusk)*(1.-overcast);
   float deck=dot(c,vec3(.3,.59,.11));
-  return mix(c,deck*vec3(.93,.96,1.04)*(1.-.3*overcast),.85*overcast);
+  return mix(c,deck*${deckShader}*(1.-.3*overcast),.85*overcast);
 }
 `
 

@@ -201,6 +201,7 @@ function realtime(ctx,game,wardrobe){
     game.lens.calm=comfort.calm
     game.lens.widen=comfort.widen
     ctx.look.calm(comfort.calm)
+    ctx.weather.calm=comfort.calm||matchMedia('(prefers-reduced-motion: reduce)').matches
     ctx.look.dots(comfort.dotGain)
   }
   settle()

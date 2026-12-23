@@ -316,3 +316,14 @@ test('the wet street, the rivers and the glass cost nothing at a gain of nought'
   // The runner is never painted over with the street's mirror.
   assert.match(streetCode,/level=.*\(1\.-actorMask\)/)
 })
+
+test('the clouds and the city air leave the picture alone at a gain of nought and at the golden hour',async()=>{
+  const {skyClouds,coverCode}=await import('../src/render/clouds.js')
+  const {breathCode}=await import('../src/render/breath.js')
+  assert.match(skyClouds,/amount=heaven\.x\*paint\*max\(hour,gather\)/)
+  assert.match(skyClouds,/if\(amount<\.01\)return air;/)
+  assert.match(breathCode,/amount=heaven\.y\*max\(day,dusk\)/)
+  // The drift must not follow the gusts: their swing, times the seconds
+  // played, would rock the shade of the clouds to and fro.
+  assert.doesNotMatch(coverCode,/wind/)
+})

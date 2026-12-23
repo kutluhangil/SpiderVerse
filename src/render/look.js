@@ -1,4 +1,4 @@
-import {Vector3,Vector4,Color,MathUtils,CustomBlending,AddEquation,OneFactor,DstAlphaFactor,
+import {Vector2,Vector3,Vector4,Color,MathUtils,CustomBlending,AddEquation,OneFactor,DstAlphaFactor,
   SrcAlphaFactor,OneMinusSrcAlphaFactor} from 'three'
 
 import {words} from './words.js'
@@ -22,14 +22,16 @@ const {smoothstep,clamp}=MathUtils
 //   blanks  storeys and old windows on bare walls (island/look/)   depth  rooms seen as boxes
 //   mirror  the hour's own sky and a lived-in skyline in the glass   wet  the soaked street as a mirror
 //   tide    the rivers in the light of the hour (island/water/river.js)
+//   clouds  the painted clouds of noon, night and foul weather (render/clouds.js)
+//   breath  the city's own mist, damp or dust (render/breath.js)
 //   crease  ink gathered where surfaces meet (render/survey.js)   lean  a pen that swells and thins
 // The tone groups and the layered air are off at every level: they lift
 // the shade into a pale violet and veil the far city, and the evening
 // loses its dark canyons and its contrast. look.set() can still raise them.
 export const levels=[
-  {screen:0,hatch:0,ink:.6,plates:.7,ghost:0,group:0,rim:.6,glass:1,rooms:1,layers:0,glow:0,flourish:0,curve:1,windows:1,streets:1,uplight:0,skyglow:1,roofs:1,yards:1,blanks:1,depth:0,crease:0,lean:0,mirror:1,wet:1,tide:1},
-  {screen:.8,hatch:.8,ink:1,plates:1,ghost:.7,group:0,rim:1,glass:1,rooms:1,layers:0,glow:.7,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1},
-  {screen:1,hatch:1,ink:1,plates:1,ghost:1,group:0,rim:1,glass:1,rooms:1,layers:0,glow:1,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1}
+  {screen:0,hatch:0,ink:.6,plates:.7,ghost:0,group:0,rim:.6,glass:1,rooms:1,layers:0,glow:0,flourish:0,curve:1,windows:1,streets:1,uplight:0,skyglow:1,roofs:1,yards:1,blanks:1,depth:0,crease:0,lean:0,mirror:1,wet:1,tide:1,clouds:1,breath:1},
+  {screen:.8,hatch:.8,ink:1,plates:1,ghost:.7,group:0,rim:1,glass:1,rooms:1,layers:0,glow:.7,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1,clouds:1,breath:1},
+  {screen:1,hatch:1,ink:1,plates:1,ghost:1,group:0,rim:1,glass:1,rooms:1,layers:0,glow:1,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1,clouds:1,breath:1}
 ]
 // Distance between dots as a fraction of the picture height, measured
 // through the game's own lens. A wider view or the rush of a dive does
@@ -62,6 +64,12 @@ export function look(ctx){
   // The gains of what shines: the sky in the glass, the wet street and the
   // rivers.
   const glaze=u.glaze={value:new Vector4()}
+  // The sky: the gains of the clouds and of the city's own air, then where
+  // lightning stands and how bright (world/weather.js).
+  const heaven=u.heaven={value:new Vector4()}
+  // The city's own air (render/breath.js): colour and thickness, then how
+  // fast it thins with height and how far off it begins.
+  const breath=u.breath={value:new Vector4()},breathing=u.breathing={value:new Vector2(.02,60)}
   const beacons=u.beacons={value:Array.from({length:BEACONS},()=>new Vector4())}
   // A city's own print: technique gain, paper gain, a slow clock, a paper step.
   const signature=u.signature={value:new Vector4()}
@@ -202,6 +210,8 @@ export function look(ctx){
     lamps.value[0].set(g('windows'),g('streets'),g('uplight'),g('skyglow')).multiplyScalar(paint)
     fittings.value.set(g('roofs'),g('yards'),g('blanks'),g('depth')).multiplyScalar(paint)
     glaze.value.set(g('mirror')*paint,!ctx.low&&ctx.quality?.bounces?g('wet')*paint:0,g('tide')*paint,0)
+    heaven.value.x=g('clouds')
+    heaven.value.y=g('breath')*paint
     strokes.value.set(g('crease')*paint,g('lean')*paint,0,0)
     // The print arrives with the city, and on the lightest print level
     // only its paper stays. Comic dots scale both, and Off takes both away.
@@ -251,7 +261,9 @@ export function look(ctx){
     // style() goes back to the plain print.
     // A city's sign ({kind, gain}) and paper ({tint, grain}) are its own
     // technique and sheet (render/sign.frag).
-    style({scale:s={},lift:l={},sign,paper,air:tint,lamps:hue=AMBER}={}){
+    style({scale:s={},lift:l={},sign,paper,air:tint,breath:own,lamps:hue=AMBER}={}){
+      breath.value.set(...(own?.tint??[1,1,1]),own?.thick??0)
+      breathing.value.set(own?.fall??.02,own?.from??60)
       for(const k of Object.keys(gain)){scale[k]=s[k]??1;lift[k]=l[k]??0}
       const kind=Math.max(0,SIGNS.indexOf(sign?.kind??''))
       signGain=kind?sign.gain??1:0

@@ -55,6 +55,8 @@ export function play(ctx,asset,first){
   function weather(){
     const w=sky.now
     u.weather.value.set(w.wet,w.rain,w.cloud,w.flash)
+    u.heaven.value.z=w.bearing
+    u.heaven.value.w=w.bolt
     air.fog=w.fog
   }
   let hour=hourAt(clock.hour,paintedHeight)

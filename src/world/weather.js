@@ -7,7 +7,8 @@
 //   cloud  how overcast the sky is (0 to 1)
 //   rain   how hard it rains (0 to 1)
 //   fog    how thick the air lies (1 as painted)
-//   storm  whether lightning strikes
+//   storm  whether lightning strikes: two strokes a fifth of a second
+//          apart, then none for five seconds; one slow glow when calm
 // and the city follows: `wet` rises under rain and dries slowly after it.
 export const KINDS = {
   clear:{cloud:0, rain:0, fog:1, storm:false},
@@ -42,6 +43,10 @@ const TURN = .05, DRY = .012, SOAK = .08
 
 const store = storage => { try { return storage() } catch { return null } }
 
+// The light of a stroke t seconds after it, and the slow glow in its place.
+const stroke = t => t < 0 ? 0 : Math.max(0,1-t*3.2)
+const glow = t => .3*Math.max(0,Math.min(1,t/.7,(3.4-t)/2.7))
+
 // Picks a kind by the odds with r in [0, 1).
 export function pick(odds,r) {
   let sum = 0
@@ -58,12 +63,14 @@ export function createWeather({theme = 'default', storage = () => localStorage, 
   // Auto opens on a fair sky more often than not.
   let kind = choice === 'auto' ? (random() < .6 ? 'clear' : pick(odds,random())) : choice
   let left = SPELL[0]+random()*(SPELL[1]-SPELL[0])
-  const now = {...KINDS[kind], storm:0, wet:KINDS[kind].rain > 0 ? .8 : 0, flash:0}
-  let strike = 4+random()*10
+  const now = {...KINDS[kind], storm:0, wet:KINDS[kind].rain > 0 ? .8 : 0, flash:0, bolt:0, bearing:0}
+  let strike = 4+random()*10, since = 9
   return {
     get choice() { return choice },
     get kind() { return kind },
     now,
+    // Motion comfort: lightning as a slow glow.
+    calm:false,
     // Steps the weather by dt seconds. Returns true on the frame lightning
     // strikes, for its thunder.
     step(dt) {
@@ -78,13 +85,16 @@ export function createWeather({theme = 'default', storage = () => localStorage, 
       now.storm += (+aim.storm-now.storm)*k
       // Rain soaks the city quickly; it dries slowly once the rain stops.
       now.wet = Math.min(1,Math.max(0,now.wet+(now.rain > .05 ? SOAK*now.rain : -DRY)*dt))
-      now.flash = Math.max(0,now.flash-dt*3.2)
-      if (now.storm > .5 && (strike -= dt) <= 0) {
+      since += dt
+      const struck = now.storm > .5 && (strike -= dt) <= 0
+      if (struck) {
         strike = 5+random()*14
-        now.flash = 1
-        return true
+        since = 0
+        now.bearing = random()*2*Math.PI
       }
-      return false
+      now.flash = this.calm ? glow(since) : Math.max(stroke(since),.65*stroke(since-.2))
+      now.bolt = this.calm ? 0 : now.flash
+      return struck
     },
     next() {
       choice = WEATHERS[(WEATHERS.indexOf(choice)+1)%WEATHERS.length]

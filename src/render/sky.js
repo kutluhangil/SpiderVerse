@@ -1,11 +1,14 @@
 import * as T from 'three'
-import {horizonShader,SKYGLOW} from './hour.js'
+import {UNDERGLOW,deckShader,horizonShader,SKYGLOW} from './hour.js'
 import {lampUniform} from './night.js'
+import {cloudSheet,coverCode,skyClouds} from './clouds.js'
 
 export function firmament(ctx,sky){
   const mat=new T.ShaderMaterial({
     name:'Hour of the swifts',
-    uniforms:{...ctx.u,night:ctx.u.dusk,dye:{value:sky},leeward:{value:ctx.art.east??sky}},
+    defines:ctx.low?{ONE_BANK:1}:{},
+    uniforms:{...ctx.u,night:ctx.u.dusk,dye:{value:sky},leeward:{value:ctx.art.east??sky},
+      sheet:{value:cloudSheet(ctx.renderer,ctx.low)}},
     vertexShader:`
       varying vec3 direction;
       void main(){
@@ -24,19 +27,26 @@ export function firmament(ctx,sky){
       varying vec3 direction;
       ${horizonShader}
       ${lampUniform}
+      ${coverCode}
+      ${skyClouds}
       float skySeed(vec3 p) {
         p=fract(p*vec3(.1142,.1031,.1227));
         p+=dot(p,p.yzx+29.17);
         return fract((p.x+p.y)*p.z);
       }
       vec3 twilight(vec3 d,float h) {
+        float glowBand;
         if(h<.074)return vec3(0.);
         vec3 field=d*148.;
         vec3 cell=floor(field);
         float spark=skySeed(cell);
         vec3 b=fract(field)-.5;
-        float pin=1.-smoothstep(.032,.122,length(b));
+        float pin=1.-smoothstep(.032,mix(.122,.20,heaven.x),length(b));
         float light=pin*smoothstep(.9,.996,spark)*smoothstep(.076,.345,h);
+        // A few burn brighter, thickest along a pale band across the sky.
+        float band=exp(-9.*pow(dot(d,normalize(vec3(.52,.44,-.73))),2.));
+        light*=1.+heaven.x*(1.1+2.2*band)*(.4+1.2*fract(spark*913.));
+        glowBand=heaven.x*band*(.5+.9*cloudField(d.xz*7.+d.y*3.))*smoothstep(.1,.5,h);
         vec3 lunar=normalize(vec3(.692,.246,.761));
         vec3 dl=d-lunar;
         float dist=length(dl);
@@ -46,7 +56,7 @@ export function firmament(ctx,sky){
         float lit=smoothstep(-.09,.12,dot(sphere,sun));
         float bands=sin(1620.*dl.x+3070.*dl.y)*.023+cos(892.*dl.z-1051.*dl.y)*.037;
         float face=(1.-smoothstep(.017,.0187,dist))*(.115+(.89+bands)*lit);
-        return vec3(.449,.638,.96)*(glow+light*.72)+vec3(1.18,1.12,1.04)*face;
+        return vec3(.085,.075,.19)*glowBand+vec3(.449,.638,.96)*(glow+light*.72)+vec3(1.18,1.12,1.04)*face;
       }
       void main(){
         vec3 ray=normalize(direction);
@@ -80,6 +90,8 @@ export function firmament(ctx,sky){
         evening+=vec3(.116,.049,.101)*back.r*back.r*(1.-h)*(1.-west);
         evening+=vec3(.068,.005,.082)*smoothstep(-.8,.87,east.x)*(1.-h);
         evening-=vec3(.064,.043,0.)*smoothstep(.045,.23,height)*(1.-h);
+        // The open night sky is a deep blue, not black.
+        evening+=heaven.x*vec3(.012,.024,.075)*smoothstep(.05,.6,height);
         if(night>.001)evening+=twilight(ray,height);
 
         // A narrow peach wash still catches the underside of the cloud bank.
@@ -96,7 +108,7 @@ export function firmament(ctx,sky){
         if(day>.001){
           vec3 clear=mix(vec3(.50,.68,.91),vec3(.13,.32,.76),smoothstep(0.,.5,height));
           float puffs=smoothstep(.40,.74,mix(cloud,dot(direct,vec3(.31,.56,.13)),west))*(1.-smoothstep(.42,.95,height));
-          clear=mix(clear,vec3(.97,.96,.96),.6*puffs);
+          clear=mix(clear,vec3(.97,.96,.96),.6*puffs*(1.-heaven.x));
           clear+=vec3(1.,.9,.72)*(.3*exp((starward-1.)*30.)+.2*exp((starward-1.)*6.));
           air=mix(air,clear,day);
         }
@@ -111,14 +123,16 @@ export function firmament(ctx,sky){
         air=mix(real*(1.-.66*night),air,paint);
         // Overcast: a grey deck, lighter toward the horizon, lit white by lightning.
         float deck=dot(air,vec3(.3,.59,.11));
-        vec3 grey=vec3(deck)*vec3(.93,.96,1.04)*(1.-.3*weather.z)+.04*(1.-smoothstep(0.,.5,height))*(1.-night);
+        vec3 grey=vec3(deck)*${deckShader}*(1.-.3*weather.z)+.04*(1.-smoothstep(0.,.5,height))*(1.-night);
         air=mix(air,grey,.85*weather.z);
+        air=skyClouds(air,ray,height,starward);
         // Over the city the lamps light the haze, less the higher it is.
-        air+=lamps[1].rgb*(${SKYGLOW}*lamps[0].w*night*exp(-9.*max(0.,height)));
+        air+=lamps[1].rgb*mix(vec3(1.),vec3(${UNDERGLOW}),weather.z)*(${SKYGLOW}*lamps[0].w*night*exp(-9.*max(0.,height)));
         // The foot of the sky is the colour the far air ends in; under it,
         // where a world stops short of the horizon, the evening's violet.
         air=mix(air,skyFoot(east)+sunset*(1.-.85*day)*(1.-night)*(1.-weather.z),1.-smoothstep(-.004,mix(.03,.09,max(day,night)),height));
         air=mix(air,vec3(.26,.227,.446)*(1.-.68*night),1.-smoothstep(-.34,-.1,height));
+        air=lightning(air,east,height);
         air+=vec3(.55,.6,.82)*weather.w*smoothstep(-.1,.5,height);
         gl_FragColor=vec4(air,1.);
       }`,

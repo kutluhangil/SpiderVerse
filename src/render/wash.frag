@@ -26,18 +26,11 @@ const float finish[16]=float[16](.11,.04,.098,.24,.36,.65,.135,.16,.69,.055,.152
 float gray(vec3 c){return dot(c,vec3(.265,.61,.125));}
 // Shade of clouds drifting over the city with the wind: a few in fair
 // weather by day, many under a breaking overcast (weather.z).
-float cloudSeed(vec2 c){return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);}
-float cloudField(vec2 q){
-  vec2 i=floor(q),f=fract(q);
-  f=f*f*(3.-2.*f);
-  return mix(mix(cloudSeed(i),cloudSeed(i+vec2(1.,0.)),f.x),mix(cloudSeed(i+vec2(0.,1.)),cloudSeed(i+1.),f.x),f.y);
-}
+/* clouds */
 float cloudShade(vec3 p){
   float amount=.2*mist.w+.5*weather.z*(1.-.6*weather.z);
   if(amount<.01)return 1.;
-  vec2 q=p.xz/380.+vec2(.0032,.0011)*time*(1.+wind);
-  float n=.65*cloudField(q)+.35*cloudField(q*2.3+7.1);
-  return 1.-amount*smoothstep(.48,.68,n);
+  return 1.-amount*smoothstep(.48,.68,cloudCover(p.xz));
 }
 
 // The lamps' light on a surface. reach is the diffuse part alone, which

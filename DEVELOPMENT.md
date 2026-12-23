@@ -210,6 +210,11 @@ Ayrıntı ve ölçümler planın her fazının "Sonuç" paragrafında ve `docs/a
   - `src/render/street.js`: ıslak zeminin yansıması. `finish.js` içinde `SOAKED` tanımlı ayrı program; yalnız zemin ıslakken seçilir. Işın adımı `src/quality.js` içindeki `bounces`.
   - `hourWater` (`src/world/river/water.js`): nehirlerin öğle ve gece rengi; adanın nehri ve Sunset City kanalı ortak kullanır.
   - Kazançlar: `mirror`, `wet`, `tide`. Yağmurlu kare için `npm run looks -- tokyo --weather rain`.
+- **Faz 36, gök ve hava:**
+  - `src/render/clouds.js`: bulutlar. `cloudCover` hem göğün alçak kümesini hem sokaktaki gölgeyi verir; `cloudSheet` fırça dokusunu yüklenirken bir kez boyar. Hafif shader'da `ONE_BANK` ile tek katman.
+  - `src/render/breath.js`: şehrin kendi sisi, tozu ve yağmur grisi; bitiriş geçişinde derinlikten hesaplanır. Şehir değerleri `src/cities/looks.js` içindeki `breath`.
+  - Şimşek `src/world/weather.js` içinde: `flash`, `bolt`, `bearing`; `calm` açıkken yavaş parıltı.
+  - Kazançlar: `clouds`, `breath`.
 
 ## 5. Repo Hijyeni ve Hariç Tutulan Ham Veriler
 

@@ -2,7 +2,7 @@
 
 > Tarih: 2026-12-23. Önceki planlar: `GELISTIRME-PLANI.md` (Faz 0–7), `GELISTIRME-PLANI-2.md` (Faz 8–16), `GELISTIRME-PLANI-3.md` (Faz 17–28). Bu plan Faz 29'dan başlar.
 >
-> **Durum: Paket A (Faz 29–32) ve Faz 33–35 tamam, 2026-12-23.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
+> **Durum: Paket A (Faz 29–32) ve Faz 33–36 tamam, 2026-12-24.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
 >
 > Bu belge Claude Code'un faz faz uygulaması için yazıldı. Her faz tek başına teslim edilebilir; bir faz bitmeden sonrakine geçilmez. Bu planda her faz sonunda commit ve push yapılır (Kutluhan'ın 2026-12-23 izni); build ve testler geçtiğinde ev sunucusuna deploy sormadan yapılabilir.
 
@@ -393,6 +393,17 @@ Kabul ölçütleri: GPU farkı 1080p'de +0,1 ile +0,5 ms arası (sınır 1,2). 1
 **Kabul:** Üç saatin gökleri yan yana konduğunda aynı elden çıkmış görünüyor. Saat değişiminde sıçrama yok.
 
 **Risk:** Düşük–orta.
+
+**Sonuç (2026-12-24):** Kodda.
+- **Gök:** `src/render/clouds.js`. Fırça dokusu yüklenirken ekran kartında bir kez boyanır, indirilen dosya yoktur. Tek doku bütün saatlere yeter, rengi saat verir; bu yüzden saate göre ayrı doku yüklenmez. Altın saatin göğü olduğu gibi kaldı: açık havada altın saat ölçümleri Faz 35 ile aynı.
+- **Bulutlar:** 7000 m'de ince tüy bulut, 1500 m'de alçak küme. Sokağa düşen gölge alçak kümeyle aynı işlevi (`cloudCover`) okur. Eski gölgede sürüklenme rüzgârla çarpıldığı için oyun uzadıkça gölgeler ileri geri kayıyordu; düzeltildi. 265 m'de geçen ince bulut parçaları yalnız masaüstü shader'ında var.
+- **Güneş ışınları:** Bulut aralarından inen ışınlar plandaki `rays` hedefinde değil, gök shader'ında çizilir; bulutun yeri orada biliniyor. Bina aralarındaki ışınlar eskisi gibi `rays` üzerinden gelir.
+- **Şehir havası:** `src/render/breath.js`, değerler `src/cities/looks.js` içinde: İstanbul, Londra, Hong Kong, Dubai ve Hollanda şehirleri. Yalnız öğle ve gece yönünde görünür. Yağmur her saatte uzağı grileştirir.
+- **Kapalı hava:** Bulutlar öğlen arduvaz, akşam erik, gece alttan aydınlanan mor tonda; ölü gri kalktı.
+- **Şimşek:** 0,2 saniye arayla iki çakma, ardından en az beş saniye ara. Motion comfort ya da sistemin azaltılmış hareket ayarı açıkken çizgi çıkmaz, yalnız yavaş bir parıltı gelir. İkisinin de testi var.
+- **Telefon:** Tek bulut katmanı, 512² doku (mip'lerle yaklaşık 1,3 MB).
+- **Saat geçişi:** Yirmi dört saat 7,5 dakikalık adımlarla gezildi; göğün en büyük değişimi adım başına 255 üzerinden 9, sıçrama yok.
+- **Bütçe bir yerde aşıldı:** Oyundaki görüntülerde fark en çok +0,36 ms. Ekranın tamamı gök olduğunda açık öğlede +0,73–0,75, fırtınada +0,70 ms (sınır 0,6). O karenin toplamı 6,2 ms'de, yani şehir görünen karelerin altında kalıyor; bu yüzden bulut boyası daha fazla kısılmadı.
 
 ---
 

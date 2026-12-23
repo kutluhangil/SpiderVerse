@@ -2,6 +2,7 @@ import {surfaceOffset} from './offset.js'
 import * as T from 'three'
 import {aerial} from './aerial.js'
 import {shadowCode} from './shadows.js'
+import {coverCode} from './clouds.js'
 import {lightShader,skyShader} from './hour.js'
 import {nightShader} from './night.js'
 import {paper} from './paper.js'
@@ -49,7 +50,7 @@ export function paintStudio(ctx) {
     new URLSearchParams(location.search).has('plain')
   const block=ctx.frame=plain?null:frameBlock(ctx)
   if(ctx.look)ctx.look.shared=block?block.units?2:1:0
-  const surface=frag.replace('/* light */',lightShader+skyShader).replace('/* night */',nightShader).replace('/* shadows */',shadowCode)
+  const surface=frag.replace('/* light */',lightShader+skyShader).replace('/* clouds */',coverCode).replace('/* night */',nightShader).replace('/* shadows */',shadowCode)
   const fragmentShader=surface.replace('/* aerial */',aerial)
   ctx.material=({side=T.DoubleSide,map,transparent=false,depthWrite=!transparent,aerial:override,
     alphaTest=.42,opacity=1,bendDecl='',bend='',finish='',dynamic=false,print=!dynamic,uniforms={},name=''}={})=>{

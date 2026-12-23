@@ -4,9 +4,9 @@ uniform sampler2D reflected;
 uniform mat4 invProj;
 uniform vec2 shaftPx;
 uniform vec2 stepSize;
-uniform float nearZ,farZ,focus,paint,night,vision,inkLoad,day;
-uniform vec3 sunRay;
-uniform vec4 press,extra,burst,dash,panel;
+uniform float nearZ,farZ,focus,paint,night,vision,inkLoad,day,dusk;
+uniform vec3 sunRay,sun;
+uniform vec4 press,extra,burst,dash,panel,weather;
 // The gains of the shade in the creases and of the pen that leans.
 uniform vec4 strokes;
 varying vec2 point;
@@ -154,6 +154,7 @@ vec3 flourishes(vec3 col,vec2 p,float grain){
 /* actor */
 /* survey */
 /* street */
+/* breath */
 // The creases of the city: the foot of a wall, under a ledge, between
 // parked cars. They are not greyed but drawn in, toward the ink of the
 // print, and what shines of itself is left alone.
@@ -177,6 +178,7 @@ void main(){
   if(paint>.001)col=wetStreet(col,p,z,form.xyz);
 #endif
   if(rainy && z<36. && paint>.001)col=wetPaper(col,p,z);
+  if(paint>.001)col=breathe(col,p,z);
   vec3 veil=texture2D(aura1,p).rgb*.13+texture2D(aura2,p).rgb*.24+
      softly(aura3,p)*.32+softly(aura4,p)*.35;
   float y=gray(col);

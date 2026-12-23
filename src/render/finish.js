@@ -11,6 +11,7 @@ import {toneShader} from './tone.js'
 import {edgeActor} from '../player/edge.js'
 import {depthCode,surveyCode,surveyor} from './survey.js'
 import {streetCode} from './street.js'
+import {breathCode} from './breath.js'
 import {skyShader} from './hour.js'
 
 const quad=/* glsl */`
@@ -89,7 +90,8 @@ export function film(ctx){
     .replace('/* gesture */',()=>gestureLayer.pigment)
     .replace('/* contact */',()=>contactInk)
     .replace('/* depth */',()=>depthCode).replace('/* survey */',()=>survey?'#define SURVEY 1\nuniform bool surveying;'+surveyCode:'')
-    .replace('/* street */',()=>survey?'#ifdef SOAKED\nuniform vec3 sun;'+skyShader+streetCode+'\n#endif':'')
+    .replace('/* breath */',()=>breathCode)
+    .replace('/* street */',()=>survey?'#ifdef SOAKED\n'+skyShader+streetCode+'\n#endif':'')
   const output=new T.ShaderMaterial({vertexShader:quad,fragmentShader:surface,depthTest:false,depthWrite:false,
     defines:low?{SHORT_TRACE:1}:{},
     uniforms:{...lens,...gestureLayer.uniforms,...climbing.uniforms,film:value(hdr.texture),stepSize:value(new T.Vector2()),

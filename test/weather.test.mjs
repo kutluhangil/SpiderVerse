@@ -51,6 +51,35 @@ test('lightning strikes only in a storm, now and then', () => {
   assert.ok(storm.now.flash >= 0 && storm.now.flash <= 1)
 })
 
+test('lightning never flickers: two strokes close together, then a long rest', () => {
+  const {weather,dt} = {weather:createWeather({hold:'storm',storage:() => null}),dt:1/60}
+  const rises = []
+  let was = 0, up = false
+  for (let i = 0; i < 60*240; i++) {
+    weather.step(dt)
+    const {flash} = weather.now
+    if (flash > was+.02) { if (!up) rises.push(i*dt); up = true } else up = false
+    was = flash
+  }
+  assert.ok(rises.length > 20)
+  for (const t of rises) assert.ok(rises.filter(r => r >= t && r < t+1).length < 3)
+})
+
+test('Motion comfort turns lightning into a slow glow without a bolt', () => {
+  const weather = createWeather({hold:'storm',storage:() => null})
+  weather.calm = true
+  let was = 0, most = 0
+  for (let i = 0; i < 60*120; i++) {
+    weather.step(1/60)
+    const {flash,bolt} = weather.now
+    assert.equal(bolt,0)
+    assert.ok(Math.abs(flash-was) < .01,'the glow comes and goes slowly')
+    was = flash
+    most = Math.max(most,flash)
+  }
+  assert.ok(most > .2 && most <= .3)
+})
+
 test('the choice is kept in the browser and cycles through the menu order', () => {
   const store = memory()
   const sky = createWeather({storage:store})

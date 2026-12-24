@@ -18,7 +18,7 @@ export function play(ctx,asset,first){
   // Each person is built once, when first chosen, and kept for a change back.
   const cast=new Map()
   const build=(id,model,look)=>{
-    if(!cast.has(id))cast.set(id,makePlayer(model,u,look))
+    if(!cast.has(id))cast.set(id,makePlayer(model,{...u,...ctx.figureLight},look))
     return cast.get(id)
   }
   let playing=first?.id||'rook'

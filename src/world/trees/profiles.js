@@ -1,25 +1,15 @@
-import { BufferAttribute, CanvasTexture, DynamicDrawUsage, Vector4 } from 'three'
+import { BufferAttribute, CanvasTexture, DynamicDrawUsage } from 'three'
 import { Batch } from '../batch.js'
 import { walkY } from '../street/map.js'
+import { partCode } from '../../render/part.js'
 
 export const coreRange = 307, avenueRange = 123, overlap = 34
 
-// A shoulder camera can look past the player. Aim at the torso itself,
-// sharing one direction and reach across leaves, stems and both districts.
-export function sightline(ctx) {
-  const axis = new Vector4()
-  ctx.tick((t,dt,camera,p)=>{
-    const a = ctx.actor?.root.position ?? p, b = camera.position
-    axis.set(a.x-b.x,a.y+1-b.y,a.z-b.z,0)
-    const reach = Math.max(.001,axis.length())
-    axis.divideScalar(reach)
-    axis.w = reach
-  })
+// A shoulder camera can look past the player. Leaves, stems and both
+// districts open round the one line of sight (render/part.js).
+export function sightline() {
   return (...meshes)=>{
-    for (const {material} of meshes) {
-      material.uniforms.treeArm = {value:axis}
-      material.fragmentShader = 'uniform vec4 treeArm;\n'+material.fragmentShader
-    }
+    for (const {material} of meshes) material.fragmentShader = partCode+material.fragmentShader
   }
 }
 
@@ -27,19 +17,19 @@ export function sightline(ctx) {
 // the lens, then taper to a tall oval and stop at the player. Leave the
 // solid lower trunks, enamel tags and fallen leaves on the kerb intact.
 const passage = `
-    if (dist < treeArm.w + 1.7) {
+    if (dist < sightArm.w + 1.7) {
       vec3 ray = p-cameraPosition;
-      float along = dot(ray,treeArm.xyz);
-      float t = clamp(along/treeArm.w,0.,1.);
-      vec3 side = ray-treeArm.xyz*along;
+      float along = dot(ray,sightArm.xyz);
+      float t = clamp(along/sightArm.w,0.,1.);
+      vec3 side = ray-sightArm.xyz*along;
       side.y *= .73-.24*t;
       float margin = length(side)-(.38+.23*t);
-      float gap = min(dist-.93,max(margin,along-treeArm.w+.06));
+      float gap = min(dist-.93,max(margin,along-sightArm.w+.06));
       float brush = clamp(.27*(mark.r-.55)+.47*wash+.12*chisel,-.09,.09);
       float cover = smoothstep(-.14,.14,gap+brush);
       float crown = smoothstep(2.4,3.6,p.y-(${walkY}));
       float grain = fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
-      if ((1.-cover)*crown > grain) discard;
+      if ((1.-cover)*crown > grain || max(parted(p),partedLeaves(p))*crown > partDots()) discard;
     }
 `
 

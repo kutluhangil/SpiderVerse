@@ -352,7 +352,7 @@ export async function island(ctx,progress,cityConfig = null) {
   // The trim's look, shared with the detail layers that end at a reach.
   const trimLook = {aerial:air,finish:lawnFinish()+paveFinish()+paneFinish}
   // The paving's finish reads the evening (look/paving.js).
-  const trim = name => { const m = ctx.material({name,...trimLook}); m.fragmentShader = PAVE_DECL+PANE_DECL+m.fragmentShader; return m }
+  const trim = (name,parts = false) => { const m = ctx.material({name,parts,...trimLook}); m.fragmentShader = PAVE_DECL+PANE_DECL+m.fragmentShader; return m }
   // Roofs: the city's felt, then what lies and stands on it (look/roofs.js).
   // Shared with roofs that bring no plan of their own and keep the felt.
   // The light setting keeps the felt and the plain ground everywhere.
@@ -373,6 +373,10 @@ export async function island(ctx,progress,cityConfig = null) {
     walls:facade('Island walls',false),
     decks:roofs('Island roofs'),
     solid:trim('Island trim'),
+    // Lamp posts, signals and signs thin out in front of the player
+    // (render/part.js): theirs alone, as a surface that can let go of a
+    // pixel is dearer to draw.
+    posts:trim('Island posts',true),
     // The far tier is drawn as the near tiles are, hidden under near tiles.
     farWalls:facade('Island far walls',true),
     farDecks:roofs('Island far roofs',{decl:'attribute float cell; uniform sampler2D nearMask;',bend:hide,uniforms:{nearMask:{value:mask}}}),
@@ -407,7 +411,7 @@ export async function island(ctx,progress,cityConfig = null) {
     return detail.get(far)
   }
   // What the registries (landmarks, dressing, grounds) are given.
-  const shared = {walls:material.walls,decks:material.decks,trim:material.solid,ground:material.ground}
+  const shared = {walls:material.walls,decks:material.decks,trim:material.solid,posts:material.posts,ground:material.ground}
   const pick = m => typeof m === 'string' ? shared[m] ?? material.solid : typeof m === 'function' ? m(ctx,{aerial:air,road:material.road.map}) : m ?? material.solid
   // far: the far tier's materials, for buildings drawn its way that are no
   // tile's, with a cell of the grid that holds no tile (so never hidden);

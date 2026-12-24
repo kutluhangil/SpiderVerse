@@ -111,7 +111,7 @@ void main(){
 const fragment = common + /* glsl */`
 uniform sampler2D scan, art, twill;
 uniform vec2 damp;
-uniform vec4 weather;
+uniform vec4 weather,cue;
 #ifdef CITY_LIGHTS
 uniform int lightCount;
 uniform vec4 lantern[6], flare[6];
@@ -439,6 +439,39 @@ void main(){
     c+=reflection*(.41+.69*night)*(.3+.7*ao)*(1.-.64*pocket)*paint;
   }
   #endif
+  // Cloth, leather and hair take the light each in their own way (cue.z).
+  // The sun gives the gloss where it falls, the open sky everywhere else.
+  if(cue.z>.001&&!ink&&!metal){
+    vec3 over=normalize(mix(vec3(-.32,.90,.29),sun,.8*hot));
+    vec3 H=normalize(over+V);
+    float nh=dot(N,H);
+    vec3 shine=mix(mix(vec3(.62,.70,.98),vec3(1.,.84,.62),hot),vec3(.44,.62,1.12),night);
+    vec3 gloss=vec3(0.);
+    if(kind==LEATHER){
+      // A wide polish with a hard edge, broken where the hide is creased.
+      float polished=ss(.70,.93,nh+.10*tooth);
+      gloss=shine*(.13*polished+.40*ss(.955,.985,nh+.035*tooth));
+      c*=1.-.16*(1.-polished);
+    }else if(hair){
+      // Two bands across the strands, the lower one in the hair's colour.
+      vec3 dx=dFdx(worldPoint),dy=dFdy(worldPoint);
+      vec3 T=dx*dFdx(mark.y)+dy*dFdy(mark.y);
+      T=normalize(T-N*dot(T,N)+vec3(.0000001,.000001,0.));
+      float th=dot(T,H)+.16*tooth;
+      float upper=exp(-sq((th-.10)*7.)),lower=exp(-sq((th+.22)*4.6));
+      gloss=(shine*.17*upper+(.35*shine+3.*dye)*.15*lower)*ss(-.3,.4,N.y+.6*sat(nh))*(.45+.55*sat(mark.y));
+    }else if(skin){
+      gloss=shine*.055*ss(.80,.95,nh+.03*tooth);
+    }else if(kind==DENIM||kind==RIB){
+      // A dry weave: only its nap catches light, at a slant.
+      gloss=(.4*dye+.05)*shine*.5*ss(.45,.95,edge+.08*tooth)*sky;
+    }else{
+      // Satin: the light runs along the top of a fold and stops short.
+      float band=ss(.83,.90,nh+.05*tooth)*(1.-.55*ss(.95,.985,nh));
+      gloss=shine*(.6*dye+.075)*(band*.7+.3*ss(.5,.95,edge+.07*tooth)*sky)*(kind==HOOD?.42:1.);
+    }
+    c+=cue.z*gloss*ao*exposure*(.72+.5*hot);
+  }
   if(damp.y>0.){
     float height=worldPoint.y-damp.x;
     // Very low camera angles magnify small depth errors on the large

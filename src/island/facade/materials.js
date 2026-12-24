@@ -75,10 +75,10 @@ export function facadeMaterials(ctx,{air,low,walls} = {}) {
   const sheet = press(!!low)
   return {
     market:ctx.material({name:'Island shopfronts',map:shops.map,finish:glaze,side:FrontSide,aerial:air}),
-    posters:ctx.material({name:'Island signs',map:sheet.map,side:FrontSide,alphaTest:.435,aerial:air}),
+    posters:ctx.material({name:'Island signs',map:sheet.map,side:FrontSide,alphaTest:.435,parts:true,aerial:air}),
     // The ironmongers' sheet the block engine's fire escapes, window boxes
     // and roof gardens are drawn on (world/borough/iron.js), painted once.
-    iron:ctx.material({name:'Island ironwork',map:plate(ctx,makeIron),aerial:air}),
+    iron:ctx.material({name:'Island ironwork',map:plate(ctx,makeIron),parts:true,aerial:air}),
     // The street floors' own sheets, as the block engine's decorators draw
     // them (facade/blocks.js SHEETS), each made by today's program, in the
     // island's air.

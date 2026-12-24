@@ -2,7 +2,7 @@
 
 > Tarih: 2026-12-23. Önceki planlar: `GELISTIRME-PLANI.md` (Faz 0–7), `GELISTIRME-PLANI-2.md` (Faz 8–16), `GELISTIRME-PLANI-3.md` (Faz 17–28). Bu plan Faz 29'dan başlar.
 >
-> **Durum: Paket A (Faz 29–32) ve Faz 33–36 tamam, 2026-12-24.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
+> **Durum: Paket A (Faz 29–32) ve Faz 33–37 tamam, 2026-12-24.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
 >
 > Bu belge Claude Code'un faz faz uygulaması için yazıldı. Her faz tek başına teslim edilebilir; bir faz bitmeden sonrakine geçilmez. Bu planda her faz sonunda commit ve push yapılır (Kutluhan'ın 2026-12-23 izni); build ve testler geçtiğinde ev sunucusuna deploy sormadan yapılabilir.
 
@@ -421,6 +421,15 @@ Kabul ölçütleri: GPU farkı 1080p'de +0,1 ile +0,5 ms arası (sınır 1,2). 1
 **Kabul:** Bütün gece karelerinde oyuncu silüeti ile çevresi arasındaki parlaklık farkı ölçülüp raporlanır ve Faz 29 değerinin en az iki katıdır. Ağaca yakın duvarda oyuncu tamamen görünür.
 
 **Risk:** Düşük–orta.
+
+**Sonuç (2026-12-24):** Kodda; kabul ölçütü ortalamada tutuyor, her karede tutmuyor.
+- **Ayrışma:** `src/render/apart.js`. Işıma zinciri yerine oyuncunun çevresindeki beş metrelik kare 8×8'lik küçük bir haritaya okunur; harita sokağı yavaş izler. Koyu zeminde iki mürekkepli kenar ışığı ve hafif aydınlanma, açık zeminde kalın mürekkep. Kalem basıncı oyuncuya bağlıdır, ekranda kaymaz.
+- **Ölçüm:** Gece farkı ortalama 23,2 → 55,5 (2,4 kat), kaybolan çizgi payı %26 → %5,5. 76 gece karesinin 56'sı iki katı geçiyor; sokak ve yakın kameralarda ancak yarısı. Chicago'nun iki, Sunset City'nin bir karesi Faz 29'un altında kaldı. Zirvede altın ve öğle biraz geriledi.
+- **Yakın lamba:** Vitrin ve sokak lambaları oyuncuya kendi yerlerinden vurur (`ctx.lamp`); tabela rengi ceketin o yana bakan tarafına düşer.
+- **Temas:** El ve ayak gölgesi zaten vardı (`touch.js`). İnişte zeminde yumuşak koyulaşma eklendi; koyu asfaltta neredeyse seçilmez, açık kaldırımda belirgindir.
+- **Malzeme:** Deri, saten, kot, triko, saç ve ten ayrı parlar. Sekiz portre yan yana bakıldı; `art/people` içindeki portreler henüz yenilenmedi, Faz 40'ta yapılacak.
+- **Kamera önü:** `src/render/part.js`. Yaprak, direk, tabela, tente ve cephe demirleri oyuncunun önünde noktalara dağılır. Duvar, zemin ve kalabalık seyrelmez. Tokyo'da direk, Amsterdam'da ağaç tacı içinde oyuncu tamamen görünüyor.
+- **Bütçe:** Fark −0,27 ile +0,28 ms arasında. Manhattan öğlede bir ölçüm +0,76 verdi, uzun tekrarı −0,08.
 
 ---
 

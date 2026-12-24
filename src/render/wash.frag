@@ -15,6 +15,9 @@ uniform vec4 lantern[6], flare[6], lamps[2], beacons[6];
 uniform int lightCount;
 varying vec3 vPoint, vForm, vTint, vSurface, vBoard;
 varying vec2 vCard;
+#ifdef PARTS
+/* part */
+#endif
 /* aerial */
 /* light */
 /* night */
@@ -97,6 +100,9 @@ void main(){
   vec3 toCamera=cameraPosition-p;
   float dist=length(toCamera);
   vec3 eye=toCamera/max(.0001,dist);
+#ifdef PARTS
+  if(dist<sightArm.w&&parted(p)>partDots())discard;
+#endif
   vec4 w=vec4(.5);
 #ifdef SURFACES
   w=texture(weave,vec3(page/tileSize[k],float(k)));

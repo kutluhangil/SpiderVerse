@@ -22,7 +22,7 @@ import { cities } from '../src/map.js'
 import { TIMES } from '../src/world/time.js'
 import { serve, gpuChrome, pictureOnly } from './chrome.mjs'
 import { KINDS } from '../src/world/weather.js'
-import { difference, flicker, measure, seam } from './lib/picture.mjs'
+import { difference, flicker, measure, seam, silhouette } from './lib/picture.mjs'
 import { STREET, spots } from './lib/spots.mjs'
 
 const VIEWS = ['summit','fall','swing','street','close','water']
@@ -101,6 +101,26 @@ const act = (page,list) => page.evaluate(async list => {
     horizon:.5+.5*focal*look.y/Math.hypot(look.x,look.z)}
 },list)
 
+// Where the player is drawn: the scene buffer keeps nothing in its alpha
+// there (src/player/layers.js). The buffer is the first target of a frame
+// that carries depths. One byte a pixel, rows from the top.
+const figure = page => page.evaluate(() => {
+  const {draw,ctx:{renderer}} = window.study, bind = renderer.setRenderTarget
+  let film = null
+  renderer.setRenderTarget = function(target,...rest) {
+    if (target?.depthTexture && target.width === renderer.domElement.width) film ??= target
+    return bind.call(this,target,...rest)
+  }
+  draw({steps:0})
+  renderer.setRenderTarget = bind
+  const {width,height} = film, half = new Uint16Array(width*height*4)
+  renderer.readRenderTargetPixels(film,0,0,width,height,half)
+  let text = ''
+  // Under .5 as a half float: every bit pattern below 0x3800.
+  for (let y = height-1; y >= 0; y--) for (let x = 0; x < width; x++) text += half[4*(y*width+x)+3] < 0x3800 ? '\x01' : '\0'
+  return btoa(text)
+}).then(text => Buffer.from(text,'base64'))
+
 // The middle of the picture over 24 steps of half a pixel, in luminance.
 const turning = (page,frame,crop) => page.evaluate(({frame,crop}) => {
   const {draw,ctx} = window.study, gl = ctx.renderer.getContext()
@@ -149,6 +169,7 @@ async function worker() {
       const data = await pixels(file), before = earlier && join(base,earlier,name+'.png')
       const row = {city,view,time,diff:before && existsSync(before) ? difference(await pixels(before),data) : null,...measure(data)}
       if (view === 'summit') row.seam = seam(data,width,(horizon-.03)*height,(horizon+.12)*height).jump
+      Object.assign(row,silhouette(data,await figure(page),width))
       if (view === 'summit' || view === 'street') row.flicker = await shimmer(page,list[0])
       rows.push(row)
       console.log(`${name.padEnd(26)} ${row.diff == null ? 'new' : row.diff.toFixed(3)+' %'}`)
@@ -170,7 +191,7 @@ await writeFile(join(dest,'report.json'),JSON.stringify({against:earlier,size:va
 
 // Each hour and view over all the cities: the mean, and the worst city.
 const mean = a => a.reduce((s,x) => s+x,0)/a.length
-console.log('\n| View | Hour | Mean | Dark % | Blown % | Blue % | Warm % | Seam | Flicker |\n|---|---|---|---|---|---|---|---|---|')
+console.log('\n| View | Hour | Mean | Dark % | Blown % | Blue % | Warm % | Seam | Flicker | Outline | Lost % |\n|---|---|---|---|---|---|---|---|---|---|---|')
 for (const view of views) for (const time of times) {
   const some = rows.filter(r => r.view === view && r.time === time)
   if (!some.length) continue
@@ -180,7 +201,7 @@ for (const view of views) for (const time of times) {
     const top = own.reduce((a,b) => b[key] > a[key] ? b : a)
     return `${mean(own.map(r => r[key])).toFixed(2)} (${top[key].toFixed(1)} ${top.city})`
   }
-  console.log(`| ${view} | ${time} | ${['mean','dark','blown','blue','warm','seam','flicker'].map(cell).join(' | ')} |`)
+  console.log(`| ${view} | ${time} | ${['mean','dark','blown','blue','warm','seam','flicker','apart','lost'].map(cell).join(' | ')} |`)
 }
 const compared = rows.filter(r => r.diff != null)
 if (compared.length) {

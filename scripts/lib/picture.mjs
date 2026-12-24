@@ -52,6 +52,33 @@ export function seam(data,width,from,to) {
   return {jump:most,row:at}
 }
 
+// How far the player stands off from what is behind them. figure holds one
+// byte a pixel, nonzero where the player is drawn. At every pixel of their
+// outline the luminance just inside is set against the luminance just
+// outside, each the mean over a few pixels round it. Returns the mean of
+// that difference along the outline (0 to 255) and the share of the outline
+// that is all but lost, under 8, in percent. Null when no outline is seen.
+export function silhouette(data,figure,width,reach = 3) {
+  const height = figure.length/width
+  let sum = 0, lost = 0, n = 0
+  for (let y = 1; y < height-1; y++) for (let x = 1; x < width-1; x++) {
+    const i = y*width+x
+    if (!figure[i] || figure[i-1] && figure[i+1] && figure[i-width] && figure[i+width]) continue
+    const side = [0,0], count = [0,0]
+    for (let v = Math.max(0,y-reach); v <= Math.min(height-1,y+reach); v++)
+      for (let u = Math.max(0,x-reach); u <= Math.min(width-1,x+reach); u++) {
+        const k = v*width+u, own = figure[k] ? 1 : 0
+        side[own] += luma(data[3*k],data[3*k+1],data[3*k+2])
+        count[own]++
+      }
+    const apart = Math.abs(side[1]/count[1]-side[0]/count[0])
+    sum += apart
+    if (apart < 8) lost++
+    n++
+  }
+  return n ? {apart:sum/n,lost:100*lost/n} : null
+}
+
 // How much a still scene shimmers while the view turns slowly. Each frame is
 // one byte of luminance a pixel and lies `shift` pixels to the side of the
 // one before; laid over each other, a steady picture leaves nothing. The

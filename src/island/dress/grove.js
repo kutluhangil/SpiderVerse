@@ -43,7 +43,7 @@ function elevations() {
 // colours holding study, hue and light); capacity of each layer.
 export function grove(ctx,find,{near = 600,far = 7000} = {}) {
   const models = studies(grow,true,true)
-  const palette = {bend,flutter,map:sprays(true),grain:barkPrint(),partCanopy:sightline(ctx)}
+  const palette = {bend,flutter,map:sprays(true),grain:barkPrint(),partCanopy:sightline()}
   const fill = nearby(ctx,models,palette,near,transition(NEAR))
   // The far layer: one painted elevation sheet for all sixteen studies.
   const tile = ctx.low ? 64 : 96, h = border/tile, N = models.length

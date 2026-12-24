@@ -155,6 +155,7 @@ vec3 flourishes(vec3 col,vec2 p,float grain){
 /* survey */
 /* street */
 /* breath */
+/* apart */
 // The creases of the city: the foot of a wall, under a ledge, between
 // parked cars. They are not greyed but drawn in, toward the ink of the
 // print, and what shines of itself is left alone.
@@ -166,6 +167,7 @@ void main(){
   vec2 p=point;
   float z=meters(p);
   vec3 col=scan(p,z);
+  if(actorMask>.01)readGround(p);
   vec4 form=vec4(0.,0.,1.,0.);
 #ifdef SURVEY
   if(surveying&&z<5200.){
@@ -291,6 +293,8 @@ void main(){
     float figure=actorMask*hold*.986;
     float orange=smoothstep(.02,.33,work.r-work.g);
     float pen=1.-smoothstep(.16,.6,light);
+    // On dark ground that would lose them in it.
+    pen*=1.-min(1.,cue.x)*darkGround();
     work*=1.-figure*pen*(1.-orange*.69)*vec3(.26,.3,.32);
     work+=figure*orange*vec3(.064,.012,.0);
   }
@@ -298,6 +302,7 @@ void main(){
   work=citySign(work,p,z,glint,form.xyz);
 #endif
   work=edgeActor(work,p,z);
+  work=setApart(work,p,z);
   work=impressionInk(work,p,q,dots,grain);
   if(extra.x>.001)work=flourishes(work,p,grain);
   col=mix(col,work,paint);

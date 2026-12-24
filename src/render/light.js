@@ -7,6 +7,7 @@ import {lightShader,skyShader} from './hour.js'
 import {nightShader} from './night.js'
 import {paper} from './paper.js'
 import {frameBlock} from './frame.js'
+import {partCode} from './part.js'
 import vert from './wash.vert?raw'
 import frag from './wash.frag?raw'
 
@@ -24,24 +25,51 @@ export function paintStudio(ctx) {
     lights.push({p:new T.Vector3(x,y,z),radius,c,intensity,rank:0})
     ctx.glow(x,y,z,Math.max(6.1,radius*1.78),color,intensity*.57)
   }
+  // The lamps of a streamed city light the player and no wall: thousands of
+  // pools together would lift the night street pale (island/look/lights.js).
+  const posts=[],near=[]
+  const figure={lightCount:{value:0},lantern:{value:array()},flare:{value:array()}}
+  // What the player's own material reads in place of the city's six lights.
+  ctx.figureLight=figure
+  ctx.lamp=(x,y,z,radius,color,intensity=1)=>{
+    posts.push({p:new T.Vector3(x,y,z),radius,c:new T.Color(color).convertLinearToSRGB(),intensity,rank:0,post:true})
+  }
   // Only the six nearest lights reach the shader. Keep them in order as the
   // list is read, instead of sorting every light in the city each frame.
   const nearest=[]
-  ctx.tick((t,dt,camera,p)=>{
-    nearest.length=0
-    for(const s of lights){
+  function pick(list,p){
+    for(const s of list){
       const rank=s.rank=s.p.distanceToSquared(p)/(s.radius+.2)
       if(nearest.length===6&&rank>=nearest[5].rank)continue
       let i=Math.min(nearest.length,5)
       while(i>0&&nearest[i-1].rank>rank){nearest[i]=nearest[i-1];i--}
       nearest[i]=s
     }
-    const n=u.lightCount.value=nearest.length
+  }
+  function send(to,gain=()=>1){
+    const n=to.lightCount.value=nearest.length
     for(let i=0;i<n;i++){
-      const {c,intensity,p,radius}=nearest[i]
-      u.lantern.value[i].set(p.x,p.y,p.z,1/(radius*radius))
-      u.flare.value[i].set(c.r,c.g,c.b,intensity)
+      const s=nearest[i],{c,p,radius}=s
+      to.lantern.value[i].set(p.x,p.y,p.z,1/(radius*radius))
+      to.flare.value[i].set(c.r,c.g,c.b,s.intensity*gain(s))
     }
+  }
+  const from=new T.Vector3(Infinity,0,0)
+  let known=0
+  ctx.tick((t,dt,camera,p)=>{
+    nearest.length=0
+    pick(lights,p)
+    send(u)
+    // The lamps within a street's width, looked up again every few metres.
+    if(posts.length!==known||from.distanceToSquared(p)>36){
+      from.copy(p)
+      known=posts.length
+      near.length=0
+      for(const s of posts)if(s.p.distanceToSquared(p)<(s.radius+6)**2)near.push(s)
+    }
+    pick(near,p)
+    const dusk=(u.dusk?.value??0)*(u.cue?.value.y??1)
+    send(figure,s=>s.post?dusk:1)
   })
   // The values every surface shares go to the graphics card once a frame
   // in one block. A capture build can keep the plain uniforms (?plain) to
@@ -50,14 +78,16 @@ export function paintStudio(ctx) {
     new URLSearchParams(location.search).has('plain')
   const block=ctx.frame=plain?null:frameBlock(ctx)
   if(ctx.look)ctx.look.shared=block?block.units?2:1:0
-  const surface=frag.replace('/* light */',lightShader+skyShader).replace('/* clouds */',coverCode).replace('/* night */',nightShader).replace('/* shadows */',shadowCode)
+  const surface=frag.replace('/* light */',lightShader+skyShader).replace('/* clouds */',coverCode).replace('/* night */',nightShader).replace('/* shadows */',shadowCode).replace('/* part */',partCode)
   const fragmentShader=surface.replace('/* aerial */',aerial)
   ctx.material=({side=T.DoubleSide,map,transparent=false,depthWrite=!transparent,aerial:override,
-    alphaTest=.42,opacity=1,bendDecl='',bend='',finish='',dynamic=false,print=!dynamic,uniforms={},name=''}={})=>{
+    alphaTest=.42,opacity=1,bendDecl='',bend='',finish='',dynamic=false,print=!dynamic,parts=false,uniforms={},name=''}={})=>{
     const defines={FACETS:1}
     if (dynamic)defines.IN_MOTION=1
     // Moving things and street furniture print no screen (wash.frag).
     if (!print)defines.NO_PRINT=1
+    // Posts, signs and ironwork thin out in front of the player (part.js).
+    if(parts)defines.PARTS=1
     if(map){
       defines.CARD=1
       if(transparent)defines.CARD_TRANSPARENT=1
@@ -137,16 +167,26 @@ export function contacts(ctx){
     mesh.renderOrder=-1
     if(spots.length)ctx.scene.add(mesh)
     spots.length=0
-    const prints=new T.InstancedMesh(feetGeo,cast,3)
+    const prints=new T.InstancedMesh(feetGeo,cast,4)
     prints.name='Foot contacts'
-    const pressure=new T.InstancedBufferAttribute(new Float32Array(3),1)
+    const pressure=new T.InstancedBufferAttribute(new Float32Array(4),1)
     feetGeo.setAttribute('weight',pressure)
     prints.frustumCulled=false
     ctx.scene.add(prints)
+    // A landing presses a wide shade into the ground, as deep as the fall
+    // was long, and it lifts again within half a second.
+    let blow=0,last=0
     return actor=>{
+      const t=ctx.u.time.value,dt=Math.max(0,t-last)
+      last=t
+      blow*=Math.exp(-dt*4.2)
       prints.visible=!!actor && actor.root.visible && (actor.action==null || ['land','ground'].includes(actor.action.mode))
       if(!prints.visible)return
-      const pos=actor.root.position,angle=actor.root.rotation.y
+      const {position:pos,rotation:{y:angle}}=actor.root,act=actor.action
+      if(act?.mode==='land')blow=Math.max(blow,T.MathUtils.smoothstep(act.impact,4,30)*Math.exp(-4.2*(act.age??0)))
+      const wide=1.15+.75*(1-blow)
+      set(prints,3,pos.x,pos.y,pos.z,wide,wide,0)
+      pressure.setX(3,.62*blow*(ctx.look?.gain.footing??0))
       set(prints,0,pos.x,pos.y,pos.z,.6,.42,angle)
       pressure.setX(0,.37)
       for(let i=0;i<2;i++){

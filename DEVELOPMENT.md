@@ -215,6 +215,11 @@ Ayrıntı ve ölçümler planın her fazının "Sonuç" paragrafında ve `docs/a
   - `src/render/breath.js`: şehrin kendi sisi, tozu ve yağmur grisi; bitiriş geçişinde derinlikten hesaplanır. Şehir değerleri `src/cities/looks.js` içindeki `breath`.
   - Şimşek `src/world/weather.js` içinde: `flash`, `bolt`, `bearing`; `calm` açıkken yavaş parıltı.
   - Kazançlar: `clouds`, `breath`.
+- **Faz 37, oyuncunun ışığı ve kamera önü:**
+  - `src/render/apart.js`: oyuncunun çevresini 8×8 haritaya okur; bitiriş geçişi kenar ışığını, kalın mürekkebi ve tabela rengini buradan alır.
+  - `src/render/part.js`: kamera ile oyuncu arasındakini noktalara dağıtır. Bir malzeme `parts:true` ile katılır; sokak eşyasında ortak ad `trim` yerine `posts`. Pikseli silebilen yüzey daha pahalıdır, yalnız gerekene verilir.
+  - `ctx.lamp(...)` (`src/render/light.js`): oyuncuyu aydınlatan sokak ve vitrin ışığı kaydı.
+  - Kazançlar: `apart`, `signlight`, `footing`, `cloth`, `part`. `npm run looks` tablosunda "Outline" ve "Lost %" oyuncunun çevresinden ne kadar ayrıldığını verir.
 
 ## 5. Repo Hijyeni ve Hariç Tutulan Ham Veriler
 

@@ -1,7 +1,7 @@
 // The numbers looks.mjs puts on a picture.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { measure, difference, seam, flicker } from '../scripts/lib/picture.mjs'
+import { measure, difference, seam, flicker, silhouette } from '../scripts/lib/picture.mjs'
 import { spots } from '../scripts/lib/spots.mjs'
 import { cities } from '../src/map.js'
 
@@ -43,4 +43,15 @@ test('a steady picture that slides does not flicker; one that blinks does', () =
 
 test('every city has a street to stand in', () => {
   for (const {name} of cities) assert.equal(spots[name]?.street.length,3,name)
+})
+
+test('a figure is measured against what stands round its outline', () => {
+  const width = 12, height = 12, inside = (x,y) => x > 3 && x < 8 && y > 3 && y < 8
+  const figure = Uint8Array.from({length:width*height},(_,i) => +inside(i%width,Math.floor(i/width)))
+  const scene = (own,behind) => join(...Array.from(figure,f => paint(1,Array(3).fill(f ? own : behind))))
+  const clear = silhouette(scene(160,40),figure,width)
+  assert.ok(Math.abs(clear.apart-120) < 1e-6)
+  assert.equal(clear.lost,0)
+  assert.equal(silhouette(scene(44,40),figure,width).lost,100)
+  assert.equal(silhouette(scene(1,2),new Uint8Array(width*height),width),null)
 })

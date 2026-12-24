@@ -356,7 +356,7 @@ export function trees(ctx) {
   const crown = finishCrown(ctx,leaves,loose,{
     name:'Plane trees • last leaves',map,bend:'pigment *= 1.6;'+flutter,alphaTest:.29,finish
   })
-  const partCanopy = sightline(ctx)
+  const partCanopy = sightline()
   partCanopy(wood,crown)
   pack(wood,false)
   pack(crown,true)

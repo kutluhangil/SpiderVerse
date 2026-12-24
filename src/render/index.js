@@ -7,6 +7,7 @@ import {film} from './finish.js'
 import {radiance} from './radiance.js'
 import {air} from './air.js'
 import {look} from './look.js'
+import {parting} from './part.js'
 import {createQuality} from '../quality.js'
 import {perf} from '../perf.js'
 import {inPortions} from './portions.js'
@@ -51,6 +52,7 @@ export function makeStage(renderer,{sky,art={},low=false,portions=false,pads=fal
     disc:(x,y,z,r,h,who)=>ctx.solid(x,y,z,r*2,h,r*2,{r,tag:'prop',grip:false,roof:false,camera:who!=='player',player:who!=='camera'})
   }
   const style=look(ctx)
+  parting(ctx)
   let fresh=true
   const shadow=makeShadows(ctx)
   radiance(ctx)

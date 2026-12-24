@@ -12,6 +12,7 @@ import {edgeActor} from '../player/edge.js'
 import {depthCode,surveyCode,surveyor} from './survey.js'
 import {streetCode} from './street.js'
 import {breathCode} from './breath.js'
+import {apartCode,surroundings} from './apart.js'
 import {skyShader} from './hour.js'
 
 const quad=/* glsl */`
@@ -85,16 +86,18 @@ export function film(ctx){
   // The light tier reads no shapes from its picture.
   const survey=low||!half?null:surveyor(lens,quad)
   const climbing=wallShade()
+  const around=surroundings(ctx,hdr,quad)
   const surface=frag.replace('/* actor */',()=>edgeActor).replace('/* water */',()=>wet).replace('/* sign */',()=>sign)
     .replace('/* tone */',()=>toneShader)
     .replace('/* gesture */',()=>gestureLayer.pigment)
     .replace('/* contact */',()=>contactInk)
     .replace('/* depth */',()=>depthCode).replace('/* survey */',()=>survey?'#define SURVEY 1\nuniform bool surveying;'+surveyCode:'')
     .replace('/* breath */',()=>breathCode)
+    .replace('/* apart */',()=>apartCode)
     .replace('/* street */',()=>survey?'#ifdef SOAKED\n'+skyShader+streetCode+'\n#endif':'')
   const output=new T.ShaderMaterial({vertexShader:quad,fragmentShader:surface,depthTest:false,depthWrite:false,
     defines:low?{SHORT_TRACE:1}:{},
-    uniforms:{...lens,...gestureLayer.uniforms,...climbing.uniforms,film:value(hdr.texture),stepSize:value(new T.Vector2()),
+    uniforms:{...lens,...gestureLayer.uniforms,...climbing.uniforms,...around.uniforms,film:value(hdr.texture),stepSize:value(new T.Vector2()),
       rain:ctx.rain,rainy:value(false),surveying:value(!!survey),survey:value(survey?.texture??null),bounces:value(0),
       shafts:value(rays.texture),reflected:value(rays.textures[1]),shaftPx:value(new T.Vector2()),
       aura1:value(pyramid[1].texture),aura2:value(pyramid[2].texture),aura3:value(pyramid[3].texture),aura4:value(pyramid[5].texture)}})
@@ -148,7 +151,7 @@ export function film(ctx){
       r.compile(plane,frame,scene)
     }
     r.setRenderTarget(into)
-    for(const material of [scatter,blit,gestureLayer.exposure,...survey?.materials??[]]){
+    for(const material of [scatter,blit,around.material,gestureLayer.exposure,...survey?.materials??[]]){
       plane.material=material
       r.compile(plane,frame,scene)
     }
@@ -244,6 +247,7 @@ export function film(ctx){
       r.render(plane,frame)
     }
     if(output.uniforms.surveying.value&&u.paint.value>.001)survey.draw(r,plane,frame)
+    if(u.paint.value>.001)around.draw(actor,plane,frame)
     gestureLayer.draw(plane,frame)
     climbing.update(actor,camera)
     const rains=u.weather.value.x*u.glaze.value.y>=.01&&output.uniforms.surveying.value

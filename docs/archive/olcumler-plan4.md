@@ -264,3 +264,76 @@ Aynı sayfada `clouds` ve `breath` kazançları 0 ve 1 sırayla. "Tam gök" kame
 0,6 ms sınırı yalnız ekranın tamamı gök olduğunda aşılıyor.
 
 Kare hızı (2231×1394, `auto full`): Tokyo, Manhattan ve İstanbul 60 FPS, 1% low 59,5.
+
+
+## Faz 37, 2026-12-24
+
+### Oyuncu ile çevresi
+
+Oyuncunun dış çizgisi boyunca, içerideki ve dışarıdaki parlaklığın farkı (0–255) ve bu farkın kaybolduğu çizgi payı. 13 şehrin ortalaması; Faz 29 → Faz 36 → Faz 37. Ölçü `scripts/lib/picture.mjs` içindeki `silhouette`, `npm run looks` tablosunda "Outline" ve "Lost %".
+
+| Kamera | Gece, fark | Gece, kayıp % | Altın, fark | Öğle, fark |
+| :--- | :--- | :--- | :--- | :--- |
+| summit | 16,5 → 21,5 → 47,3 | 30,6 → 22,0 → 7,0 | 35,6 → 35,7 → 35,1 | 46,4 → 53,7 → 50,6 |
+| fall | 27,5 → 25,0 → 65,3 | 20,3 → 23,1 → 2,7 | 34,4 → 32,8 → 46,5 | 43,0 → 45,7 → 52,3 |
+| swing | 22,2 → 22,2 → 62,5 | 26,8 → 26,7 → 4,2 | 38,7 → 38,0 → 53,4 | 49,9 → 49,1 → 56,8 |
+| street | 24,4 → 30,1 → 42,2 | 26,4 → 17,2 → 9,2 | 30,1 → 31,3 → 39,0 | 31,9 → 37,1 → 40,3 |
+| close | 25,0 → 27,2 → 48,0 | 27,3 → 21,3 → 7,9 | 28,7 → 29,8 → 41,4 | 29,5 → 35,2 → 42,3 |
+| water | 23,7 → 23,6 → 69,9 | 24,4 → 23,5 → 1,3 | 36,6 → 36,6 → 45,2 | 31,4 → 34,4 → 40,4 |
+| hepsi | 23,2 → 25,0 → 55,5 | 26,0 → 22,3 → 5,5 | 33,9 → 34,0 → 43,4 | 38,9 → 42,7 → 47,3 |
+
+Gece ortalaması 2,4 kat. Kare kare bakıldığında 76 gece karesinin 56'sı iki katı geçiyor: summit 12/13, fall 10/13, swing 12/13, street 6/13, close 6/13, water 10/11. Üç karede fark Faz 29'un altında: Chicago street (0,83), Chicago close (0,93), Sunset City street (0,93). Zirvede altın ve öğle kareleri de Faz 36'nın biraz gerisinde; kaybolan pay altında 10,8 → 13,3, öğlen 6,6 → 8,3.
+
+### Görüntü ortalamaları
+
+13 şehir, açık hava, Faz 36 → Faz 37.
+
+| Kamera | Saat | Parlaklık | Karanlık | Patlamış | Saf mavi | Sıcak | Dikiş | Titreme |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| summit | öğle | 116,8 → 116,8 | 0,52 → 0,54 | 0,00 → 0,00 | 0,00 → 0,00 | 3,66 → 3,65 | 6,98 → 6,98 | 5,33 → 5,38 |
+| summit | altın | 99,66 → 99,71 | 0,43 → 0,42 | 0,00 → 0,00 | 0,00 → 0,00 | 28,81 → 28,80 | 6,50 → 6,50 | 4,80 → 4,98 |
+| summit | gece | 56,39 → 56,90 | 1,39 → 1,06 | 0,00 → 0,00 | 0,01 → 0,08 | 3,05 → 3,09 | 6,73 → 6,73 | 3,78 → 4,76 |
+| fall | öğle | 99,39 → 99,40 | 0,33 → 0,32 | 0,00 → 0,00 | 0,00 → 0,00 | 4,48 → 4,48 | – | – |
+| fall | altın | 69,57 → 69,64 | 0,79 → 0,77 | 0,00 → 0,00 | 0,01 → 0,01 | 5,19 → 5,18 | – | – |
+| fall | gece | 41,30 → 41,49 | 10,93 → 10,81 | 0,00 → 0,00 | 0,00 → 0,01 | 2,79 → 2,80 | – | – |
+| swing | öğle | 106,0 → 106,0 | 0,65 → 0,64 | 0,00 → 0,00 | 0,00 → 0,00 | 2,95 → 2,95 | – | – |
+| swing | altın | 71,10 → 71,21 | 3,64 → 3,57 | 0,00 → 0,00 | 0,14 → 0,14 | 7,01 → 7,00 | – | – |
+| swing | gece | 42,17 → 42,45 | 14,36 → 14,12 | 0,00 → 0,00 | 0,00 → 0,02 | 2,28 → 2,30 | – | – |
+| street | öğle | 75,68 → 75,86 | 5,59 → 5,54 | 0,00 → 0,00 | 0,00 → 0,00 | 5,16 → 5,18 | – | 5,06 → 5,57 |
+| street | altın | 68,46 → 68,80 | 5,11 → 4,98 | 0,00 → 0,00 | 0,00 → 0,00 | 9,25 → 9,26 | – | 4,63 → 5,33 |
+| street | gece | 61,98 → 62,78 | 4,50 → 4,04 | 0,00 → 0,00 | 0,01 → 0,04 | 7,48 → 7,54 | – | 4,11 → 5,06 |
+| close | öğle | 70,51 → 70,92 | 7,46 → 7,28 | 0,00 → 0,00 | 0,00 → 0,00 | 3,89 → 3,92 | – | – |
+| close | altın | 66,43 → 67,30 | 7,05 → 6,64 | 0,00 → 0,00 | 0,01 → 0,01 | 8,49 → 8,49 | – | – |
+| close | gece | 59,93 → 62,55 | 8,14 → 6,60 | 0,00 → 0,00 | 0,15 → 0,34 | 7,52 → 7,60 | – | – |
+| water | öğle | 87,21 → 87,45 | 0,75 → 0,68 | 0,00 → 0,00 | 0,00 → 0,00 | 2,32 → 2,34 | – | – |
+| water | altın | 90,53 → 90,78 | 0,81 → 0,76 | 0,00 → 0,00 | 0,00 → 0,00 | 17,84 → 17,84 | – | – |
+| water | gece | 39,88 → 40,58 | 26,93 → 26,55 | 0,00 → 0,00 | 0,03 → 0,07 | 1,46 → 1,51 | – | – |
+
+Titreme sütunundaki artış şehirden gelmiyor. Ölçüm kamerayı oyuncunun çevresinde döndürür ve kareleri arka plana göre hizalar; ekranda yerinde duran oyuncunun çizgisi bu hizada kayar ve parlak çizgi daha büyük fark verir. Aynı dönüş, sokak, `apart` ve `signlight` 0 → 1:
+
+| Şehir | Saat | Şehrin kendisi | Oyuncu, arka plana göre | Oyuncu, kendi yerinde |
+| :--- | :--- | :--- | :--- | :--- |
+| Tokyo | gece | 3,48 → 3,50 | 5,68 → 7,63 | 7,81 → 8,06 |
+| Manhattan | gece | 4,32 → 4,33 | 6,30 → 7,19 | 10,02 → 10,73 |
+| Londra | gece | 3,15 → 3,14 | 5,20 → 7,49 | 6,42 → 6,60 |
+| Tokyo | altın | 4,01 → 4,03 | 5,80 → 7,40 | 8,24 → 8,51 |
+
+Kamera ve dünya dururken art arda kareler arasındaki fark tam sıfır.
+
+### GPU maliyeti
+
+1920×1080, teras görüntüsü, eski ve yeni build. Ölçüm sırasında makinede başka işler vardı; mutlak süreler iki katına kadar oynadı, fark sütunu kullanılabilir.
+
+| Şehir | Saat | Önce ms | Sonra ms | Fark |
+| :--- | :--- | :--- | :--- | :--- |
+| Tokyo | öğle | 14,15 | 13,93 | -0,21 |
+| Tokyo | gece | 7,08 | 7,14 | +0,07 |
+| Manhattan | öğle | 14,23 | 14,99 | +0,76 |
+| Manhattan | öğle, 14 tur | 6,86 | 6,78 | -0,08 |
+| Manhattan | gece | 6,70 | 6,72 | +0,02 |
+| Paris | öğle | 7,95 | 8,22 | +0,28 |
+| Paris | gece | 14,05 | 13,78 | -0,27 |
+
+İlk sürümde fark +0,12 ile +1,03 ms arasındaydı. Seyrelme bütün sokak kaplamasının malzemesindeydi; yalnız direk, tabela ve tente kendi malzemesine alınınca ve kontur araması dört örnekte elenince bu değerlere indi.
+
+Kare hızı aynı yoğun makinede eski ve yeni build sırayla, ikişer tur, Tokyo, Manhattan ve İstanbul: eski ortalama 55,0, yeni 55,9 FPS. Boş makinede yeniden ölçülmedi.

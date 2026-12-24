@@ -14,6 +14,7 @@ import {depthCode,surveyCode,surveyor} from './survey.js'
 import {streetCode} from './street.js'
 import {breathCode} from './breath.js'
 import {apartCode,surroundings} from './apart.js'
+import {brushwork} from './brush.js'
 import {skyShader} from './hour.js'
 
 const quad=/* glsl */`
@@ -86,6 +87,7 @@ export function film(ctx){
   const gestureLayer=gesture(ctx,hdr,quad)
   // The light tier reads no shapes from its picture.
   const survey=low||!half?null:surveyor(lens,quad)
+  const brush=half?brushwork(hdr.texture,quad):null
   const climbing=wallShade()
   const around=surroundings(ctx,hdr,quad)
   const surface=frag.replace('/* actor */',()=>edgeActor).replace('/* water */',()=>wet).replace('/* sign */',()=>sign)
@@ -101,6 +103,7 @@ export function film(ctx){
     defines:low?{SHORT_TRACE:1}:{},
     uniforms:{...lens,...gestureLayer.uniforms,...climbing.uniforms,...around.uniforms,film:value(hdr.texture),stepSize:value(new T.Vector2()),
       rain:ctx.rain,rainy:value(false),surveying:value(!!survey),survey:value(survey?.texture??null),bounces:value(0),
+      brushing:value(0),enlarged:value(1),painted:value(brush?.texture??null),
       shafts:value(rays.texture),reflected:value(rays.textures[1]),shaftPx:value(new T.Vector2()),
       aura1:value(pyramid[1].texture),aura2:value(pyramid[2].texture),aura3:value(pyramid[3].texture),aura4:value(pyramid[5].texture)}})
   // The same picture over a soaked street (render/street.js): a program of
@@ -220,6 +223,7 @@ export function film(ctx){
     width=w;height=h
     gestureLayer.resize(w,h)
     survey?.resize(w,h)
+    brush?.resize(w,h)
     hdr.setSize(w,h)
     pyramid.forEach((a,i)=>{a.setSize(Math.max(1,w>>(i+1)),Math.max(1,h>>(i+1)))})
     const scale=shaft
@@ -250,6 +254,8 @@ export function film(ctx){
     }
     if(output.uniforms.surveying.value&&u.paint.value>.001)survey.draw(r,plane,frame)
     if(u.paint.value>.001)around.draw(actor,plane,frame)
+    const strokes=output.uniforms.brushing.value=brush?u.brush.value*u.paint.value:0
+    if(strokes>.001)brush.draw(r,plane,frame)
     gestureLayer.draw(plane,frame)
     climbing.update(actor,camera)
     const rains=u.weather.value.x*u.glaze.value.y>=.01&&output.uniforms.surveying.value
@@ -259,5 +265,12 @@ export function film(ctx){
     r.setRenderTarget(null)
     r.render(plane,frame)
   }
-  return {expose,resize,tune}
+  // A photo is drawn larger than the screen's picture (ctx.still): its dots
+  // and its grain keep the size they have on the screen. The brush, which
+  // only a photo takes up, gives its memory back afterwards.
+  function enlarge(by){
+    output.uniforms.enlarged.value=by
+    if(by===1)brush?.drop()
+  }
+  return {expose,resize,tune,enlarge}
 }

@@ -58,7 +58,7 @@ The swinging is physics, not canned animation. The line is a real constraint, mo
 | **Swing physics** | Rope constraint, wall runs, wall kicks, vaults, dives and zip to point. Tricks (flips, twists, barrel rolls) are picked from your speed and height. |
 | **Style combo** | Swings, wall runs, vaults, dives, tricks and long flights chain into a score. The multiplier climbs every two moves, up to ×10. Half a second on the ground banks it. The best chain per city is kept. |
 | **Sketch pages** | Twenty per city along the race route, each under a thin column of light. Found pages stay found in this browser. |
-| **Photo mode** | <kbd>G</kbd> saves the current frame in a comic-panel border with the city's name and the date. <kbd>H</kbd> hides the HUD. |
+| **Photo mode** | <kbd>G</kbd> redraws the frame at up to twice its size and full quality, and saves it in a comic-panel border with the city's name and the date. In the settings its finish can be printed or painted. <kbd>H</kbd> hides the HUD. |
 | **Comic look** | Ink outlines, halftone, crosshatching, misprint offset, speed lines, impact panels, and animation on twos for the hero. |
 | **City styles** | Each city has its own preset over the shared look, its own tree palette and its own facade and roof rules. Paris gets zinc mansards and no fire escapes. |
 | **Sound words** | THWIP! on a fast catch, THUD! and WHAM! on hard landings, WHOOSH! on a dive. Never more than one a second. |

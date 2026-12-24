@@ -29,14 +29,15 @@ const {smoothstep,clamp}=MathUtils
 //   part    what stands in front of the player thins to dots (render/part.js)
 //   cord    the rope as a stroke of paint and its splash (game/fiber.js)   scuff  dust, ink rings, prints (player/scuff.js)
 //   tails   lines of light behind far traffic (world/street/light.js)   motif  the rush in the city's own material, chains
+//   brush   the scenery in strokes of a wide brush (render/brush.js): photos only
 //   crease  ink gathered where surfaces meet (render/survey.js)   lean  a pen that swells and thins
 // The tone groups and the layered air are off at every level: they lift
 // the shade into a pale violet and veil the far city, and the evening
 // loses its dark canyons and its contrast. look.set() can still raise them.
 export const levels=[
-  {screen:0,hatch:0,ink:.6,plates:.7,ghost:0,group:0,rim:.6,glass:1,rooms:1,layers:0,glow:0,flourish:0,curve:1,windows:1,streets:1,uplight:0,skyglow:1,roofs:1,yards:1,blanks:1,depth:0,crease:0,lean:0,mirror:1,wet:1,tide:1,clouds:1,breath:1,apart:1,signlight:1,footing:1,cloth:1,part:1,cord:1,scuff:1,tails:1,motif:1},
-  {screen:.8,hatch:.8,ink:1,plates:1,ghost:.7,group:0,rim:1,glass:1,rooms:1,layers:0,glow:.7,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1,clouds:1,breath:1,apart:1,signlight:1,footing:1,cloth:1,part:1,cord:1,scuff:1,tails:1,motif:1},
-  {screen:1,hatch:1,ink:1,plates:1,ghost:1,group:0,rim:1,glass:1,rooms:1,layers:0,glow:1,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1,clouds:1,breath:1,apart:1,signlight:1,footing:1,cloth:1,part:1,cord:1,scuff:1,tails:1,motif:1}
+  {screen:0,hatch:0,ink:.6,plates:.7,ghost:0,group:0,rim:.6,glass:1,rooms:1,layers:0,glow:0,flourish:0,curve:1,windows:1,streets:1,uplight:0,skyglow:1,roofs:1,yards:1,blanks:1,depth:0,crease:0,lean:0,mirror:1,wet:1,tide:1,clouds:1,breath:1,apart:1,signlight:1,footing:1,cloth:1,part:1,cord:1,scuff:1,tails:1,motif:1,brush:0},
+  {screen:.8,hatch:.8,ink:1,plates:1,ghost:.7,group:0,rim:1,glass:1,rooms:1,layers:0,glow:.7,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1,clouds:1,breath:1,apart:1,signlight:1,footing:1,cloth:1,part:1,cord:1,scuff:1,tails:1,motif:1,brush:0},
+  {screen:1,hatch:1,ink:1,plates:1,ghost:1,group:0,rim:1,glass:1,rooms:1,layers:0,glow:1,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1,clouds:1,breath:1,apart:1,signlight:1,footing:1,cloth:1,part:1,cord:1,scuff:1,tails:1,motif:1,brush:0}
 ]
 // Distance between dots as a fraction of the picture height, measured
 // through the game's own lens. A wider view or the rush of a dive does
@@ -77,6 +78,7 @@ export function look(ctx){
   // What moves: the gains of the rope's paint, of what the feet leave, of the
   // traffic's lines of light, and of the rush in the city's own material.
   const kinetic=u.kinetic={value:new Vector4()}
+  const brush=u.brush={value:0}
   // The sky: the gains of the clouds and of the city's own air, then where
   // lightning stands and how bright (world/weather.js).
   const heaven=u.heaven={value:new Vector4()}
@@ -231,6 +233,7 @@ export function look(ctx){
     grade.value.set(g('group')*paint,g('rim')*paint,g('glass')*paint,g('layers')*paint)
     press.value.set(g('ink'),g('plates'),g('ghost'),g('glow'))
     extra.value.set(calm?0:gain.flourish*paint,count,0,0)
+    brush.value=g('brush')
     kinetic.value.set(g('cord')*paint,g('scuff'),g('tails')*paint,g('motif')*paint)
     develop.value.set(g('curve')*paint,1-Math.max(u.day?.value??0,u.dusk?.value??0),0,0)
     lamps.value[0].set(g('windows'),g('streets'),g('uplight'),g('skyglow')).multiplyScalar(paint)

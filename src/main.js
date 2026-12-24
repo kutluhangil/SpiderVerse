@@ -258,6 +258,7 @@ function realtime(ctx,game,wardrobe){
     cycleShadows(){display.cycle('shadows');shown();sync()},
     cycleScale(){display.cycle('scale');shown();sync()},
     cycleStyle(){display.cycle('style');shown();sync()},
+    cyclePhoto(){display.cycle('photo');sync()},
     toggleSound(){sound.toggle();sync()},
     toggleMusic(){sound.toggleMusic();sync()},
     assist,
@@ -505,7 +506,7 @@ function realtime(ctx,game,wardrobe){
     // Under the title page the game waits without its pause menu.
     ui.sync({...state,paused:state.paused&&!title,sound:sound.on,music:sound.music,assist:assist.on,haptics:pulse.on,comfort:comfort.calm,fov:comfort.fov,dots:comfort.dots,distance:viewDistance({low}).name,time:ctx.clock.name,weather:ctx.weather.choice,
       boundary:game.motor.action.boundary,quality:quality.mode,fps:fps.on,board:board.available,
-      cap:display.cap,shadows:display.shadows,scale:display.scale,style:display.style,ghost:shade.on,lang})
+      cap:display.cap,shadows:display.shadows,scale:display.scale,style:display.style,photo:display.photo,ghost:shade.on,lang})
     sound.update(game.listen())
     pending=0;lastStep=prev=performance.now()
     refresh=true
@@ -615,12 +616,6 @@ function realtime(ctx,game,wardrobe){
     ui.sync({sound:sound.on,music:sound.music,boundary:game.motor.action.boundary})
     const drawing=perf.now()
     game.render(n*beat,ui.hide)
-    if(snap){
-      snap=false
-      photo(ctx.canvas,getCity(mapName)?.label??mapName)
-      quest.photo(ctx.canvas,ctx.camera)
-      ui.rumble?.(.15,.3,40)
-    }
     playing.show(!state.paused&&!ui.hide)
     frame.render=perf.now()-drawing
     if(n){
@@ -629,6 +624,18 @@ function realtime(ctx,game,wardrobe){
       pace.frame(span,frame.step+frame.render,now)
       fps.frame(span)
       report?.played(span,performance.now()-called)
+    }
+    if(snap){
+      snap=false
+      ctx.still(()=>game.render(0,ui.hide),()=>{
+        photo(ctx.canvas,getCity(mapName)?.label??mapName)
+        quest.photo(ctx.canvas,ctx.camera)
+      },display.photo==='painted')
+      ui.rumble?.(.15,.3,40)
+      // The large picture took longer than a frame: the game goes on from
+      // here, and the governor does not take it for a slow device.
+      pace.reset()
+      sync()
     }
   }
   requestAnimationFrame(paint)
@@ -643,6 +650,7 @@ function realtime(ctx,game,wardrobe){
       choice('Display','FPS limit','cycleCap',()=>display.cap),
       choice('Display','FPS counter','toggleFps',()=>fps.on?'on':'off'),
       choice('Display','City style','cycleStyle',()=>display.style),
+      choice('Display','Photo finish','cyclePhoto',()=>display.photo),
       choice('Display','View distance','cycleDistance',()=>viewDistance({low}).name),
       choice('Display','Comic dots','cycleDots',()=>comfort.dots),
       choice('Game','Time of day','cycleTime',()=>ctx.clock.name),

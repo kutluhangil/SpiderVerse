@@ -145,7 +145,7 @@ test('the credit ends the card: who made it, and the game\'s source beside it',(
 
 test('Advanced swaps the row for the detailed display settings, and the card does not grow',()=>{
   const row = deep => SETTINGS.filter(s=>offered(s,'keys',everything)&&inRow(s,deep)).map(s=>s.name)
-  assert.deepEqual(row(true),['More','Shadows','Scale','Limit','Style'])
+  assert.deepEqual(row(true),['More','Shadows','Scale','Limit','Style','Photo'])
   assert(row(true).length<row(false).length)
   const pick = name => SETTINGS.find(s=>s.do === name)
   assert.equal(pick('advanced').show({deep:false}).value,'Graphics')
@@ -153,6 +153,7 @@ test('Advanced swaps the row for the detailed display settings, and the card doe
   assert.deepEqual(['auto','high','low','off'].map(shadows=>pick('cycleShadows').show({shadows}).value),['Auto','High','Low','Off'])
   assert.deepEqual(['auto','100','85','70','50'].map(scale=>pick('cycleScale').show({scale}).value),['Auto','100%','85%','70%','50%'])
   assert.deepEqual(['auto','30','60'].map(cap=>pick('cycleCap').show({cap}).value),['Auto','30','60'])
+  assert.deepEqual(['printed','painted'].map(photo=>pick('cyclePhoto').show({photo}).value),['Printed','Painted'])
   assert.match(setting(pick('cycleScale'),{scale:'70'}),/aria-label="Resolution: 70%"/)
   // The card starts on the usual row; behind Advanced, the usual ones hide.
   const hidden = (card, name) => new RegExp('data-do="'+name+'"[^>]* hidden>').test(card)

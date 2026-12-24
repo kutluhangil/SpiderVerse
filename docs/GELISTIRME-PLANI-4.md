@@ -2,7 +2,7 @@
 
 > Tarih: 2026-12-23. Önceki planlar: `GELISTIRME-PLANI.md` (Faz 0–7), `GELISTIRME-PLANI-2.md` (Faz 8–16), `GELISTIRME-PLANI-3.md` (Faz 17–28). Bu plan Faz 29'dan başlar.
 >
-> **Durum: Paket A (Faz 29–32) ve Faz 33–38 tamam, 2026-12-24.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
+> **Durum: Paket A (Faz 29–32) ve Faz 33–39 tamam, 2026-12-24.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
 >
 > Bu belge Claude Code'un faz faz uygulaması için yazıldı. Her faz tek başına teslim edilebilir; bir faz bitmeden sonrakine geçilmez. Bu planda her faz sonunda commit ve push yapılır (Kutluhan'ın 2026-12-23 izni); build ve testler geçtiğinde ev sunucusuna deploy sormadan yapılabilir.
 
@@ -472,6 +472,13 @@ Kabul ölçütleri: GPU farkı 1080p'de +0,1 ile +0,5 ms arası (sınır 1,2). 1
 4. Fotoğraf modunda çözünürlük 2 katına çıkar ve bütün efektler en yüksek kalitede tek kare çizilir.
 
 **Risk:** Orta. Fazın sonucu "hayır" olabilir; bu bir başarısızlık değildir.
+
+**Sonuç (2026-12-24):** Filtre yazıldı ve kapıdan geçemedi. 1920×1080'de üç şehirde kareye 3,1–3,3 ms ekliyor; sınır 2,5 ms idi. Görüntü de aynı yönü gösteriyor: sokakta ağaçlar ve arabalar güzel boyanıyor, ama tepeden bakışta pencereler ve uzak mahalleler eriyor, tabelalar okunmuyor. Bu yüzden oyunda hiçbir kademeye girmedi.
+
+- **Fotoğrafta seçmeli kaldı.** Ayarlarda "Fotoğraf dokusu" var: Baskı (varsayılan) ya da Boya. Boya seçiliyken şehir fırça darbeleriyle, oyuncu ve ip olduğu gibi kaydedilir.
+- **Fotoğraf iki kat büyük.** G tuşu kareyi her kenarda iki katına kadar, en yüksek kalitede yeniden çizer; 1600×900 pencereden 3200×1800 resim çıkıyor. Üst sınır masaüstünde 4K kadar piksel, telefonda 3,2 milyon piksel. Oyun ilk fotoğrafta yaklaşık 0,4 saniye durur, süre ve kalite ayarı bundan etkilenmez.
+- Oyun karesi değişmedi: maliyet farkı −0,06 ile +0,02 ms, dört şehirde en büyük kare farkı %0,09.
+- Kutluhan'ın bakması için dört şehir ve üç saatin yan yana kareleri `out/looks/faz39-boya/` içinde (repo dışında). Boya hiç beğenilmezse `brush.js` ve ayarı silmek yeterli.
 
 ---
 

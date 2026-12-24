@@ -10,7 +10,7 @@ const memory = (start = {}) => { const m = new Map(Object.entries(start)); retur
 test('each setting starts on Auto, cycles through its choices and is kept',()=>{
   const store = memory()
   const d = displaySettings(store)
-  assert.deepEqual([d.cap,d.shadows,d.scale,d.style],['auto','auto','auto','on'])
+  assert.deepEqual([d.cap,d.shadows,d.scale,d.style,d.photo],['auto','auto','auto','on','printed'])
   assert.equal(d.fps,0)
   assert.equal(d.held,null)
   assert.equal(d.cycle('cap'),'30')

@@ -1,5 +1,5 @@
 // The display settings past Graphics, kept in this browser: a frame-rate
-// limit, the shadows, the render scale and the cities' own styles. The
+// limit, the shadows, the render scale, the cities' own styles and the finish of a photo. The
 // first choice of each is the game's own, and is not stored.
 //   cap      Auto draws at the display's own rate; 30 and 60 draw at most that
 //            many frames a second. A browser draws no faster than its display,
@@ -11,12 +11,15 @@
 //            size holds it there, never under the legible floor (quality.js).
 //   style    On draws each world city in its own technique and paper
 //            (cities/looks.js); Classic draws all in the plain print.
-const KEYS = {cap:'swing-fps-cap', shadows:'swing-shadows', scale:'swing-scale', style:'swing-city-style'}
+//   photo    Printed keeps a photo in the game's own picture; Painted lays its
+//            scenery down in strokes of a wide brush (render/brush.js).
+const KEYS = {cap:'swing-fps-cap', shadows:'swing-shadows', scale:'swing-scale', style:'swing-city-style', photo:'swing-photo'}
 export const CHOICES = {
   cap:['auto','30','60'],
   shadows:['auto','high','low','off'],
   scale:['auto','100','85','70','50'],
-  style:['on','classic']
+  style:['on','classic'],
+  photo:['printed','painted']
 }
 
 export function displaySettings(storage = () => localStorage) {
@@ -34,6 +37,7 @@ export function displaySettings(storage = () => localStorage) {
     get shadows() { return chosen.shadows },
     get scale() { return chosen.scale },
     get style() { return chosen.style },
+    get photo() { return chosen.photo },
     // Frames a second at most, or 0 for none.
     get fps() { return chosen.cap === 'auto' ? 0 : Number(chosen.cap) },
     // The render scale held, or null where the governor moves it.

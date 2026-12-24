@@ -45,6 +45,8 @@ export const SETTINGS = [
   {do:'cycleCap', name:'Limit', label:'FPS limit', deep:true, choice:true, show:s=>({value:title(s.cap||'auto'), icon:'gauge'})},
   // Each world city's own technique and paper, or the plain print (Classic).
   {do:'cycleStyle', name:'Style', label:'City style', deep:true, choice:true, show:s=>({value:title(s.style||'on'), icon:'brush'})},
+  // How a photo is finished: as the game is printed, or painted (display.js).
+  {do:'cyclePhoto', name:'Photo', label:'Photo finish', deep:true, choice:true, show:s=>({value:title(s.photo||'printed'), icon:'brush'})},
   // A frame-rate readout under the corner map (fps.js).
   {do:'toggleFps', name:'FPS', label:'FPS counter', show:onOff('fps','gauge','gauge')},
   // The city's record run flown beside the race (game/ghost).

@@ -390,3 +390,40 @@ Sert iniş, hız çizgisi, yakalama yıldızı ve kombo işareti aynı karede, g
 | Hong Kong | 6,63 | 6,88 | 6,91 |
 
 Kare hızı: Manhattan, İstanbul ve Tokyo, eski ve yeni build sırayla ikişer tur, 2231×1394 ve 4× MSAA. Hepsinde 60 FPS, %1 düşük 59,5.
+
+## Faz 39, 2026-12-24
+
+### Boya filtresinin kendi maliyeti
+
+1920×1080, sokak görüntüsü, açık hava, `brush` kazancı 0 ve 1. Kapı 2,5 ms idi.
+
+| Şehir | Saat | Kapalı ms | Açık ms | Fark |
+| :--- | :--- | :--- | :--- | :--- |
+| Tokyo | gece | 7,81 | 11,13 | +3,32 |
+| Paris | öğle | 8,11 | 11,24 | +3,13 |
+| İstanbul | altın | 7,06 | 10,22 | +3,16 |
+
+### Oyun karesi, eski ve yeni build
+
+1920×1080, teras görüntüsü, altı tur; filtre oyunda kapalı.
+
+| Şehir | Saat | Önce ms | Sonra ms | Fark |
+| :--- | :--- | :--- | :--- | :--- |
+| Manhattan | altın | 5,63 | 5,64 | +0,02 |
+| Manhattan | gece | 5,65 | 5,59 | -0,06 |
+| İstanbul | altın | 5,58 | 5,55 | -0,04 |
+| İstanbul | gece | 5,61 | 5,59 | -0,01 |
+| Tokyo | altın | 5,80 | 5,78 | -0,02 |
+| Tokyo | gece | 6,42 | 6,37 | -0,05 |
+
+Görüntü: Manhattan, İstanbul, Londra ve Paris, altın saat ve gece, summit ve street. Faz 38'e göre en büyük kare farkı %0,089 (Manhattan, street, gece). Kare hızı ayrıca ölçülmedi, çünkü oyunun çizdiği iş değişmedi.
+
+### Fotoğraf
+
+| Pencere | Oyun karesi | Kaydedilen resim (çerçeveyle) | İlk fotoğrafta en uzun kare |
+| :--- | :--- | :--- | :--- |
+| 1600×900, baskı | 1600×900 | 3326×1964 | 400 ms |
+| 1600×900, boya | 1600×900 | 3326×1964 | 433 ms |
+| 390×844 telefon taklidi, boya | 713×1543 | 1302×2744 | 450 ms |
+
+Telefon satırı bu bilgisayarda taklit edildi; gerçek telefonda denenmedi.

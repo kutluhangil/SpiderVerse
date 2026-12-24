@@ -1,7 +1,15 @@
-// Photo mode: G takes the frame just drawn, sets it in a comic-panel border
-// with the city's name and the day, and saves it as a PNG. The canvas is
-// read in the same task it was drawn in, so its buffer is still whole.
+// Photo mode: G draws the frame again at up to twice its size, at the best
+// the device has (ctx.still in render/index.js), sets it in a comic-panel
+// border with the city's name and the day, and saves it as a PNG. The canvas
+// is read in the same task it was drawn in, so its buffer is still whole.
 const INK = '#1b1030', PAPER = '#fff3dc', RED = '#e2384d'
+
+// How many times larger than w by h a photo is drawn on each side: twice,
+// unless its buffers would take more memory than is safe to ask for or be
+// wider than the card allows. Never smaller than the picture on the screen.
+const most = {high:3840*2160, low:3.2e6}
+export const enlarged = (w,h,{low=false,side=4096}={}) =>
+  Math.max(1,Math.min(2,Math.sqrt(most[low ? 'low' : 'high']/(w*h)),side/Math.max(w,h)))
 
 export function photo(canvas, city) {
   const w = canvas.width, h = canvas.height

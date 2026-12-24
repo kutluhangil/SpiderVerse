@@ -217,11 +217,15 @@ Ayrıntı ve ölçümler planın her fazının "Sonuç" paragrafında ve `docs/a
   - Kazançlar: `clouds`, `breath`.
 - **Faz 37, oyuncunun ışığı ve kamera önü:**
   - `src/render/apart.js`: oyuncunun çevresini 8×8 haritaya okur; bitiriş geçişi kenar ışığını, kalın mürekkebi ve tabela rengini buradan alır.
-  - `src/render/accent.frag`: son geçişin vurguları (yakalama yıldızı, hız çizgisi, sert iniş, kombo). Hız çizgisinin malzemesi `CITY_SIGN` ile seçilir; kazancı `motif`.
-  - `src/player/scuff.js`: toz, mürekkep halkası ve duvar izleri; kazancı `scuff`. `src/game/fiber/sling.js`: sapanın iki ipi. İpin boya kalınlığı `cord`, uzak trafiğin ışık çizgisi `tails`. Dördü de `u.kinetic` içinde gelir ve motoru yalnız okur.
   - `src/render/part.js`: kamera ile oyuncu arasındakini noktalara dağıtır. Bir malzeme `parts:true` ile katılır; sokak eşyasında ortak ad `trim` yerine `posts`. Pikseli silebilen yüzey daha pahalıdır, yalnız gerekene verilir.
   - `ctx.lamp(...)` (`src/render/light.js`): oyuncuyu aydınlatan sokak ve vitrin ışığı kaydı.
   - Kazançlar: `apart`, `signlight`, `footing`, `cloth`, `part`. `npm run looks` tablosunda "Outline" ve "Lost %" oyuncunun çevresinden ne kadar ayrıldığını verir.
+- **Faz 38, hareketin çizgisi:**
+  - `src/render/accent.frag`: son geçişin vurguları (yakalama yıldızı, hız çizgisi, sert iniş, kombo). Hız çizgisinin malzemesi `CITY_SIGN` ile seçilir; kazancı `motif`.
+  - `src/player/scuff.js`: toz, mürekkep halkası ve duvar izleri; kazancı `scuff`. `src/game/fiber/sling.js`: sapanın iki ipi. İpin boya kalınlığı `cord`, uzak trafiğin ışık çizgisi `tails`. Dördü de `u.kinetic` içinde gelir ve motoru yalnız okur.
+- **Faz 39, fotoğraf:**
+  - `ctx.still(draw,take,brushed)` (`src/render/index.js`): kareyi bir kez, büyütülmüş ve en yüksek kalitede çizer, `take` resmi okur, sonra oyunun kendi karesini geri koyar. Boyut sınırı `src/photo.js` içindeki `enlarged`.
+  - `src/render/brush.js`: şehri fırça darbesiyle boyayan filtre (anizotropik Kuwahara). Kazancı `brush` bütün kademelerde 0; yalnız "Fotoğraf dokusu: Boya" seçiliyken fotoğrafta açılır. Capture build'de `look.set('brush',1)`.
 
 ## 5. Repo Hijyeni ve Hariç Tutulan Ham Veriler
 

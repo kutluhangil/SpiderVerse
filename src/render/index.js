@@ -8,7 +8,8 @@ import {radiance} from './radiance.js'
 import {air} from './air.js'
 import {look} from './look.js'
 import {parting} from './part.js'
-import {createQuality} from '../quality.js'
+import {createQuality,levels} from '../quality.js'
+import {enlarged} from '../photo.js'
 import {perf} from '../perf.js'
 import {inPortions} from './portions.js'
 
@@ -102,6 +103,40 @@ export function makeStage(renderer,{sky,art={},low=false,portions=false,pads=fal
     full=Math.max(full,w*h)
     share=Math.sqrt(w*h/full)
     style.fit(share)
+  }
+  // One picture larger and finer than the game can draw all the time, for a
+  // photo (photo.js): up to twice the size on each side, with everything the
+  // device has shaders for turned up whatever the level, and in strokes of a
+  // wide brush if asked (render/brush.js). draw() draws the frame, take()
+  // reads the canvas. The game's own picture is back on it before this returns.
+  ctx.still=(draw,take,brushed=false)=>{
+    const w=canvas.width,h=canvas.height
+    const by=enlarged(w,h,{low,side:renderer.capabilities.maxTextureSize})
+    const sized=(w,h)=>{
+      renderer.setSize(w,h,false)
+      print.resize(w,h)
+      fresh=true
+    }
+    try{
+      // A phone keeps its own sample count: the larger picture is all the
+      // memory it can spare.
+      const best=levels.find(level=>level.name==='press')
+      print.tune({...best,samples:low?quality.samples:best.samples})
+      u.solar_low.value=false
+      style.fit(1)
+      style.quality(2)
+      style.set('brush',brushed?1:0)
+      print.enlarge(by)
+      sized(Math.round(w*by),Math.round(h*by))
+      draw()
+      take()
+    }finally{
+      print.enlarge(1)
+      style.fit(share)
+      tune()
+      sized(w,h)
+      draw()
+    }
   }
   // Geometry and textures reach the GPU the first time they are drawn. A
   // district first seen at speed would upload megabytes in one frame, so

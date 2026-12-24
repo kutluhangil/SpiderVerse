@@ -277,6 +277,31 @@ async function pause(page){
   assert.equal(await page.evaluate(()=>qa.time),t,'Time advanced during pause')
 }
 
+// G saves one frame at twice the size of the screen's picture, in its border,
+// and leaves the canvas as it was, printed and painted alike.
+async function photos(page){
+  const canvas=()=>page.evaluate(()=>{const c=document.getElementById('scene');return [c.width,c.height]})
+  const {default:sharp}=await import('sharp')
+  for(const finish of ['printed','painted']){
+    const [w,h]=await canvas(),saved=page.waitForEvent('download')
+    await page.keyboard.press('g')
+    const file=join(shots,'photo-'+finish+'.png')
+    await (await saved).saveAs(file)
+    const {width,height}=await sharp(file).metadata()
+    assert(width>w*1.9&&height>h*1.9,`A ${finish} photo of ${width}x${height} from ${w}x${h}`)
+    const {channels}=await sharp(file).extract({left:w>>1,top:h>>1,width:w,height:h}).stats()
+    assert(channels.some(c=>c.stdev>20),'The '+finish+' photo is blank')
+    assert.deepEqual(await canvas(),[w,h])
+    await screen(page)
+    await pause(page)
+    await option(page,'advanced').click()
+    await option(page,'cyclePhoto').click()
+    await option(page,'advanced').click()
+    await option(page,'resume').click()
+  }
+  log('Printed and painted photos saved at twice the size')
+}
+
 async function diveAfterJump(page,startHeight,down,up){
   await page.waitForFunction(y=>qa.eye[1]>y+.9,startHeight)
   const [rise,t]=await page.evaluate(()=>[qa.eye[1],qa.time])
@@ -575,6 +600,7 @@ async function desktop(page,responses){
   assert.deepEqual(audio.filter(p=>!street(p)).sort(),assets.filter(p=>p.endsWith('.mp3')&&!street(p)).sort())
   assert(new Set(audio.filter(street)).size<=1,audio.join(' '))
   log('Both MP3s decoded and playing from the first key')
+  await photos(page)
   await pause(page)
   await page.waitForFunction(()=>!qa.voices.size)
   // One Sound switch for the city and the music, and the browser remembers it.

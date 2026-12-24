@@ -419,7 +419,7 @@ const LANES=`  vec2 grid=vLane.xy;
 // reads 'back' and 'express' without the centre line; shade gives up that
 // share of a map's higher sun (and its burning edge), as that map's own
 // ground does.
-export function sheetMaterial(ctx,{oneWay=false,aerial,shade=0}={}) {
+export function sheetMaterial(ctx,{oneWay=false,aerial,shade=0,lamps=null}={}) {
   if(!roadGlaze.includes(GRID)) throw new Error('The road finish changed')
   const giveUp=shade ? `lit-=${shade.toFixed(3)}*(direct+glints)*grip*paint;
   if(grade.y>.001)lit-=${shade.toFixed(3)}*grade.y*sunny*4.*shadow*(1.-shadow)*smoothstep(.02,.2,face)*(base*.55+.2)*vec3(1.35,.22,.06);\n` : ''
@@ -428,6 +428,7 @@ export function sheetMaterial(ctx,{oneWay=false,aerial,shade=0}={}) {
   m.fragmentShader='varying vec4 vLane;\n'+m.fragmentShader
   // The street lamps fall on it in pools (render/night.js).
   m.defines.ROADWAY=1
+  m.uniforms.lampMap={value:lamps}
   return m
 }
 

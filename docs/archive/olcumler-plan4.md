@@ -454,3 +454,25 @@ Otomatik kalite, 2231×1394, şehir başına 4 saniye, ekran 60 Hz. On iki şehi
 ### Konsol
 
 13 şehir, 1280×720 masaüstü ve 390×844 telefon taklidi, birkaç saniye oyun: hata yok, 400 ve üstü yanıt yok.
+
+## Kapanış, 2026-12-24
+
+### Gece sıcak ışık alanı (%)
+
+960×540, düzey 0, önceki derleme → yeni derleme. Şehirler üç grupta çekildi; sayılar grup ortalamasıdır.
+
+| Grup | summit | fall | swing |
+| :--- | :--- | :--- | :--- |
+| Manhattan, Sunset City, İstanbul, Tokyo | 4,15 → 4,66 | 4,32 → 5,98 | 2,52 → 2,92 |
+| Paris, Rotterdam, Amsterdam, Frankfurt | 2,96 → 3,33 | 2,20 → 3,12 | 1,64 → 1,88 |
+| Berlin, Chicago, Hong Kong, Dubai, Londra | 2,34 → 2,37 | 2,14 → 3,01 | 2,65 → 3,17 |
+
+Patlayan alan her karede %0,00. En büyük kare farkı İstanbul, fall: %3,01.
+
+### Maliyet
+
+1920×1080, gece, beş tur: İstanbul 7,62 → 7,71 ms, Tokyo 8,85 → 8,72 ms. Fark ölçüm oynaması kadar. Lamba haritası kare başına en çok bir iki parça yazar; tipik parça bilgisayarda 2 ms'nin, telefon boyundaki haritada 1 ms'nin altında (Node'da ölçüldü, telefonda ölçülmedi).
+
+### Gölge yönü
+
+İstanbul, sokağa yukarıdan bakış, 15.54'ten itibaren 3,4 saniyede bir kare. Ardışık iki karede değişen alanın en büyüğü %23,94'ten %12,55'e indi; gölgenin dönmediği karelerde trafik tek başına %12,05'e kadar değiştiriyor. Bir haritanın pişirilmesi en çok 1,6 ms, ortalama 0,8 ms.

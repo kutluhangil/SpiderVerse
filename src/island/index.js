@@ -38,7 +38,8 @@ import {merged} from './perf/merged.js'
 import {foremost,under} from './perf/order.js'
 import {islandLook} from './look/index.js'
 import {islandScatter} from './look/plan.js'
-import {islandLights} from './look/lights.js'
+import {islandLights,lenses} from './look/lights.js'
+import {lampMap} from './look/lampmap.js'
 import {lawnFinish,ROAD_SHADE} from './look/road.js'
 import {ROOF_BEND,ROOF_BEND_DECL,roofDecl,roofFinish} from './look/roofs.js'
 import {yardDecl,yardFinish} from './look/yards.js'
@@ -369,6 +370,7 @@ export async function island(ctx,progress,cityConfig = null) {
     m.fragmentShader = yardDecl+m.fragmentShader
     return m
   }
+  const posts = lampMap({low})
   const material = {
     walls:facade('Island walls',false),
     decks:roofs('Island roofs'),
@@ -383,7 +385,7 @@ export async function island(ctx,progress,cityConfig = null) {
     ground:lots('Island ground'),
     // The roadway: the city's road sheet, its one-way streets without a
     // centre line, in the shade the island's ground keeps.
-    road:Object.assign(sheetMaterial(ctx,{oneWay:true,aerial:air,shade:ROAD_SHADE}),surfaceOffset(ctx))
+    road:Object.assign(sheetMaterial(ctx,{oneWay:true,aerial:air,shade:ROAD_SHADE,lamps:posts.texture}),surfaceOffset(ctx))
   }
   // Extra tile layers (storefronts, signs, fine relief), each with its own material.
   const extra = facadeMaterials(ctx,{air,low,walls:material.walls,decks:material.decks,solid:material.solid})
@@ -995,6 +997,7 @@ export async function island(ctx,progress,cityConfig = null) {
     // the light one, their many lamps cost a phone too much (lanterns are
     // still drawn, glass lit).
     lit.show(tile.key,r.dress,r.shops,r.glows,low ? null : r.lanterns)
+    posts.show(tile.i,tile.j,lenses(r.dress))
     // The resting shade under the street floors (render/light.js), seen
     // as near as their fittings.
     if (r.contacts?.length && ctx.restingShade) {
@@ -1212,6 +1215,7 @@ export async function island(ctx,progress,cityConfig = null) {
     }
     discardParts(tile)
     if (whole) {
+      posts.drop(tile.i,tile.j)
       props.remove(tile.key)
       one.walls.remove(tile.key)
       one.roofs.remove(tile.key)
@@ -1574,6 +1578,7 @@ export async function island(ctx,progress,cityConfig = null) {
     const before = version
     advance(ARRIVE_MS)
     depart(2)
+    posts.settle(typeof __CAPTURE__ !== 'undefined' && __CAPTURE__ ? Infinity : undefined)
     for (const eye of fades) { eye.x = p.x; eye.y = p.z }
     props.update(p.x,p.z,SORT_MS)
     // A frame that showed a tile or bakes the light has done enough.

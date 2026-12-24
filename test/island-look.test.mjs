@@ -66,7 +66,17 @@ test('a lamp keeps its colour, and most are sodium', () => {
   assert.ok([WARM,COLD].includes(tint(3,4)))
 })
 
-test('the day lifts the shadows in steps and the evening gets its own back', () => {
+test('the shadows climb without a jump the eye can see', () => {
+  let last = castHeight(0)
+  for (let day = 0; day <= 1; day += .002) {
+    const height = castHeight(day)
+    assert.ok(height >= last && height-last <= .5,`${last} to ${height} at ${day}`)
+    last = height
+  }
+  assert.deepEqual([0,.8,.85,1].map(castHeight),[settings.shadowSun,50,50,62])
+})
+
+test('the day lifts the shadows and the evening gets its own back', () => {
   const ctx = {u:{sun:{value:sun()},day:{value:0}},tick(){},ticks:[]}
   islandLook(ctx)
   const evening = ctx.u.shadowSun.value.clone()

@@ -1,4 +1,4 @@
-// PS5 DualSense & Xbox Controller input with Marvel's Spider-Man (PS5) layout,
+// PS5 DualSense & Xbox Controller input: a swing on the right trigger,
 // analog movement/camera curves, and dual-motor haptic rumble.
 // Bits follow the W3C Standard Gamepad button indices.
 const A = 1 << 0       // PS5 Cross (×) / Xbox A — Jump, Wall Kick, Mid-Air Zip
@@ -11,7 +11,7 @@ const LT = 1 << 6      // PS5 L2 / Xbox LT — L2+R2 Zip to Point / Aim
 const RT = 1 << 7      // PS5 R2 / Xbox RT — Web Swing & Parkour Sprint
 const VIEW = 1 << 8    // PS5 Create/Share / Xbox View — Restart on summit
 const MENU = 1 << 9    // PS5 Options / Xbox Menu — Pause
-const LS = 1 << 10     // PS5 L3 / Xbox LS — Dive (Marvel's Spider-Man PS5)
+const LS = 1 << 10     // PS5 L3 / Xbox LS — Dive
 const RS = 1 << 11     // PS5 R3 / Xbox RS — Face next checkpoint
 const UP = 1 << 12, DOWN = 1 << 13, LEFT = 1 << 14, RIGHT = 1 << 15
 const TOUCHPAD = 1 << 17 // PS5 DualSense Touchpad click (when exposed by browser)
@@ -178,7 +178,7 @@ export function gamepad(on, state, held, ui, invoke) {
     const count = Math.min(g.buttons.length, 18)
     for (let i = 0; i < count; i++) {
       const b = g.buttons[i]
-      // Lower analog trigger threshold on L2/R2 (LT/RT) for snappy Spider-Man web response
+      // Lower analog trigger threshold on L2/R2 (LT/RT) so the web answers at once
       const threshold = i === 6 || i === 7 ? 0.22 : 0.3
       if (b?.pressed || b?.value > threshold) bits |= 1 << i
     }
@@ -223,7 +223,7 @@ export function gamepad(on, state, held, ui, invoke) {
     pad.x = left.x
     pad.y = -left.y
     pad.walk = left.mag > 0 && left.mag < 0.42 && !(bits & RT) && !(bits & LT)
-    // PS5 Marvel's Spider-Man: holding R2 (RT) sprints/parkours on ground and swings in air!
+    // Holding R2 (RT) sprints/parkours on ground and swings in air!
     // Holding L2 (LT) alone also allows sprinting for classic muscle memory.
     pad.run = !!(bits & RT) || !!(bits & LT)
 
@@ -232,7 +232,7 @@ export function gamepad(on, state, held, ui, invoke) {
     pad.dy = right.y * 1.85
     pad.zoom = (!!(bits & LB) - !!(bits & RB)) * 4
 
-    // PS5 Marvel's Spider-Man Web Zip / Point Launch:
+    // Web Zip / Point Launch:
     // L2 + R2 combo, or Triangle (Y), or Square (X) pulses a crisp mid-air jump/zip!
     const l2r2Combo = (down & LT) && (bits & RT)
     if (l2r2Combo || (down & Y) || (down & X)) {
@@ -249,7 +249,7 @@ export function gamepad(on, state, held, ui, invoke) {
     held.grip.set('pad', !!(bits & RT))
     // Cross (A) OR L2+R2 / Triangle (Y) / Square (X) zip pulse: Jump / Wall Kick / Web Zip / Point Launch
     held.jump.set('pad', !!(bits & A) || zipping)
-    // L3 (LS — exact PS5 Marvel's Spider-Man Dive!) OR Circle (B): Dive
+    // L3 (LS — Dive) OR Circle (B): Dive
     held.dive.set('pad', !!(bits & LS) || !!(bits & B))
   }
 

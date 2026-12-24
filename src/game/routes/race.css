@@ -297,12 +297,12 @@
   .ink-controls .race footer button {min-height:40px}
   .ink-controls .race button {min-height:32px}
   .ink-controls .race .list {min-height:40px}
-  /* The leaderboard: the total, the city tabs, the course line and the
-     rows close up, so the name and Change fit under them. */
+  /* The leaderboard: the course line gives way, and the total, the tabs and
+     the rows close up, so the name and Change fit under them. */
   .ink-controls .race section.board:not([hidden]) {gap:4px}
   .ink-controls .race .everyone {margin:0;font-size:15px}
   .ink-controls .race .tabs button {min-height:28px;height:28px;font-size:17px}
-  .ink-controls .race :is(.over,.count) {margin-top:0;font-size:14px}
+  .ink-controls .race .over {display:none}
   .ink-controls .race .list {min-height:22px}
   .ink-controls .race .list li {padding:3px 6px}
   .ink-controls .race .board>header {padding-bottom:4px;margin-bottom:0}

@@ -25,7 +25,7 @@ test('stickCurve enforces radial deadzone and smooth non-linear ramp', () => {
   assert.ok(mid.mag > 0 && mid.mag < 0.5, 'mid tilt stays gentle for analog walk/aim precision')
 })
 
-test('PS5 Marvel Spider-Man layout maps R2 swing/sprint, L3 dive, L2+R2 zip, R3 face, and dual-rumble', () => {
+test('The pad maps R2 swing/sprint, L3 dive, L2+R2 zip, R3 face, and dual-rumble', () => {
   const listeners = new Map()
   let rafCb = null
   const rumbleCalls = []
@@ -94,7 +94,7 @@ test('PS5 Marvel Spider-Man layout maps R2 swing/sprint, L3 dive, L2+R2 zip, R3 
   rafCb()
   assert.equal(heldState.jump, true)
 
-  // Hold L3 (index 10): PS5 Marvel's Spider-Man Dive
+  // Hold L3 (index 10): Dive
   buttons[6] = { pressed: false, value: 0 }
   buttons[7] = { pressed: false, value: 0 }
   buttons[10] = { pressed: true, value: 1 }

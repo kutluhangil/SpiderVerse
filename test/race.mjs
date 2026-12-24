@@ -23,17 +23,21 @@ import { live as playing } from '../worker/live.js'
 import { fullGame } from '../src/card.js'
 import { REACH } from '../src/game/input/cluster.js'
 import { every, spoken } from '../src/game/live.js'
+import { laneOf } from '../src/game/routes/lane.js'
+import { cities } from '../src/map.js'
+import { PHYSICS_VERSION } from '../src/game/motor.js'
 
-const {values:{only,shots:keep,help}}=parseArgs({options:{only:{type:'string'},shots:{type:'boolean'},help:{type:'boolean'}}})
+const {values:{only,shots:keep,gpu,help}}=parseArgs({options:{only:{type:'string'},shots:{type:'boolean'},gpu:{type:'boolean'},help:{type:'boolean'}}})
 if(help){
-  console.log(`Usage: node test/race.mjs [--only desktop,outage,local,touch,gamepad,quiet,courses] [--shots]
+  console.log(`Usage: node test/race.mjs [--only desktop,outage,local,touch,gamepad,quiet,courses] [--shots] [--gpu]
 Checks the start, a missed checkpoint, leaving the course, the results card, the run sent at the finish, names,
 a course made, tried, published and raced (courses),
 the record of each attempt (strayed, restarted, finished, hidden and back),
 the leaderboard, a board out of reach and back, play without a database, touch
 layouts, a gamepad and the count of who is playing.
 --shots saves a screenshot at each step to out/shots/race/, to look over by eye; each takes
-a while on a software renderer, so a plain run saves one only of a failure. Set CHROME to override Chromium.`)
+a while on a software renderer, so a plain run saves one only of a failure.
+--gpu draws on this Mac's own card instead, several times faster. Set CHROME to override Chromium.`)
   process.exit(0)
 }
 const root=fileURLToPath(new URL('../out/capture',import.meta.url))
@@ -45,7 +49,8 @@ const executablePath=process.env.CHROME||(existsSync(cache)&&readdirSync(cache)
   .filter(n=>n.startsWith('chromium_headless_shell-')).sort().reverse()
   .map(n=>join(cache,n,'chrome-headless-shell-linux64/chrome-headless-shell')).find(existsSync))||undefined
 const browser=await chromium.launch({executablePath,
-  args:['--use-angle=swiftshader','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--enable-webgl']})
+  args:gpu?['--use-angle=metal','--enable-webgl','--ignore-gpu-blocklist']:
+    ['--use-angle=swiftshader','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--enable-webgl']})
 const began=performance.now()
 const log=(...items)=>console.log(((performance.now()-began)/1000).toFixed(1)+'s',...items)
 const types={'.html':'text/html','.js':'application/javascript','.css':'text/css',
@@ -235,6 +240,9 @@ async function visit({env={},touch=false,size=[960,540],init,storage={},subscrib
   return {page,context,calls,asks,away,errors,attempted,sentAttempts,hide,frames,peek,warp,rest,through,leave,fly,run,shot,hud,shows,card,inView,marks,apart,done}
 }
 
+// The boards of the movement the game races on now.
+const lane=laneOf(PHYSICS_VERSION),allTime='all'+lane
+
 // The visit under test, to explain a failure.
 let current
 const posts=(calls,path)=>calls.filter(c=>c.method==='POST'&&c.path===path)
@@ -244,7 +252,7 @@ const posts=(calls,path)=>calls.filter(c=>c.method==='POST'&&c.path===path)
 // recount.
 async function raced(db,sql,n,roamed=1){
   sql.exec(`WITH RECURSIVE k(i) AS (SELECT 0 UNION ALL SELECT i+1 FROM k WHERE i<${n+roamed-1})
-    INSERT INTO play_sessions SELECT 's'||i,'p'||i,'2026-12-12',0,0,'touch',1,0,60000,0,0,0,0,0,0,
+    INSERT INTO play_sessions SELECT 's'||i,'p'||i,date('now'),0,0,'touch',1,0,60000,0,0,0,0,0,0,
       CASE WHEN i<${n} THEN 1 ELSE 0 END,0,0,0,0,0,0,0,0,0,'rook','dusk','white' FROM k`)
   assert.deepEqual(await recount(db),{racers:n,players:n+roamed})
 }
@@ -256,12 +264,12 @@ async function desktop(){
   const now=Math.floor(Date.now()/1000),today=new Date().toISOString().slice(0,10)
   const seed=(board,id,name,time,at=now)=>sql.prepare(`INSERT INTO race_times (route,board,player_id,name,time_cs,splits,input_type,run,set_at,changed_at)
       VALUES (?,?,?,?,?,'[]','keyboard','seed',?,?)`).run(version,board,id,name,time,at,at)
-  for(const board of [today,'all'])['Wren',1200,'Kite',7000,'Finch',12000].forEach((v,i,a)=>{
+  for(const board of [today+lane,allTime])['Wren',1200,'Kite',7000,'Finch',12000].forEach((v,i,a)=>{
     if(i%2)return
     seed(board,'seed-'+i,v,a[i+1])
   })
   const earlier=now-3*86400
-  seed('all','seed-swift','Swift',900,earlier)
+  seed(allTime,'seed-swift','Swift',900,earlier)
   const dated=at=>new Date(at*1000).toLocaleDateString('en',{day:'numeric',month:'short',timeZone:'UTC'})
   const game=await visit({env:{PLAY:db}})
   const {page,calls,peek,warp,rest,through,leave,run,shot,hud,shows,card,frames,marks,attempted,sentAttempts,inView}=game
@@ -405,7 +413,7 @@ async function desktop(){
   assert.deepEqual(kept().filter(r=>r.end_reason==='finish').map(r=>[r.rings,r.time_cs,r.since_ring_cs]),
     [[rings.length,sent[0].body.splits.at(-1),0]])
   const mine=sql.prepare("SELECT * FROM race_times WHERE name=? ORDER BY board").all(suggested)
-  assert.deepEqual(mine.map(r=>r.board),[today,'all'])
+  assert.deepEqual(mine.map(r=>r.board),[today+lane,allTime])
   assert.notEqual(mine[0].player_id,sent[0].body.id)
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('swing-racer')).name),suggested)
   // Five rows of the board around the run, the player's own lit. Nothing
@@ -582,7 +590,7 @@ async function desktop(){
   assert(await page.evaluate(()=>{const a=document.querySelector('article.race');return a.scrollHeight<=a.clientHeight+1}),
     'The results card scrolls at 960x540')
   assert.equal(stored().length,3)
-  assert.equal(sql.prepare("SELECT time_cs FROM race_times WHERE name='Rook Two' AND board='all'").get().time_cs,
+  assert.equal(sql.prepare("SELECT time_cs FROM race_times WHERE name='Rook Two' AND board=?").get(allTime).time_cs,
     stored()[1].body.splits.at(-1))
   // Escape is Free roam: the card closes, the clock clears, and the player
   // stays at the finish with no run armed.
@@ -1101,7 +1109,9 @@ async function gamepad(){
     assert.equal(await say(),'Playing Rook')
     assert.equal(JSON.parse(await page.evaluate(()=>localStorage.getItem('swing-character'))).person,undefined)
   }
-  await press(DOWN)
+  // The people stand in more than one row: down through them, then the outfits.
+  const onPerson=()=>page.evaluate(()=>!!document.activeElement?.dataset.person)
+  for(let i=0;i<4&&await onPerson();i++)await press(DOWN)
   assert.equal(await focused(),'dusk','Down from Rook should reach the outfit on the left')
   await press(RIGHT)
   assert.equal(await focused(),'tide')
@@ -1132,6 +1142,7 @@ async function gamepad(){
   assert.equal(await page.locator('.outfit-say').textContent(),'Rope color: Mint')
   assert.equal((await stored()).rope,'mint')
   for(let i=0;i<4;i++)await press(UP)
+  for(let i=0;i<4&&await onPerson();i++)await press(UP)
   assert.equal(await focused(),'back','Up from the people should reach Back')
   await press(B)
   await page.waitForFunction(()=>document.querySelector('article.panel').hidden&&document.querySelector('dialog').open)
@@ -1489,9 +1500,13 @@ const steady=page=>page.evaluate(()=>new Promise(done=>{
   }
   requestAnimationFrame(step)
 }))
-// The list's script, held back a while the first time it is asked for.
+// The list's script, held back until the list has been open without it for
+// a few frames, however slow the frames are.
 const slow=page=>page.route(/\/assets\/pick-[^/]+\.js$/,async route=>{
-  await new Promise(r=>setTimeout(r,1500))
+  await page.waitForFunction(()=>{
+    const open=!!document.querySelector('.ink-city .courses:not([hidden])')
+    return open&&(globalThis.openFrames=(globalThis.openFrames??0)+1)>3
+  })
   return route.fallback()
 })
 
@@ -1522,7 +1537,7 @@ async function courses(){
   const list=page.locator('.ink-city .courses')
   // Each city's own course, this one marked, then the way to make one.
   assert.deepEqual(await list.locator('[data-city]').evaluateAll(l=>l.map(b=>[b.querySelector('.name').textContent,b.getAttribute('aria-checked')])),
-    [['Manhattan','false'],['Sunset City','true']])
+    cities.map(c=>[c.label,String(c.name==='sunset')]))
   await list.getByText('None yet').waitFor()
   await shot('courses-desktop-list')
   await page.keyboard.press('Escape')
@@ -1596,7 +1611,7 @@ async function courses(){
   // On the list with its maker's time first on its board, in one go.
   assert.deepEqual(sql.prepare('SELECT id,name,author_name,finishers,deleted FROM community_courses').all().map(r=>({...r})),
     [{id,name:'Summit Hop',author_name:'Rook',finishers:1,deleted:0}])
-  assert.deepEqual(sql.prepare("SELECT name FROM race_times WHERE route=? AND board='all'").all('c-'+id).map(r=>r.name),['Rook'])
+  assert.deepEqual(sql.prepare("SELECT name FROM race_times WHERE route=? AND board=?").all('c-'+id,allTime).map(r=>r.name),['Rook'])
   // The bench is cleared for the next course.
   assert.equal(await page.evaluate(()=>localStorage.getItem('swing-course-bench-sunset')),null)
   // Play course: out of the maker, racing the published course.
@@ -1650,7 +1665,7 @@ async function courses(){
   await page.locator('.ink-city .toggle').click()
   await page.locator('.ink-city .courses .act').first().click()
   await page.locator('.ink-maker').waitFor()
-  assert.equal(await page.locator('.ink-maker .count').textContent(),'Set the start')
+  await page.waitForFunction(()=>document.querySelector('.ink-maker .count').textContent==='Set the start')
   // Enter with nothing to try places, as E does: round the player's own
   // middle, where they are. The next waits until they have flown on.
   // The middle is a metre up the figure, along its lean as it hovers.
@@ -1728,7 +1743,7 @@ try{
   if(current){
     console.error('Page errors:',current.errors)
     console.error('Requests:',current.calls.map(c=>c.method+' '+c.path+' '+c.status).join(', '))
-    await current.page.screenshot({path:join(shots,'failure.png')}).catch(()=>{})
+    await current.page.screenshot({path:join(shots,`failure-${only??'all'}.png`)}).catch(()=>{})
   }
   process.exitCode=1
 }finally{

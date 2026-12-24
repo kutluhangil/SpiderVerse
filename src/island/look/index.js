@@ -35,10 +35,17 @@ const height = v => Math.asin(Math.min(1,Math.abs(v.y)/v.length()))*180/Math.PI
 // (along) puts the walls edge-on to the shadow map and leaves them dark.
 export const settings = {sun:null,shadowSun:42,along:false,bearing:8}
 
-// The day lifts them in two steps: the morning and the afternoon, then noon
-// (day: world/time.js, 0 at the golden hour, 1 at noon). In steps, since
-// each change bakes every map again.
-export const castHeight = day => day > .93 ? 62 : day > .5 ? 50 : settings.shadowSun
+// The day lifts them (day: world/time.js, 0 at the golden hour, about .8 in
+// the morning and the afternoon, 1 at noon). Each change bakes every map
+// again, so they climb by half a degree at a time: the edge of a house's
+// shade moves less than a metre, and the eye never sees it jump.
+const CLIMB = [[.2,settings.shadowSun],[.8,50],[.85,50],[1,62]], STEP = .5
+export function castHeight(day) {
+  if (day <= CLIMB[0][0]) return settings.shadowSun
+  const k = Math.max(1,CLIMB.findIndex(([at]) => day <= at))
+  const [a,low] = CLIMB[k-1], [b,high] = CLIMB[k]
+  return Math.round((low+(high-low)*Math.min(1,(day-a)/(b-a)))/STEP)*STEP
+}
 
 export function islandLook(ctx,{sun = settings.sun,shadowSun = settings.shadowSun,along = settings.along,
   bearing = settings.bearing,bounds = null} = {}) {

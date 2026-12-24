@@ -65,7 +65,7 @@ The swinging is physics, not canned animation. The line is a real constraint, mo
 | **Music that follows you** | A synthesised score with a layer that rises with height and speed, and drums that come in with your flow. |
 | **City sounds** | A ferry horn and gulls in Istanbul, a crossing chime in Tokyo, a tower bell in London, an accordion in Paris. All synthesised live in Web Audio. |
 | **Races and courses** | A timed race in every city, a leaderboard, and a course maker to build and share your own. |
-| **Gamepad** | DualSense and Xbox with analog curves and dual rumble, laid out like Marvel's Spider-Man on PS5. |
+| **Gamepad** | DualSense and Xbox with analog curves and dual rumble: R2 swings, L2 + R2 zips to a point, L3 dives. |
 | **Comfort settings** | A Comfort switch steadies the speed-driven field of view and turns off speed lines, bursts and sound words. Field of view: Narrow, Normal or Wide. |
 | **Graphics and FPS** | Graphics: Auto (adapts to the device as you play), Ultra (everything drawn, for a strong desktop card), High, Medium or Low. An FPS counter can be switched on under the corner map. Both are on the title page and in the pause menu. |
 | **Touch** | Plays on phones and tablets, with an optional camera assist. |

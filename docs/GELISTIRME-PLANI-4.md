@@ -2,7 +2,7 @@
 
 > Tarih: 2026-12-23. Önceki planlar: `GELISTIRME-PLANI.md` (Faz 0–7), `GELISTIRME-PLANI-2.md` (Faz 8–16), `GELISTIRME-PLANI-3.md` (Faz 17–28). Bu plan Faz 29'dan başlar.
 >
-> **Durum: Faz 29–40 tamam, 2026-12-24; yalnız gerçek cihaz turu ve Kutluhan'ın onayını bekleyen Plan 3 işleri açık.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
+> **Durum: Faz 29–40 ve kapanış düzeltmeleri tamam, 2026-12-24; yalnız gerçek cihaz turu ve Kutluhan'ın onayını bekleyen Plan 3 işleri açık.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
 >
 > Bu belge Claude Code'un faz faz uygulaması için yazıldı. Her faz tek başına teslim edilebilir; bir faz bitmeden sonrakine geçilmez. Bu planda her faz sonunda commit ve push yapılır (Kutluhan'ın 2026-12-23 izni); build ve testler geçtiğinde ev sunucusuna deploy sormadan yapılabilir.
 
@@ -228,7 +228,7 @@ Plan 3'ün 3. bölümündeki kuralların tamamı geçerlidir. Bu plana özel ekl
 **Sonuç (2026-12-23):** Kodda; Kutluhan görüp yayımlanmasını istedi.
 - Ufuk dikişi öğlen 57,86'dan 6,93'e, gece 30,05'ten 6,69'a indi; dörtte bir hedefi ortalamada tuttu. Altın saatte 11,46'dan 6,26'ya indi, dörtte bire ulaşmadı; bu saatte dikiş zaten küçüktü.
 - En yüksek değer Amsterdam'da (17,4). Kamera orada alçak olduğu için ölçülen şey şehrin kendi silüeti.
-- Gölge yönü eklendi: akşam 42°, sabah ve ikindi 50°, öğle 62°. Pişirme 4 ms sınırının altında. Yön basamakla değişir; geçiş anında gölgeler bir karede yer değiştirir.
+- Gölge yönü eklendi: akşam 42°, sabah ve ikindi 50°, öğle 62°. Pişirme 4 ms sınırının altında. Yön önce üç basamakla değişiyordu ve geçişte gölgeler bir karede yer değiştiriyordu; kapanışta yarım derecelik adımlara bölündü (Faz 40'ın sonundaki bölüm).
 
 ---
 
@@ -283,7 +283,7 @@ Plan 3'ün 3. bölümündeki kuralların tamamı geçerlidir. Bu plana özel ekl
 **Risk:** Yüksek. Çok ışık geceyi soldurabilir. Her adım ayrı kazançla açılır ve ayrı ölçülür.
 
 **Sonuç (2026-12-23):** Kodda; plandan üç yerde ayrıldı.
-- **Sokak ışıması ve lambalar** doku yerine shader içinde hesaplanıyor (`src/render/night.js`). Yeni bellek 0 MB. Işık havuzları yol üstünde düzensiz bir ızgarada duruyor; gerçek lamba direklerinin tam altında değiller. Yakındaki 6 lamba sınırı bu yüzden kaldırılmadı.
+- **Sokak ışıması ve lambalar** doku yerine shader içinde hesaplanıyor (`src/render/night.js`). Yeni bellek 0 MB. Işık havuzları yol üstünde düzensiz bir ızgarada duruyor; gerçek lamba direklerinin tam altında değillerdi; kapanışta düzeltildi (Faz 40'ın sonundaki bölüm). Yakındaki 6 lamba sınırı bu yüzden kaldırılmadı.
 - **Simge yapılar:** her şehirde yüksek ve ince en çok altı yapı alttan aydınlanıyor (`src/island/look/beacons.js`). Köprüler ve geniş yapılar dışarıda, çünkü çemberleri çevredeki sokağı da aydınlatıyordu.
 - **Trafik ışık çizgileri yapılmadı.** Faz 38'deki hareket efektleriyle birlikte ele alınmalı.
 
@@ -503,6 +503,15 @@ Kabul ölçütleri: GPU farkı 1080p'de +0,1 ile +0,5 ms arası (sınır 1,2). 1
 - **Görseller:** README'nin altı görüntüsü `scripts/media.mjs` ile yeniden çekildi. Başlık sayfasındaki sekiz portre ve dönen şeritler yeni malzemeyle yenilendi.
 - **Konsol:** 13 şehir, masaüstü ve telefon taklidi: hata yok. Her sayfada çıkan tek uyarı (`Permissions-Policy` içindeki tanınmayan `pointer-lock`) kaldırıldı.
 - **Hız:** Geliştirme bilgisayarında 13 şehirde 59,8–60 FPS; kare maliyeti Faz 39 ile aynı (fark en çok 0,08 ms). Telefondaki 30 FPS koşulu gerçek cihazda ölçülmedi; cihaz turunu bekliyor.
+
+### Kapanış düzeltmeleri (2026-12-24)
+
+- **Lamba ışıkları direğin altında:** Yüklü semtlerdeki lambaların yeri küçük bir haritaya yazılıyor (`src/island/look/lampmap.js`); yol, yukarıdan bakıldığında ışığını oradan alıyor. Yüklü olmayan uzak yollar eski ızgarayı kullanmaya devam ediyor. Bellek yaklaşık 2,7 MB, telefonda 0,7 MB.
+- **Gölge sıçraması:** Gölge yönü artık yarım derecelik adımlarla dönüyor. İstanbul'da öğleden sonra akarken bir anda değişen alan %24'ten trafiğin kendi oynaması olan %12 düzeyine indi.
+- **Yarış testi:** `test/race.mjs` yeni şehirlere, kişilere ve skor tablolarına uyarlandı; yedi bölümün hepsi geçiyor. `--gpu` ile dakikalar yerine saniyeler sürüyor.
+- **Çok küçük ekran:** 393×206 çerçevede skor tablosundaki Change düğmesi kartın altında kesiliyordu; düzeldi.
+- **Gamepad yazısı:** Kol bağlanınca çıkan yazıdaki ve README tablosundaki marka adı kaldırıldı.
+- **Açık kalan:** Gece sokakta oyuncunun dış çizgisi, şehirlerin yaklaşık yarısında hedeflenen iki katlık ayrışmanın altında.
 
 ---
 

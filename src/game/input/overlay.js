@@ -319,7 +319,7 @@ export function overlay(on, state, invoke, canPulse=false) {
       }
     }
     if (label && !state.paused && !state.hide && !state.boundary) {
-      output.textContent = `${label} · Marvel's Spider-Man layout`
+      output.textContent = `${label} connected`
       clearTimeout(fade)
       fade = setTimeout(() => { fade = null; notice() }, 2400)
     }

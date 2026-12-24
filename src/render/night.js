@@ -12,6 +12,9 @@ export const AMBER = [1,.62,.28]
 // a plan centre (x, y), a radius and a height above the street (0: none).
 export const BEACONS = 6
 
+// The metres of city the sheet of street lamps covers (island/look/lampmap.js).
+export const LAMP_WINDOW = 2048
+
 export const lampUniform = 'uniform vec4 lamps[2];\n'
 
 // litRooms(grid,px,seed,office): the rooms burning at a point of a wall.
@@ -46,12 +49,20 @@ vec4 litRooms(vec2 grid,vec2 px,float seed,float office){
 
 // streetGlow: the light of the street lamps on what stands in the street.
 // On the roadway (ROADWAY), from above and afar, each lamp is a pool of its
-// own, on a grid of thirty metres shaken loose (the four nearest are read);
+// own, under its post where the streets are loaded (lampMap) and past them
+// on a grid of thirty metres shaken loose (the four nearest are read);
 // close by, where the street's own lamps are drawn, and on everything else
 // that stands at the street it is one even wash up the first storeys.
 export const streetShader = /* glsl */`
+#ifdef ROADWAY
+uniform sampler2D lampMap;
+#endif
 vec3 streetGlow(vec3 p,vec3 N,vec3 base,float dist){
   float low=exp(-.075*max(0.,p.y+19.2));
+#ifdef ROADWAY
+  vec2 posts=texture2D(lampMap,p.xz/${LAMP_WINDOW}.).rg;
+  posts.g*=1.-smoothstep(${(.4*LAMP_WINDOW).toFixed(1)},${(.47*LAMP_WINDOW).toFixed(1)},dist);
+#endif
   if(low<.015)return vec3(0.);
   float apart=smoothstep(50.,190.,dist),light=mix(.09,.16,apart);
 #ifdef ROADWAY
@@ -65,6 +76,7 @@ vec3 streetGlow(vec3 p,vec3 N,vec3 base,float dist){
       float reach=max(0.,1.-dot(d,d)*2.6);
       pools+=reach*reach*(.55+.9*lampHash(c,.35));
     }
+    pools=mix(pools,1.2*posts.r,posts.g);
     light=mix(.09,.32+1.4*pools,apart);
   }
 #endif

@@ -9,6 +9,7 @@ import {createClock,hourAt,heldTime} from '../world/time.js'
 import {createWeather,heldWeather} from '../world/weather.js'
 import {cityProfile} from '../island/theme.js'
 import {rainfall} from '../render/rain.js'
+import {createScuffs} from '../player/scuff.js'
 
 export const beat=1/60
 
@@ -28,7 +29,7 @@ export function play(ctx,asset,first){
   ctx.actor=actor
   ctx.action=motor.action
   const lens=createLens(camera,motor,ctx)
-  const fiber=createFiber(ctx)
+  const fiber=createFiber(ctx),scuffs=createScuffs(ctx)
   // The city's race, or a course a player made in its place (course below).
   const own=createRoutes(ctx)
   let routes=own
@@ -87,6 +88,7 @@ export function play(ctx,asset,first){
     if(!first&&Math.abs(p.y)<3.1&&actor.feet.contact)
       ctx.footfall?.(actor.feet,Math.min(1.,.3+motor.runSpeed*.113),t)
     fiber.step(t,first?0:beat,motor,actor,camera)
+    scuffs.update(t,first?0:beat,motor,actor)
   }
 
   function reset({position,heading,view,start=0,scoreTime=start}={}){
@@ -103,6 +105,7 @@ export function play(ctx,asset,first){
     actor.root.position.copy(motor.position).add(standoff(motor.position,motor.action,0))
     lens.reset(view)
     fiber.reset()
+    scuffs.reset()
     animate(true)
   }
 

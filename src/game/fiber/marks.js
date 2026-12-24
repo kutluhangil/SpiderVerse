@@ -10,6 +10,10 @@ const palette=[white,black,blue,black,yellow,white,black]
 export function createMarks(nib) {
   const flecks=Array.from({length:28},()=>({p:V(),v:V(),dir:V(),age:0,life:0}))
   let next=0,last='',beat=0
+  // The splash where a line takes hold: drops of its paint and of ink run
+  // out across the wall, fast and then not at all, and dry up.
+  const drops=Array.from({length:22},()=>({p:V(),dir:V(),age:0,life:0,color:[0,0,0]}))
+  let wet=0
   const point=V(),axis=V(),cross=V(),normal=V(),lift=V()
 
   function flick(at,to,velocity,event) {
@@ -57,6 +61,44 @@ export function createMarks(nib) {
     f.age+=dt
   }
 
+  // at: the hold; toward: from it to the hand; tint: the line's colour.
+  function splash(at,toward,tint) {
+    axis.copy(toward).normalize()
+    normal.set(0,1,0)
+    if(Math.abs(axis.y)>.8) normal.set(1,0,0)
+    cross.crossVectors(axis,normal).normalize()
+    normal.crossVectors(cross,axis)
+    for(let i=0;i<11;i++) {
+      const d=drops[wet]
+      wet=(wet+1)%drops.length
+      const h=.5+.5*sin(beat*3.1+i*4.7), a=i*.5712+.4*h+beat
+      d.dir.copy(cross).multiplyScalar(cos(a)).addScaledVector(normal,sin(a))
+      // Off the wall a little, on the side it is looked at from.
+      d.p.copy(at).addScaledVector(axis,.1)
+      d.far=(.16+.42*h*h)*(i%3 ? 1 : 1.5)
+      d.width=.017+.026*(1-h)
+      d.age=0
+      d.life=.34+.24*h
+      const ink=i%3===1
+      for(let k=0;k<3;k++) d.color[k]=ink ? black[k] : [.92,1,1.12][k]*tint[k]
+    }
+    beat+=1.7
+  }
+  function drop(d,dt) {
+    const u=d.age/d.life, out=1-(1-min(1,u*2.6))**3, dry=1-ramp(.45,1,u)
+    const head=d.far*out, tail=head*ramp(.05,.7,u)
+    nib.begin()
+    for(let i=0;i<5;i++) {
+      const q=i/4
+      point.copy(d.p).addScaledVector(d.dir,tail+(head-tail)*q)
+      // It hangs a little as it dries.
+      point.y-=.05*u*u*q
+      nib.point(point,d.width*dry*(i===4 ? .1 : .3+.9*q*q),d.color,dry,.5*dry)
+    }
+    nib.end()
+    d.age+=dt
+  }
+
   // Keep the last few true poses, including the turn of a wrist or heel.
   // A gesture starts at that extremity and is left behind in world space.
   const gestures=Array.from({length:4},()=>({
@@ -90,7 +132,9 @@ export function createMarks(nib) {
   function reset() {
     next=frames=slot=beat=0
     last=''
+    wet=0
     for(const f of flecks) f.life=0
+    for(const d of drops) d.life=0
     for(const g of gestures) g.weight=0
   }
   function step(t,dt,motor,player) {
@@ -116,6 +160,7 @@ export function createMarks(nib) {
       if(player.feet) gesture(i+2,t,dt,player.feet[i],energy)
     }
     for(const f of flecks) if(f.age<f.life) fleck(f,dt)
+    for(const d of drops) if(d.age<d.life) drop(d,dt)
   }
-  return {step,flick,reset}
+  return {step,flick,splash,reset}
 }

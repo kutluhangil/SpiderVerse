@@ -576,6 +576,7 @@ function realtime(ctx,game,wardrobe){
       look.span=due-n
       game.step(input,look)
       chain.step(game.motor.action,beat,feats)
+      if(chain.mult>ctx.crowdMood.mult)ctx.look.climb(chain.mult)
       ctx.crowdMood.mult=chain.mult
       quest.step(input,game.motor,beat,ctx.camera)
       shade.step(race,game.motor)

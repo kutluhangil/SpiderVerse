@@ -79,8 +79,9 @@ export function createNib(ctx) {
     depthTest:true,depthWrite:false,transparent:true,
     side:T.DoubleSide,forceSinglePass:true
   })
-  // Two spools of 187 points, four gestures of nine and up to 28 flecks of three.
-  const stride=15, limit=512
+  // Two spools of 187 points, or the slingshot's two lines of 37, four
+  // gestures of nine, 28 flecks of three and 22 drops of a splash of five.
+  const stride=15, limit=624
   const data=new Float32Array(2*limit*stride)
   const vertices=new T.InterleavedBuffer(data,stride).setUsage(T.DynamicDrawUsage)
   const geometry=new T.BufferGeometry()

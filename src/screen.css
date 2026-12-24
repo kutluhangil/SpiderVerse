@@ -67,6 +67,7 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){
 }
 .sfx.slam{color:#fff4d6;text-shadow:4px 4px 0 #2f6bff;font-size:clamp(34px,5.4vw,72px)}
 .sfx.dive{color:#8ff0ff;text-shadow:4px 4px 0 #7a2bd6}
+.sfx.chain{color:#ff9ecb;text-shadow:4px 4px 0 #0d8fb0}
 @keyframes sfx{
   0%{opacity:0;scale:.3}
   18%{opacity:1;scale:1.12}

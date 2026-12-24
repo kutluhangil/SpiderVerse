@@ -3,6 +3,7 @@ import frag from './finish.frag?raw'
 import dust from './dust.frag?raw'
 import wet from './puddles.frag?raw'
 import sign from './sign.frag?raw'
+import accent from './accent.frag?raw'
 import {gesture} from './gesture.js'
 import {contactInk,wallShade} from './touch.js'
 import {shadowCode} from './shadows.js'
@@ -88,6 +89,7 @@ export function film(ctx){
   const climbing=wallShade()
   const around=surroundings(ctx,hdr,quad)
   const surface=frag.replace('/* actor */',()=>edgeActor).replace('/* water */',()=>wet).replace('/* sign */',()=>sign)
+    .replace('/* accent */',()=>accent)
     .replace('/* tone */',()=>toneShader)
     .replace('/* gesture */',()=>gestureLayer.pigment)
     .replace('/* contact */',()=>contactInk)

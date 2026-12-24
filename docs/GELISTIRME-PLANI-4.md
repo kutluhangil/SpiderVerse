@@ -2,7 +2,7 @@
 
 > Tarih: 2026-12-23. Önceki planlar: `GELISTIRME-PLANI.md` (Faz 0–7), `GELISTIRME-PLANI-2.md` (Faz 8–16), `GELISTIRME-PLANI-3.md` (Faz 17–28). Bu plan Faz 29'dan başlar.
 >
-> **Durum: Paket A (Faz 29–32) ve Faz 33–37 tamam, 2026-12-24.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
+> **Durum: Paket A (Faz 29–32) ve Faz 33–38 tamam, 2026-12-24.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
 >
 > Bu belge Claude Code'un faz faz uygulaması için yazıldı. Her faz tek başına teslim edilebilir; bir faz bitmeden sonrakine geçilmez. Bu planda her faz sonunda commit ve push yapılır (Kutluhan'ın 2026-12-23 izni); build ve testler geçtiğinde ev sunucusuna deploy sormadan yapılabilir.
 
@@ -447,6 +447,17 @@ Kabul ölçütleri: GPU farkı 1080p'de +0,1 ile +0,5 ms arası (sınır 1,2). 1
 **Kabul:** Efektler rota kürelerini ve ip yönünü örtmüyor. `replay.mjs` konumları bit bit aynı.
 
 **Risk:** Düşük. Yalnız `motor.action` okunur, yazılmaz.
+
+**Sonuç (2026-12-24):**
+- **İp:** `src/game/fiber.js`. Kalınlık gerilmeden okunur: yeni atılmış gevşek ip iki kattan kalın, tam gerildiğinde eskisinden %10 ince. Yük binmeyen ip el ile tutunma noktası arasında kıvrılır. Tutunma noktasında ipin renginden ve mürekkepten 11 damlalık bir sıçrama kurur (`fiber/marks.js`).
+- **Sapan:** `src/game/fiber/sling.js`. Her elden bir ip, öndeki duvarlara, yoksa sokağın iki yanına, o da yoksa çatının önüne tutunur. Boya gibi kalın ve sarkık başlar, atışa hazır olunca ince, düz ve parlaktır. Tutunma noktası yalnız çizim içindir; fırlatma motorun kendi kuralıyla sürer.
+- **Hız:** Son geçişin vurguları `src/render/accent.frag` dosyasına ayrıldı. Sekiz imzanın sekizi de kendi çizgisini çizer: ebruda taranmış üç renk, sulu boyada kenarı koyu ıslak fırça, selde sert ışık üçgeni, noirda kâğıt kenarlı mürekkep, ağaç baskıda oyma, Dubai'de üç altın cetvel, risoda kayık iki renk nokta, Delft'te kuruyan kobalt. İmzası olmayan şehirler ve Classic stil eski çizgiyi kullanır.
+- **Ayaklar:** `src/player/scuff.js`. İnişte ve sıçramada mürekkep halkası ve noktaya dağılan toz, duvar koşusunda taban izi. Tek çizim çağrısı, 72 dörtgen. Islak zeminde toz azalır.
+- **Kombo:** Zincir çarpanı her yükseldiğinde oyuncunun çevresinde çarpan kadar kısa darbe çıkar; 3, 5, 7 ve 10'da bir ses yazısı.
+- **Trafik:** Faz 32'den kalan ışık çizgileri `src/world/street/light.js` içinde. 40 metreden uzaktaki araçların lambaları yol boyunca kısa çizgi bırakır; fren yapan araçta çizgi kısalır.
+- **Kabul:** Manhattan, İstanbul ve Dubai'de 93'er saniyelik aynı giriş bandı eski ve yeni sürümde oynatıldı; 1.393 örneğin hepsinde konum, hız ve hareket kipi bit bit aynı. Vurgular oyuncu ve rota maskesinin üzerine çizilmez.
+- **Bütçe:** Durağan sahnede fark −0,07 ile +0,05 ms. Bütün vurgular aynı anda açıkken toplam +0,31 ms, bunun yeni kısmı +0,03 ms.
+- **Motion comfort:** Hız çizgileri ve kombo işaretleri kapanır; ip, toz ve izler kalır.
 
 ---
 

@@ -1,7 +1,7 @@
 import {
   AdditiveBlending, DoubleSide, DynamicDrawUsage, Float32BufferAttribute,
   Frustum, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute,
-  Matrix4, Mesh, PlaneGeometry, ShaderMaterial, Sphere
+  Matrix4, Mesh, PlaneGeometry, ShaderMaterial, Sphere, Vector4
 } from 'three'
 import { asphalt } from './map.js'
 import { phase } from './fleet.js'
@@ -9,10 +9,11 @@ import { passingLight } from './bounce.js'
 import { nearby } from './nearby.js'
 
 // Shafts and apertures in mist, and much weaker broken-up light on damp
-// asphalt. All vehicles share one twelve-quad rig driven by the fleet poses.
+// asphalt. All vehicles share one sixteen-quad rig driven by the fleet poses.
 const vertexShader=`
   uniform float time,night;
   #ifdef VEHICLE
+  uniform vec4 kinetic;
   attribute vec4 car;
   attribute vec4 chassis;
   attribute vec2 state;
@@ -43,7 +44,7 @@ const vertexShader=`
     float power=lamp.w;
     vec3 rgb=tint;
     bool moving=false;
-    bool mirror=style>=9.;
+    bool mirror=style==9.||style==10.;
     bool trafficSignal=(style>=4. && style<=6.) || style==10.;
     bool floorLight=mirror || style==2. || style==3. || style==6. || style==7.;
     #ifdef VEHICLE
@@ -88,6 +89,27 @@ const vertexShader=`
     }
     #endif
     float incidence=dot(ray.xz,aim)/max(1.,range);
+    #ifdef VEHICLE
+    if(style==11.){
+      // Down the road a lamp is a line its car draws behind or before it, as
+      // long as the car is quick: a car that brakes draws none. It lies along
+      // the road and faces the lens, and comes in where the lamp itself has
+      // become a point.
+      float drawn=kinetic.z*smoothstep(40.,95.,range)*(1.-smoothstep(250.,304.,range));
+      float quick=1.-.85*state.x;
+      power*=drawn*quick*(.3+.7*night);
+      size.y*=quick;
+      if(power<.004){gl_Position=vec4(2.,2.,2.,1.);return;}
+      vec3 way=normalize(vec3(aim.x,dot(slope,aim),aim.y));
+      vec3 wide=normalize(cross(way,ray)+vec3(0.,.0001,0.));
+      vec3 at=center+way*size.y*(corner.y+1.)+wide*corner.x*max(size.x,range*.0011);
+      radiance=rgb*power;
+      street=at.xz;
+      uvLamp=corner;
+      gl_Position=projectionMatrix*viewMatrix*vec4(at,1.);
+      return;
+    }
+    #endif
     if((!floorLight||mirror) && (moving||trafficSignal))
       power*=trafficSignal ? smoothstep(.04,.71,incidence) : smoothstep(-.12,.49,incidence);
     if(mirror){
@@ -150,7 +172,11 @@ const fragmentShader=`
     float r=dot(p,p);
     float f=1.-min(r,1.);
     float v;
-    if(k>=9.){
+    if(k==11.){
+      // Brightest at the lamp, and it breaks up toward its end.
+      float along=.5+.5*p.y;
+      v=(1.-p.x*p.x)*(1.-along)*(1.-along)*mix(1.,step(.4,broken(vec2(floor(along*9.),floor(radiance.r*40.)))),along);
+    }else if(k>=9.){
       #ifdef BRUSH
       vec4 dry=clamp((texture2D(strokeSheet,street*vec2(.126,.337))-.5)*2.57+.5,0.,1.);
       float rough=dry.r;
@@ -195,11 +221,11 @@ const fragmentShader=`
 `
 
 function addRig(ctx,geo,vehicle) {
-  const {time,night,strokeSheet}=ctx.u
+  const {time,night,strokeSheet,kinetic}=ctx.u
   const defines=vehicle ? {VEHICLE:1} : {}
   if(strokeSheet)defines.BRUSH=1
   const material=new ShaderMaterial({
-    uniforms:{time,night,strokeSheet:strokeSheet??{value:null}},
+    uniforms:{time,night,strokeSheet:strokeSheet??{value:null},kinetic:kinetic??{value:new Vector4()}},
     defines,
     vertexShader,fragmentShader,
     // Add only radiance. Even the clear corners of the bulb quad can
@@ -248,6 +274,8 @@ function headlights(ctx,vehicles,traffic,motion) {
     patch(9,side,asphalt,-.04,.33,1.72,back,.39,0,-1)
     patch(2,side,asphalt+.048,2.72,1.32,3.49,front,.22)
     patch(2,side,asphalt+.049,-1.02,.87,1.62,back,.29,0,-1)
+    patch(11,side,asphalt,.04,.12,3.8,front,2.6)
+    patch(11,side,asphalt,-.04,.13,5.2,back,4.8,0,-1)
   }
   const geo=build(ctx), {poses,active,onBridge}=traffic
   const chassis=new InstancedBufferAttribute(new Float32Array(4*vehicles.length),4)

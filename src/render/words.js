@@ -10,7 +10,9 @@ const SAYS={
   web:['THWIP!','THWIP!','THWIP!','FWIP!'],
   land:['THUD!','THUD!','WHUMP!'],
   slam:['WHAM!','KRAK!','BOOM!'],
-  dive:['WHOOSH!','FWOOSH!']
+  dive:['WHOOSH!','FWOOSH!'],
+  // A chain of moves at its third, fifth, seventh and tenth multiplier.
+  chain:['ZING!','POW!','KAPOW!','BLAZE!']
 }
 
 // words(camera): say(kind, position, seed) draws one; position is in the

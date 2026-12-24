@@ -27,21 +27,25 @@ const {smoothstep,clamp}=MathUtils
 //   apart   the player set off from what is behind them   signlight  a sign's colour on them (render/apart.js)
 //   footing the shade a landing leaves (render/light.js)   cloth  the gloss of cloth, leather and hair (player/layers.js)
 //   part    what stands in front of the player thins to dots (render/part.js)
+//   cord    the rope as a stroke of paint and its splash (game/fiber.js)   scuff  dust, ink rings, prints (player/scuff.js)
+//   tails   lines of light behind far traffic (world/street/light.js)   motif  the rush in the city's own material, chains
 //   crease  ink gathered where surfaces meet (render/survey.js)   lean  a pen that swells and thins
 // The tone groups and the layered air are off at every level: they lift
 // the shade into a pale violet and veil the far city, and the evening
 // loses its dark canyons and its contrast. look.set() can still raise them.
 export const levels=[
-  {screen:0,hatch:0,ink:.6,plates:.7,ghost:0,group:0,rim:.6,glass:1,rooms:1,layers:0,glow:0,flourish:0,curve:1,windows:1,streets:1,uplight:0,skyglow:1,roofs:1,yards:1,blanks:1,depth:0,crease:0,lean:0,mirror:1,wet:1,tide:1,clouds:1,breath:1,apart:1,signlight:1,footing:1,cloth:1,part:1},
-  {screen:.8,hatch:.8,ink:1,plates:1,ghost:.7,group:0,rim:1,glass:1,rooms:1,layers:0,glow:.7,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1,clouds:1,breath:1,apart:1,signlight:1,footing:1,cloth:1,part:1},
-  {screen:1,hatch:1,ink:1,plates:1,ghost:1,group:0,rim:1,glass:1,rooms:1,layers:0,glow:1,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1,clouds:1,breath:1,apart:1,signlight:1,footing:1,cloth:1,part:1}
+  {screen:0,hatch:0,ink:.6,plates:.7,ghost:0,group:0,rim:.6,glass:1,rooms:1,layers:0,glow:0,flourish:0,curve:1,windows:1,streets:1,uplight:0,skyglow:1,roofs:1,yards:1,blanks:1,depth:0,crease:0,lean:0,mirror:1,wet:1,tide:1,clouds:1,breath:1,apart:1,signlight:1,footing:1,cloth:1,part:1,cord:1,scuff:1,tails:1,motif:1},
+  {screen:.8,hatch:.8,ink:1,plates:1,ghost:.7,group:0,rim:1,glass:1,rooms:1,layers:0,glow:.7,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1,clouds:1,breath:1,apart:1,signlight:1,footing:1,cloth:1,part:1,cord:1,scuff:1,tails:1,motif:1},
+  {screen:1,hatch:1,ink:1,plates:1,ghost:1,group:0,rim:1,glass:1,rooms:1,layers:0,glow:1,flourish:1,curve:1,windows:1,streets:1,uplight:1,skyglow:1,roofs:1,yards:1,blanks:1,depth:1,crease:1,lean:1,mirror:1,wet:1,tide:1,clouds:1,breath:1,apart:1,signlight:1,footing:1,cloth:1,part:1,cord:1,scuff:1,tails:1,motif:1}
 ]
 // Distance between dots as a fraction of the picture height, measured
 // through the game's own lens. A wider view or the rush of a dive does
 // not rescale the screen, so the dots never pump with the lens.
 const pitch=1/96
 const LENS=2*Math.tan(44*Math.PI/360)
-const kinds={burst:0,lines:1,impact:2}
+const kinds={burst:0,lines:1,impact:2,chain:3}
+// The multipliers of a chain of moves that are said out loud.
+const SAID=new Set([3,5,7,10])
 // The cities' own techniques (render/sign.frag), by their CITY_SIGN number.
 export const SIGNS=['','ebru','watercolour','cel','noir','woodcut','deco','riso','delft']
 // A city's print comes in over this many seconds as it opens.
@@ -70,6 +74,9 @@ export function look(ctx){
   // The player: the gains of standing apart, of the signs' light, of the
   // cloth, and of what parts in front of them.
   const cue=u.cue={value:new Vector4()}
+  // What moves: the gains of the rope's paint, of what the feet leave, of the
+  // traffic's lines of light, and of the rush in the city's own material.
+  const kinetic=u.kinetic={value:new Vector4()}
   // The sky: the gains of the clouds and of the city's own air, then where
   // lightning stands and how bright (world/weather.js).
   const heaven=u.heaven={value:new Vector4()}
@@ -90,7 +97,9 @@ export function look(ctx){
   const burst=u.burst={value:new Vector4(.5,.5,1,0)}
   const dash=u.dash={value:new Vector4(.5,.5,0,0)}
   const panel=u.panel={value:new Vector4(.5,.5,1,0)}
-  const marks=[burst,dash,panel].map((uniform,i)=>({uniform,at:new Vector3(),start:-10,life:[.3,.2,.34][i],power:0}))
+  const chain=u.chain={value:new Vector4(.5,.5,1,0)}
+  const marks=[burst,dash,panel,chain].map((uniform,i)=>({uniform,at:new Vector3(),start:-10,life:[.3,.2,.34,.5][i],power:0}))
+  let count=0
   const point=new Vector3()
   // The sound words, off in the capture build so its pictures stay the same.
   const say=typeof __CAPTURE__!=='undefined'&&__CAPTURE__?()=>{}:words(camera)
@@ -139,17 +148,20 @@ export function look(ctx){
   //             every frame while the rush lasts
   //   'impact'  wedges and a ground ring from a point, 0.34 s. Above 0.6
   //             the picture also holds for a twentieth of a second
+  //   'chain'   strokes round the player, one for each step of `number`, the
+  //             multiplier a chain of moves has reached, 0.5 s
   // position is a Vector3 in the world and is followed as the view moves,
   // or nothing for the middle of the view. strength runs from 0 to 1.5.
   // A new call of the same kind replaces the one in flight. Nothing is
   // allocated and nothing is drawn while no accent is live.
-  function flourish(kind,position,strength=1){
+  function flourish(kind,position,strength=1,number=0){
     const mark=marks[kinds[kind]]
     if(calm||!mark||!(strength>0)||gain.flourish<=0)return
     if(position)mark.at.copy(position)
     else camera.getWorldDirection(mark.at).multiplyScalar(30).add(camera.position)
     mark.start=u.time.value
     mark.power=Math.min(1.5,strength)
+    if(kind==='chain')count=clamp(Math.round(number),0,10)
     if(kind==='impact'&&strength>.6){
       hold=strength>1?.05:.034
       armed=true
@@ -194,6 +206,13 @@ export function look(ctx){
     was=a.mode
     fall=a.mode==='swing'?0:Math.max(0,-a.velocity.y)*.6+speed*.4
   }
+  // A chain of moves (game/combo.js) has gone up to a new multiplier.
+  function climb(mult){
+    const p=ctx.actor?.root.position
+    if(!p||mult<2||calm||gain.motif*gain.flourish*u.paint.value<=0)return
+    flourish('chain',point.copy(p).setY(p.y+1),.7+.05*mult,mult)
+    if(SAID.has(mult))say('chain',p,[...SAID].indexOf(mult))
+  }
   ctx.tick((t,dt)=>{
     const paint=u.paint.value
     // Draw the frame of the impact first, then hold it. The flourishes
@@ -211,7 +230,8 @@ export function look(ctx){
     tone.value.set(g('screen')*paint*dotGain,g('hatch')*paint*dotGain,LENS*pitch,g('rooms')*paint)
     grade.value.set(g('group')*paint,g('rim')*paint,g('glass')*paint,g('layers')*paint)
     press.value.set(g('ink'),g('plates'),g('ghost'),g('glow'))
-    extra.value.set(calm?0:gain.flourish*paint,0,0,0)
+    extra.value.set(calm?0:gain.flourish*paint,count,0,0)
+    kinetic.value.set(g('cord')*paint,g('scuff'),g('tails')*paint,g('motif')*paint)
     develop.value.set(g('curve')*paint,1-Math.max(u.day?.value??0,u.dusk?.value??0),0,0)
     lamps.value[0].set(g('windows'),g('streets'),g('uplight'),g('skyglow')).multiplyScalar(paint)
     fittings.value.set(g('roofs'),g('yards'),g('blanks'),g('depth')).multiplyScalar(paint)
@@ -233,6 +253,8 @@ export function look(ctx){
       const live=age>=0&&age<1
       mark.uniform.value.z=live?age:1
       mark.uniform.value.w=live?mark.power*gain.flourish*paint:0
+      // The strokes of a chain go with the runner, the others stay put.
+      if(live&&mark===marks[3]&&ctx.actor)mark.at.copy(ctx.actor.root.position).y+=1
       if(live)place(mark)
     }
   })
@@ -281,6 +303,8 @@ export function look(ctx){
       lamps.value[1].set(...hue,1)
       since=null
     },
+    // climb(mult): the running chain of moves has reached this multiplier.
+    climb,
     // City style (display.js): false draws every city in the plain print.
     cityStyle(on){cityStyle=!!on},
     auto(on){auto=!!on},

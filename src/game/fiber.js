@@ -1,6 +1,7 @@
 import { Vector3, MathUtils } from 'three'
 import { createNib } from './fiber/nib.js'
 import { createMarks } from './fiber/marks.js'
+import { createSling } from './fiber/sling.js'
 import { plain } from './fiber/webs.js'
 
 const {PI, sin, cos, abs, min, max, exp} = Math
@@ -17,7 +18,7 @@ function spool(nib,marks,side,dye) {
   const speed=V(), change=V(), pull=V(), point=V()
   const ink=[0,0,0], hair=[0,0,0]
   const modes=[{p:V(),v:V()},{p:V(),v:V()}]
-  let active=false, reach=0, age=0, free=0, tension=0, seed=0, travel=0
+  let active=false, reach=0, age=0, free=0, tension=0, seed=0, travel=0, slack=0
 
   function reset(){ active=false; reach=0 }
 
@@ -46,10 +47,12 @@ function spool(nib,marks,side,dye) {
 
   // `glow` runs from 0 to 1 while the run is at its peak: the line is
   // painted brighter and a little bolder.
-  function step(t,dt,wrist,target,action,yaw,u,glow=0) {
+  // `cord` is the gain of the paint in it (render/look.js): the line is a
+  // stroke that thins as it is pulled taut and swells and curls when slack.
+  function step(t,dt,wrist,target,action,yaw,u,glow=0,cord=1) {
     const cast=target && (!active || tip.distanceToSquared(target)>.0001)
     if(cast) {
-      active=true; age=free=travel=0
+      active=true; age=free=travel=slack=0
       tip.copy(target)
       hand.copy(wrist)
       seed=side*1.73+t*7.1
@@ -88,7 +91,10 @@ function spool(nib,marks,side,dye) {
       tension+=(action.tension-tension)*(1-exp(-29*dt))
       const p=min(1,age/flight)
       reach=p*(.46+.54*p+.73*p*(1-p))
-      if(was<flight && age>=flight) marks.flick(tip,hand,speed,'catch')
+      if(was<flight && age>=flight) {
+        marks.flick(tip,hand,speed,'catch')
+        if(cord>0) marks.splash(tip,point.subVectors(hand,tip),dye.tint)
+      }
     } else {
       const from=free
       free=min(1,free+dt/recoil)
@@ -110,6 +116,12 @@ function spool(nib,marks,side,dye) {
     const light=u.lit.value*(1-u.night.value)
     const tint=light*.12
     const off=1-tension
+    // Held but not pulled: the paint runs together, and the line lies in
+    // slow curls between the hand and the hold, both of which stay put.
+    const loosened=active && load>0 ? cord*(1-ramp(.04,.42,tension))*ramp(0,.16,load) : 0
+    slack+=(loosened-slack)*(1-exp(-dt*(loosened>slack ? 7 : 16)))
+    const coil=slack*min(.42,.024*length)
+    const body=1+cord*(1.2*off*off+.5*slack-.1)
     function path(q) {
       const f=reach*q, angle=PI*q
       const loose=sin(angle)
@@ -120,8 +132,8 @@ function spool(nib,marks,side,dye) {
       return point.copy(hand).addScaledVector(tangent,span*q)
         .addScaledVector(modes[0].p,sin(PI*f))
         .addScaledVector(modes[1].p,sin(2*PI*f))
-        .addScaledVector(aside,.91*arc+curl*q*sin(twist)+.39*pulse*loose+flutter*sin(8*angle-wave))
-        .addScaledVector(up,.35*arc+curl*q*.57*(.43+cos(twist))+flutter*cos(7*angle+wave))
+        .addScaledVector(aside,.91*arc+curl*q*sin(twist)+.39*pulse*loose+flutter*sin(8*angle-wave)+coil*loose*sin(4.3*angle-travel*2.6))
+        .addScaledVector(up,.35*arc+curl*q*.57*(.43+cos(twist))+flutter*cos(7*angle+wave)+coil*loose*(.7*cos(4.3*angle-travel*2.6)-.9))
     }
 
     // A pair of split hairs lift out of the binding. They part farthest
@@ -160,7 +172,7 @@ function spool(nib,marks,side,dye) {
       ink[1]=(silver+.136+shine+.52*glow)*k[1]
       ink[2]=(1.038-tint*.29+shine*1.13+.6*glow)*k[2]
       const open=active && age>=flight ? 1 : 1-ramp(.90,1,q)
-      const radius=(.0062+.0042*facet+.0026*shine)*(.45+.55*ramp(0,.18,m))*open*(1+.3*glow)
+      const radius=(.0062+.0042*facet+.0026*shine)*(.45+.55*ramp(0,.18,m))*open*(1+.3*glow)*body
       path(q)
       nib.point(point,radius,ink,opacity*(.86+.14*facet),(.61+.19*facet)*open,.46*open,
         9.7*m+wave*.79+sin(phase))
@@ -176,9 +188,11 @@ export function createFiber(ctx) {
   // The web's color, shared by both spools; changed only from the menu.
   const dye={tint:plain.tint}
   const reels=[spool(nib,marks,1,dye),spool(nib,marks,-1,dye)]
+  const sling=createSling(nib,marks)
   function reset() {
     for(const reel of reels) reel.reset()
     marks.reset()
+    sling.reset()
     nib.flush()
   }
   function step(t,dt,motor,player,camera) {
@@ -187,8 +201,9 @@ export function createFiber(ctx) {
     if(dt<=0) return
     for(let i=0;i<2;i++) {
       const anchor=action.hand===(i?-1:1)?action.anchor:null
-      reels[i].step(t,dt,player.wrists[i],anchor,action,motor.yaw??0,ctx.u,player.pace?.peak??0)
+      reels[i].step(t,dt,player.wrists[i],anchor,action,motor.yaw??0,ctx.u,player.pace?.peak??0,ctx.u.kinetic?.value.x??1)
     }
+    sling.step(t,dt,motor,player,camera,dye.tint)
     marks.step(t,dt,motor,player)
     nib.flush()
   }

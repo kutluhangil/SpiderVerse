@@ -337,3 +337,56 @@ Kamera ve dünya dururken art arda kareler arasındaki fark tam sıfır.
 İlk sürümde fark +0,12 ile +1,03 ms arasındaydı. Seyrelme bütün sokak kaplamasının malzemesindeydi; yalnız direk, tabela ve tente kendi malzemesine alınınca ve kontur araması dört örnekte elenince bu değerlere indi.
 
 Kare hızı aynı yoğun makinede eski ve yeni build sırayla, ikişer tur, Tokyo, Manhattan ve İstanbul: eski ortalama 55,0, yeni 55,9 FPS. Boş makinede yeniden ölçülmedi.
+
+## Faz 38, 2026-12-24
+
+### Oyun aynı mı
+
+Aynı rastgele giriş bandı (160 giriş, 93 saniye: koşu, ip, sıçrama, sapan, dalış) iki sürümde oynatıldı; her dört adımda konum, hız ve hareket kipi karşılaştırıldı.
+
+| Şehir | Örnek | Sonuç | Geçilen kipler (örnek sayısı) |
+| :--- | :--- | :--- | :--- |
+| Manhattan | 1393 | bit bit aynı | ip 539, hava 673, iniş 55, sıçrama 52, zemin 8, duvar 66 |
+| İstanbul | 1393 | bit bit aynı | ip 516, hava 664, iniş 74, sıçrama 40, zemin 57, duvar 33, atlama 9 |
+| Dubai | 1393 | bit bit aynı | ip 537, hava 651, iniş 108, sıçrama 44, zemin 53 |
+
+### Görüntü ortalamaları
+
+Yedi şehir (Manhattan, İstanbul, Tokyo, Londra, Hong Kong, Paris, Dubai), açık hava, Faz 37 → Faz 38. Bu fazın işi harekette olduğu için duran kareler neredeyse aynıdır; en büyük kare farkı %0,61 (İstanbul, swing, gece).
+
+| Kamera | Saat | Parlaklık | Karanlık | Sıcak | Kontur farkı | Kayıp % | Titreme |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| summit | altın | 99,50 → 99,50 | 0,38 → 0,38 | 29,53 → 29,53 | 36,24 → 36,27 | 11,87 → 11,99 | 5,04 → 5,05 |
+| summit | gece | 58,53 → 58,53 | 0,69 → 0,69 | 3,45 → 3,45 | 44,36 → 44,36 | 8,81 → 8,81 | 4,93 → 4,93 |
+| swing | altın | 70,48 → 70,69 | 2,80 → 2,79 | 5,39 → 5,39 | 53,87 → 53,55 | 8,83 → 8,97 | – |
+| swing | gece | 44,76 → 44,98 | 12,65 → 12,58 | 2,64 → 2,65 | 57,39 → 53,42 | 6,12 → 5,80 | – |
+| street | altın | 70,33 → 70,33 | 4,56 → 4,56 | 10,93 → 10,94 | 39,47 → 39,47 | 10,76 → 10,78 | 5,32 → 5,32 |
+| street | gece | 58,32 → 58,32 | 4,21 → 4,21 | 5,30 → 5,31 | 42,54 → 42,55 | 8,77 → 8,77 | 5,10 → 5,10 |
+| close | altın | 72,25 → 72,26 | 4,78 → 4,78 | 9,43 → 9,43 | 40,27 → 40,27 | 11,40 → 11,40 | – |
+| close | gece | 60,25 → 60,26 | 4,70 → 4,70 | 4,55 → 4,56 | 45,18 → 45,18 | 8,00 → 8,00 | – |
+
+Salınımda gece kontur farkı 57,4'ten 53,4'e düştü, kaybolan pay da azaldı. Sebebi ayrıca ölçülmedi; bu kamerada değişen yalnız ip ile hız çizgileri olduğu için onlardan geldiği düşünülüyor.
+
+### GPU maliyeti
+
+1920×1080, teras görüntüsü, altı tur, eski ve yeni build.
+
+| Şehir | Saat | Önce ms | Sonra ms | Fark |
+| :--- | :--- | :--- | :--- | :--- |
+| İstanbul | altın | 5,56 | 5,59 | +0,03 |
+| İstanbul | gece | 5,69 | 5,74 | +0,05 |
+| Tokyo | altın | 5,92 | 5,85 | -0,07 |
+| Tokyo | gece | 6,42 | 6,42 | +0,01 |
+| Manhattan | altın | 5,72 | 5,69 | -0,03 |
+| Manhattan | gece | 5,60 | 5,57 | -0,03 |
+| Hong Kong | altın | 5,29 | 5,32 | +0,02 |
+| Hong Kong | gece | 5,44 | 5,38 | -0,05 |
+
+Sert iniş, hız çizgisi, yakalama yıldızı ve kombo işareti aynı karede, gece, sokak:
+
+| Şehir | Hepsi kapalı | Eski vurgular | Eski ve yeni |
+| :--- | :--- | :--- | :--- |
+| İstanbul | 7,82 | 8,13 | 8,13 |
+| Hong Kong | 6,63 | 6,88 | 6,91 |
+
+Kare hızı: Manhattan, İstanbul ve Tokyo, eski ve yeni build sırayla ikişer tur, 2231×1394 ve 4× MSAA. Hepsinde 60 FPS, %1 düşük 59,5.

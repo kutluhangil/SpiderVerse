@@ -88,7 +88,11 @@ vec3 setApart(vec3 work,vec2 p,float z){
   // what lies right beside the outline.
   float shade=mix(texture2D(surround,q*.5+.5).a,behind/open,.4);
   open*=.125;
-  float dark=1.-smoothstep(.27,.36,shade),bright=smoothstep(.31,.46,shade);
+  // By night the lit street is neither: there the light line stays, and a
+  // thin line of ink outside it parts it from the wall.
+  float late=.07*night;
+  float dark=1.-smoothstep(.27+late,.36+late,shade),bright=smoothstep(.31+late,.46+late,shade);
+  float backing=night*smoothstep(.10,.26,shade)*(1.-bright);
   float inside=actorMask*smoothstep(.06,.4,open),outside=(1.-actorMask)*(1.-beamMask)*smoothstep(.02,.5,1.-open);
   vec2 side=out2*inversesqrt(dot(out2,out2)+.0001);
   // Turquoise from above and the right, rose from the left and below by
@@ -101,7 +105,7 @@ vec3 setApart(vec3 work,vec2 p,float z){
   // The far side of the light is the thinner line, and it breaks.
   inside*=mix(smoothstep(.12,.42,press),1.,turn);
   work=mix(work,max(work,inks*(.99+.1*turn)),cue.x*mix(.72,1.,night)*dark*inside);
-  return work*(1.-cue.x*bright*(.62*inside+.5*outside)*vec3(1.,.98,.86));
+  return work*(1.-cue.x*(bright*(.62*inside+.5*outside)+.6*backing*outside)*vec3(1.,.98,.86));
 }
 `
 

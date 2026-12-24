@@ -476,3 +476,16 @@ Patlayan alan her karede %0,00. En büyük kare farkı İstanbul, fall: %3,01.
 ### Gölge yönü
 
 İstanbul, sokağa yukarıdan bakış, 15.54'ten itibaren 3,4 saniyede bir kare. Ardışık iki karede değişen alanın en büyüğü %23,94'ten %12,55'e indi; gölgenin dönmediği karelerde trafik tek başına %12,05'e kadar değiştiriyor. Bir haritanın pişirilmesi en çok 1,6 ms, ortalama 0,8 ms.
+
+### Gece dış çizgisi
+
+960×540, 13 şehir, gece; `silhouette` ölçüsü (0–255) ve kaybolan çizgi payı. Son sütun, Faz 29 değerinin en az iki katı olan şehir sayısıdır.
+
+| Kamera | Fark | Kaybolan % | İki katı geçen |
+| :--- | :--- | :--- | :--- |
+| street | 42,1 → 49,5 | 9,2 → 5,7 | 6 → 9 |
+| close | 48,0 → 57,7 | 7,9 → 4,4 | 6 → 11 |
+| summit | 47,4 → 53,4 | 6,9 → 4,6 | 12 → 13 |
+| swing | 59,5 → 62,9 | 3,9 → 3,3 | 12 → 12 |
+
+Chicago street geriledi (0,84 → 0,68). Altın saatte street ve close farkı yaklaşık 1 arttı, öğlen en çok 0,3 değişti, summit aynı kaldı. Kare maliyeti İstanbul ve Tokyo gecesinde ölçüm oynaması içinde (-0,07 ve -0,13 ms).

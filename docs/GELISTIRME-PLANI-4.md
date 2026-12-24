@@ -511,7 +511,8 @@ Kabul ölçütleri: GPU farkı 1080p'de +0,1 ile +0,5 ms arası (sınır 1,2). 1
 - **Yarış testi:** `test/race.mjs` yeni şehirlere, kişilere ve skor tablolarına uyarlandı; yedi bölümün hepsi geçiyor. `--gpu` ile dakikalar yerine saniyeler sürüyor.
 - **Çok küçük ekran:** 393×206 çerçevede skor tablosundaki Change düğmesi kartın altında kesiliyordu; düzeldi.
 - **Gamepad yazısı:** Kol bağlanınca çıkan yazıdaki ve README tablosundaki marka adı kaldırıldı.
-- **Açık kalan:** Gece sokakta oyuncunun dış çizgisi, şehirlerin yaklaşık yarısında hedeflenen iki katlık ayrışmanın altında.
+- **Gece dış çizgisi:** Işıklı sokakta açık çizgi artık sönmüyor; dışına ince bir mürekkep çizgisi eklendi (`src/render/apart.js`). İki kat hedefini tutan şehir sayısı sokakta 6'dan 9'a, yakın kamerada 6'dan 11'e çıktı (13 şehir).
+- **Açık kalan:** Sokakta Manhattan, Sunset City, Amsterdam ve Chicago, yakın kamerada Sunset City ve Chicago iki katın altında. Chicago'nun yolu gece de çok parlak; sokak karesi 0,84'ten 0,68'e indi.
 
 ---
 

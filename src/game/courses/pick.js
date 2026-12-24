@@ -5,6 +5,7 @@
 // The course raced now is marked. Loaded the first time the list opens; its styles
 // come with the list, so nothing moves as it arrives.
 import { list } from './net.js'
+import { course as chosen } from '../routes/chosen.js'
 import { time } from '../routes/hud.js'
 import { cityName } from '../../map.js'
 
@@ -76,7 +77,7 @@ export function picker(node,host,close) {
   // Each opening asks afresh: the list is cached at the edge for seconds.
   function open() {
     paint()
-    asking ??= list().then(reply=>{
+    asking ??= list(chosen.physics).then(reply=>{
       asking = null
       got = reply.error === 'none' ? {courses:[]} : reply
       if (!whole.hidden) paint()

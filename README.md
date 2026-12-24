@@ -10,7 +10,7 @@
 *An open-world web-swinging game that runs in the browser at 60 FPS.*<br>
 *Thirteen real cities, built from open 3D building data and painted like a comic at sunset.*
 
-<img src="docs/media/shot-manhattan.webp" width="100%" alt="Swinging over Manhattan with a THWIP! and a ×2 combo">
+<img src="docs/media/shot-manhattan.webp" width="100%" alt="Swinging down a Manhattan street at the golden hour">
 
 </div>
 
@@ -26,24 +26,24 @@ The swinging is physics, not canned animation. The line is a real constraint, mo
 
 <table>
 <tr>
-<td width="33%"><img src="docs/media/shot-tokyo.webp" alt="Racing through Shinjuku"></td>
-<td width="33%"><img src="docs/media/shot-paris.webp" alt="Paris from the top of the Eiffel Tower"></td>
-<td width="33%"><img src="docs/media/shot-istanbul.webp" alt="Istanbul from the top of Istanbul Sapphire"></td>
+<td width="33%"><img src="docs/media/shot-tokyo.webp" alt="Swinging over Shinjuku at night"></td>
+<td width="33%"><img src="docs/media/shot-paris.webp" alt="Swinging towards the Eiffel Tower at sunset"></td>
+<td width="33%"><img src="docs/media/shot-istanbul.webp" alt="In the air over Levent, Istanbul"></td>
 </tr>
 <tr>
-<td><code>?map=tokyo</code> · the Shinjuku Sky Run</td>
-<td><code>?map=paris</code> · the start, on the Eiffel Tower</td>
-<td><code>?map=istanbul</code> · Levent from Istanbul Sapphire</td>
+<td><code>?map=tokyo</code> · Shinjuku at night</td>
+<td><code>?map=paris</code> · past the Eiffel Tower</td>
+<td><code>?map=istanbul</code> · over the avenue in Levent</td>
 </tr>
 <tr>
-<td><img src="docs/media/shot-dubai.webp" alt="Dubai from the Burj Khalifa"></td>
-<td><img src="docs/media/shot-photo.webp" alt="A photo-mode frame from Tokyo"></td>
-<td><img src="docs/media/shot-manhattan.webp" alt="A combo in progress over Manhattan"></td>
+<td><img src="docs/media/shot-dubai.webp" alt="Dubai against the low sun"></td>
+<td><img src="docs/media/shot-photo.webp" alt="A photo-mode frame from Frankfurt"></td>
+<td><img src="docs/media/shot-manhattan.webp" alt="A Manhattan street in autumn"></td>
 </tr>
 <tr>
-<td><code>?map=dubai</code> · the start, on the Burj Khalifa</td>
+<td><code>?map=dubai</code> · into the low sun</td>
 <td><kbd>G</kbd> · a photo-mode frame, saved as PNG</td>
-<td><code>?map=manhattan</code> · a combo in progress</td>
+<td><code>?map=manhattan</code> · down a street in autumn</td>
 </tr>
 </table>
 
@@ -73,9 +73,9 @@ The swinging is physics, not canned animation. The line is a real constraint, mo
 | **View distance** | Standard, Far or Max. Far and Max stream more of the city and its trees to the horizon. |
 | **Rift transition** | Switching city tears the screen in red and cyan bands before the next city loads. |
 | **Title page** | A turning hero, a globe to spin and pick a city on, and each city's mission count. |
-| **Missions** | Three per city, 39 in all: deliveries, rooftop rescues, drone chases and landmark photos, scored in stars. |
+| **Missions** | Three per city, 39 in all: deliveries, rooftop rescues, drone chases and landmark photos, scored in stars. The people you rescue wave you in and clap when they are safe. |
 | **Race ghost** | Your best run rides beside you as a cyan silhouette. |
-| **Glide and slingshot** | Physics 2.7: hold jump while falling to glide; on a roof, swing with the stick pulled back to draw and throw yourself. 2.7 times have their own leaderboard tab, beside Classic. |
+| **Glide and slingshot** | Physics 2.7: hold jump while falling to glide; on a roof, swing with the stick pulled back to draw and throw yourself; on a touch screen, hold the slingshot button and drag to aim. 2.7 times have their own leaderboard tab, beside Classic, on community courses too. |
 | **People react** | Land close to a crowd and the nearest few stop to look, wave, hold up a phone or clap when your combo runs high. |
 | **Street sounds** | Every city has its own synthesised street bed, loaded only for the city you play. |
 | **English and Türkçe** | The interface follows your browser's language, or pick one under Settings. |

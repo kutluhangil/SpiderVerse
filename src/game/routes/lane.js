@@ -7,3 +7,6 @@ export function laneOf(physics) {
   const [major,minor] = String(physics ?? '').split('.').map(Number)
   return major > 2 || major === 2 && minor >= 7 ? '~'+major+'.'+minor : ''
 }
+// Every lane there has been, the classic one first. A new physics adds its
+// own: a browser counts once among a course's finishers whichever it is on.
+export const LANES = ['','~2.7']

@@ -550,7 +550,8 @@ export function routes(ctx,players,outside) {
     }
     if(guests.length){
       visitors.length=0
-      for(const visit of guests)visit(t,dt,camera,player,visitors)
+      // From the last, so one that leaves as it is called skips no other.
+      for(let i=guests.length-1;i>=0;i--)guests[i](t,dt,camera,player,visitors)
       person.radius=1.41
       for(const a of visitors){
         person.center.set(a.x,a.y+.9,a.z)

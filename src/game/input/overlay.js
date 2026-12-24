@@ -38,7 +38,7 @@ function markup(options) {
       </div>
       <div class="pad">
         <div class="stick" aria-hidden="true">${ring}<i></i></div>
-        ${touch('jump','Jump')}${touch('dive','Dive')}${touch('grip','Hold and drag to swing')}
+        ${touch('jump','Jump')}${touch('dive','Dive')}${touch('grip','Hold and drag to swing')}${touch('sling','Hold and drag to aim the slingshot')}
       </div>
       <div class="corner">
         <button class="music" type="button" data-do="toggleMusic" aria-label="Music" title="Music (M)"
@@ -378,13 +378,21 @@ export function overlay(on, state, invoke, canPulse=false) {
   function press(role, pressed) {
     get('[data-hold="'+role+'"]').classList.toggle('down',pressed)
   }
+  // The slingshot draws only with the feet on something, so its button is
+  // there only then.
+  let footing = false
+  function grounded(on) {
+    if (on === footing) return
+    footing = on
+    root.classList.toggle('grounded',on)
+  }
   function dispose() {
     clearTimeout(fade)
     if (menu.open) menu.close()
     root.remove()
   }
   update()
-  return {pad, update, fullscreen, activity, controllerBrand, stick, aim, press, navigate, unplug, dispose, view, offer, openPanel, back, keep,
+  return {pad, update, fullscreen, activity, controllerBrand, stick, aim, press, grounded, navigate, unplug, dispose, view, offer, openPanel, back, keep,
     // Whether the pause card itself is up: not the results, a board or a panel.
     get card(){return menu.open && !pauseCard.hidden},
     raceCard, set raceKeys(fn){raceKeys=fn}, set rumbles(fn){rumbles=fn; arrange()},

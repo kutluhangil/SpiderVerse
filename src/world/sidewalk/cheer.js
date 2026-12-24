@@ -12,6 +12,14 @@ const KINDS = ['look','wave','photo']
 
 const smooth = x => (x = Math.max(0,Math.min(1,x)), x*x*(3-2*x))
 
+// Turn a figure's head to someone dx,dz away on the ground, d metres off and
+// h above its feet.
+export function regard(a,dx,dz,h,d) {
+  const c = Math.cos(a.yaw), n = Math.sin(a.yaw), ahead = dx*n+dz*c
+  a.lookSide = Math.max(-.916,Math.min(.916,Math.atan2(dx*c-dz*n,Math.max(.95,ahead))))
+  a.lookHeight = Math.min(.68,.737*Math.atan2(h-.93,Math.max(.53,d)))
+}
+
 export function cheering() {
   const seen = [], going = new Set()
   return {
@@ -51,9 +59,7 @@ export function cheering() {
         }
         a.cheer = Math.min(1,smooth((t-a.reactFrom)/CHEER.rise))
         // The head follows the player.
-        const c = Math.cos(a.yaw), n = Math.sin(a.yaw), ahead = s.dx*n+s.dz*c
-        a.lookSide = Math.max(-.916,Math.min(.916,Math.atan2(s.dx*c-s.dz*n,Math.max(.95,ahead))))
-        a.lookHeight = Math.min(.68,.737*Math.atan2(s.h-.93,Math.max(.53,s.d)))
+        regard(a,s.dx,s.dz,s.h,s.d)
         // Standing still: the walk's clock is held back as long as it runs.
         if (a.route) a.offset -= a.speed*dt*a.cheer
       }

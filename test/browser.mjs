@@ -762,6 +762,30 @@ async function desktop(page,responses){
   log('Click to capture, Escape, resume and release passed')
 }
 
+// The slingshot's own button: there with the feet on the roof, held to draw,
+// dragged to aim, and let go to throw the player, when it goes away.
+async function slingshot(page,send,pad,start){
+  await page.locator('.pause').tap()
+  await option(page,'reset').tap()
+  await page.waitForFunction(([x,,z])=>Math.hypot(qa.eye[0]-x,qa.eye[2]-z)<.1,start)
+  const button=page.locator('[data-hold="sling"]')
+  await button.waitFor()
+  const at=await pad('[data-hold="sling"]',1)
+  await send('touchStart',at)
+  await page.locator('[data-hold="sling"].down').waitFor()
+  await send('touchMove',{...at,x:at.x+40})
+  await page.waitForFunction(x=>Math.abs(qa.eye[0]-x)>.8,start[0])
+  // Two seconds: a full draw even where frames come slowly.
+  await page.waitForTimeout(2000)
+  assert(await button.isVisible(),'The slingshot goes away while it is held')
+  await send('touchEnd')
+  await page.waitForFunction(([x,y,z])=>Math.hypot(qa.eye[0]-x,qa.eye[1]-y,qa.eye[2]-z)>12,start)
+  await button.waitFor({state:'hidden'})
+  await page.locator('.pause').tap()
+  await option(page,'reset').tap()
+  await page.waitForFunction(([x,,z])=>Math.hypot(qa.eye[0]-x,qa.eye[2]-z)<.1,start)
+}
+
 async function mobile(page){
   const driver=await page.context().newCDPSession(page)
   const send=(type,...touchPoints)=>driver.send('Input.dispatchTouchEvent',{type,touchPoints})
@@ -806,6 +830,8 @@ async function mobile(page){
     await page.locator('[data-hold="dive"].down').waitFor()
   },()=>send('touchEnd'))
   log('Two-thumb run and swing, jump, dive, pause and reset passed')
+  await slingshot(page,send,pad,active)
+  log('Slingshot button drawn, aimed and thrown, on the ground only')
   await moves(page,send,active,jump,grip)
   log('Touch zip and corner flick passed in portrait')
   const a={x:245,y:303,id:1},b={x:173,y:300,id:2}

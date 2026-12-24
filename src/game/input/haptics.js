@@ -3,7 +3,7 @@
 // never with reduced motion asked for.
 const key = 'swing-haptics'
 // Milliseconds for each button: a tick, and a firmer one for a jump.
-export const PULSE = {grip:10, jump:16, dive:10}
+export const PULSE = {grip:10, jump:16, dive:10, sling:10}
 
 export function haptics({device=()=>navigator, calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,
   storage=()=>localStorage}={}) {

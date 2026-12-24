@@ -30,11 +30,12 @@ async function call(path,body) {
   }
 }
 
-// The list: {mains:[{city,route,title,finished}], courses:[{id,name,author,
+// The list, each course with the best time on the boards of the physics
+// played here (routes/lane.js): {mains:[{city,route,title,finished}], courses:[{id,name,author,
 // city,orbs,finished,code,at}]}, or {error}: 'none' for a site with no
 // database, 'offline' for one out of reach.
-export async function list() {
-  const {status,data} = await call('/courses/list')
+export async function list(physics) {
+  const {status,data} = await call('/courses/list'+(physics ? '?physics='+encodeURIComponent(physics) : ''))
   if (status === 200 && Array.isArray(data?.courses) && Array.isArray(data?.mains)) return data
   return {error:status === 204 ? 'none' : 'offline'}
 }

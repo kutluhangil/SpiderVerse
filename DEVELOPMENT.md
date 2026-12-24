@@ -226,6 +226,11 @@ Ayrıntı ve ölçümler planın her fazının "Sonuç" paragrafında ve `docs/a
 - **Faz 39, fotoğraf:**
   - `ctx.still(draw,take,brushed)` (`src/render/index.js`): kareyi bir kez, büyütülmüş ve en yüksek kalitede çizer, `take` resmi okur, sonra oyunun kendi karesini geri koyar. Boyut sınırı `src/photo.js` içindeki `enlarged`.
   - `src/render/brush.js`: şehri fırça darbesiyle boyayan filtre (anizotropik Kuwahara). Kazancı `brush` bütün kademelerde 0; yalnız "Fotoğraf dokusu: Boya" seçiliyken fotoğrafta açılır. Capture build'de `look.set('brush',1)`.
+- **Faz 40, Plan 3 eksikleri:**
+  - Dokunmatik sapan tuşu: `sling` (`src/game/input/`). `src/main.js` ayak yerdeyken `ui.grounded(true)` der; CSS tuşu yalnız o zaman gösterir.
+  - `src/world/sidewalk/stranded.js` (`ctx.stranded(points,done)`): kurtarma görevinin insanları; kaldırım figürleri `ctx.sidewalkGuests` ile çizilir, bakışları `cheer.js` içindeki `regard` ile.
+  - Topluluk parkurlarının skor tabloları fizik başına ayrıdır: `LANES` (`src/game/routes/lane.js`), `/courses/list?physics=2.7`.
+  - `npm run capture` sonrası `node scripts/media.mjs [ad ...]` README görüntülerini (`docs/media/shot-*.webp`) çeker.
 
 ## 5. Repo Hijyeni ve Hariç Tutulan Ham Veriler
 

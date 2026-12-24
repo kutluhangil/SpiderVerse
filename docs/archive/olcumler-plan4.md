@@ -427,3 +427,30 @@ Görüntü: Manhattan, İstanbul, Londra ve Paris, altın saat ve gece, summit v
 | 390×844 telefon taklidi, boya | 713×1543 | 1302×2744 | 450 ms |
 
 Telefon satırı bu bilgisayarda taklit edildi; gerçek telefonda denenmedi.
+
+## Faz 40, 2026-12-24
+
+### Oyun karesi, eski ve yeni build
+
+1920×1080, teras görüntüsü, altı tur.
+
+| Şehir | Saat | Önce ms | Sonra ms | Fark |
+| :--- | :--- | :--- | :--- | :--- |
+| Manhattan | altın | 5,64 | 5,72 | +0,08 |
+| Manhattan | gece | 5,60 | 5,53 | -0,07 |
+| İstanbul | altın | 5,57 | 5,55 | -0,02 |
+| İstanbul | gece | 5,60 | 5,59 | -0,01 |
+| Tokyo | altın | 5,78 | 5,77 | -0,01 |
+| Tokyo | gece | 6,42 | 6,36 | -0,06 |
+
+### Kare hızı
+
+Otomatik kalite, 2231×1394, şehir başına 4 saniye, ekran 60 Hz. On iki şehir 60 FPS ve en yavaş %1'lik dilimde 59,5; Sunset City 59,8 FPS ve 44,8 (tek bir 33 ms'lik kare). Kalite hiçbir şehirde düşmedi. Ölçüm geliştirme bilgisayarında yapıldı; telefon ölçümü cihaz turunda.
+
+### Görüntü
+
+13 şehir, üç saat, summit, street ve close: 117 kare, Faz 37'nin tam setiyle karşılaştırıldı. En büyük fark %0,54 (Chicago, street, öğle), sonra %0,27 (Berlin, street, gece) ve %0,16 (Manhattan, street, öğle); kalan karelerin hepsi %0,22'nin altında. Chicago karesi tek başına çekildiğinde Faz 39 ve Faz 40 build'leri aynı farkı verdi, yani fark bu fazdan değil, karelerin çekilme sırasından gelir.
+
+### Konsol
+
+13 şehir, 1280×720 masaüstü ve 390×844 telefon taklidi, birkaç saniye oyun: hata yok, 400 ve üstü yanıt yok.

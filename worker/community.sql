@@ -8,9 +8,9 @@
 -- (src/game/courses/code.js), so the same course is one row while it is
 -- up. `player_id` is the publishing browser's ID hashed as race_times
 -- hashes it, and `author_name` its name on the boards, kept in step when
--- it changes. `finishers` counts the browsers on its all-time board that
--- are on show, one each however many runs, kept by the Worker as each
--- one's first run goes on. A row with `hidden` 1 is one we took off the
+-- it changes. `finishers` counts the browsers on its all-time boards that
+-- are on show, one each however many runs and whichever physics they were
+-- on, kept by the Worker as each one's first run goes on. A row with `hidden` 1 is one we took off the
 -- list, and `deleted` 1 one its author took down, when they could: either is
 -- left off the list and its board stops answering. Both rows stay.
 CREATE TABLE IF NOT EXISTS community_courses (
@@ -34,12 +34,22 @@ DROP INDEX IF EXISTS community_list;
 CREATE INDEX IF NOT EXISTS community_ranked ON community_courses(hidden, deleted, finishers DESC, created_at DESC, id DESC);
 -- What one browser has published, for its limits.
 CREATE INDEX IF NOT EXISTS community_authors ON community_courses(player_id, created_at);
+-- A maker's first run used to go on the classic boards whatever physics it
+-- was on. From 2.7 on each has boards of its own (src/game/routes/lane.js):
+-- move those runs there, keeping the better time where one is there already.
+INSERT INTO race_times (route,board,player_id,name,time_cs,splits,input_type,run,hidden,set_at,changed_at,physics)
+  SELECT route,board||'~2.7',player_id,name,time_cs,splits,input_type,run,hidden,set_at,changed_at,physics
+  FROM race_times WHERE route LIKE 'c-%' AND physics = '2.7' AND instr(board,'~') = 0
+  ON CONFLICT(route,board,player_id) DO UPDATE SET time_cs=excluded.time_cs,splits=excluded.splits,
+    input_type=excluded.input_type,set_at=excluded.set_at WHERE excluded.time_cs < race_times.time_cs;
+DELETE FROM race_times WHERE route LIKE 'c-%' AND physics = '2.7' AND instr(board,'~') = 0;
 -- The same count for each city's own course, its main course on the list,
 -- kept in race_stats under 'finished:' and the course's key. Counted here
 -- from the all-time boards; the Worker adds each first finish after that.
 INSERT INTO race_stats (key, value, at)
-  SELECT 'finished:' || route, COUNT(*), CAST(strftime('%s', 'now') AS INTEGER)
-  FROM race_times WHERE board = 'all' AND hidden = 0 AND route NOT LIKE 'c-%' GROUP BY route
+  SELECT 'finished:' || route, COUNT(DISTINCT player_id), CAST(strftime('%s', 'now') AS INTEGER)
+  FROM race_times WHERE (board = 'all' OR board LIKE 'all~%') AND hidden = 0 AND route NOT LIKE 'c-%' GROUP BY route
   ON CONFLICT(key) DO UPDATE SET value = excluded.value, at = excluded.at;
 UPDATE community_courses SET finishers =
-  (SELECT COUNT(*) FROM race_times WHERE route = 'c-' || community_courses.id AND board = 'all' AND hidden = 0);
+  (SELECT COUNT(DISTINCT player_id) FROM race_times WHERE route = 'c-' || community_courses.id
+    AND (board = 'all' OR board LIKE 'all~%') AND hidden = 0);

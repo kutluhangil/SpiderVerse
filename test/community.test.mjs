@@ -56,19 +56,21 @@ function site(){
   }
   const publish=async (id,name,text,author='Rook',run)=>
     call('/courses/publish',{v:1,id,author,name,code:text,run:run??await cleared(text)})
-  const list=()=>call('/courses/list')
+  // As today's page asks: the list and a board on the boards of its physics.
+  const list=(physics=loop.physics)=>call('/courses/list'+(physics?'?physics='+physics:''))
+  const boardOf=(route,physics=loop.physics)=>call('/race/board?route='+route+(physics?'&physics='+physics:''))
   // A run through a course, `time` hundredths long, on its board as the
   // game sends it: each leg takes its share by its floor (`legs`, the
   // course's fastest), or an even share of `legs` orbs.
-  async function run(id,name,route,legs,time){
+  async function run(id,name,route,legs,time,physics=loop.physics){
     now+=time*10+9000
     const {data:{token}}=await call('/race/start',{v:1,route})
     const weight=Array.isArray(legs)?legs.map(f=>f+50):Array(legs).fill(1),whole=weight.reduce((x,y)=>x+y)
     let sum=0
     const splits=weight.map(w=>Math.round(time*(sum+=w)/whole))
-    return call('/race/submit',{v:1,route,id,name,token,splits,input:'keyboard'})
+    return call('/race/submit',{v:1,route,id,name,token,splits,input:'keyboard',...physics?{physics}:{}})
   }
-  return {call,publish,cleared,list,run,sql,env,skip:ms=>now+=ms}
+  return {call,publish,cleared,list,boardOf,run,sql,env,skip:ms=>now+=ms}
 }
 
 test('the Worker reads a course with the game\'s own decoder and checks it as the game checks a link',()=>{
@@ -89,7 +91,7 @@ test('the Worker reads a course with the game\'s own decoder and checks it as th
 })
 
 test('a course goes on the list with its maker\'s run, named, and the same course once',async()=>{
-  const {publish,cleared,list,call,sql}=site()
+  const {publish,cleared,list,call,boardOf,sql}=site()
   const a=uuid(),text=code()
   // Its maker's run through it is its board's first time.
   const run=await cleared(text,15000)
@@ -99,7 +101,7 @@ test('a course goes on the list with its maker\'s run, named, and the same cours
   assert.match(course.id,/^[0-9a-z]{8}$/)
   assert.deepEqual({...course,id:0},{id:0,name:'Bridge Dash',author:'Rook',city:'sunset',orbs:6,finished:1,code:text,at:noon/1000})
   assert.equal(r.data.time,run.splits.at(-1))
-  const board=(await call('/race/board?route='+routeOf(course.id))).data.boards
+  const board=(await boardOf(routeOf(course.id))).data.boards
   assert.deepEqual([board.all.rows.map(x=>[x.name,x.time]),board.day.rows.map(x=>x.name)],[[['Rook',run.splits.at(-1)]],['Rook']])
   const stored=sql.prepare('SELECT * FROM community_courses').all()
   assert.equal(stored.length,1)
@@ -251,7 +253,7 @@ test('one browser publishes fifty courses a day, and more the next, a few second
 })
 
 test('the list ranks both cities by players who finished, all time, then newest, and shows its first fifty',async()=>{
-  const {publish,list,run,skip,sql,call}=site()
+  const {publish,list,run,skip,sql,boardOf}=site()
   const ids=[]
   for(let i=0;i<4;i++){
     ids.push((await publish(uuid(),'Course '+i,code(3,i*3))).data.course.id)
@@ -268,7 +270,7 @@ test('the list ranks both cities by players who finished, all time, then newest,
   assert.deepEqual(data.courses.map(c=>[c.name,c.finished]),[['Course 1',4],['Course 2',2],['Course 3',1],['Course 0',1]])
   // Each with the first time on its own board.
   for(const c of data.courses){
-    const board=(await call('/race/board?route='+routeOf(c.id))).data.boards.all.rows
+    const board=(await boardOf(routeOf(c.id))).data.boards.all.rows
     assert.equal(c.best,board[0].time)
   }
   // The count from the backfill is the same as the one kept as runs arrive.
@@ -299,7 +301,7 @@ test('the list ranks both cities by players who finished, all time, then newest,
 })
 
 test('a published course keeps its own board, with the city\'s checks on every run',async()=>{
-  const {publish,run,call,env}=site()
+  const {publish,run,call,boardOf,env}=site()
   const {data:{course}}=await publish(uuid(),'Short Hop',code(4))
   const route=routeOf(course.id)
   const own=await courseOf(env.PLAY,route)
@@ -308,7 +310,7 @@ test('a published course keeps its own board, with the city\'s checks on every r
   const r=await run(uuid(),'Wren',route,4,6000)
   assert.equal(r.status,200)
   assert.deepEqual(r.data.rank,{day:1,all:1})
-  const {data}=await call('/race/board?route='+route)
+  const {data}=await boardOf(route)
   assert.equal(data.route,route)
   assert.deepEqual(data.boards.all.rows.map(x=>x.name),['Wren','Rook'])
   // No faster than the course allows, every orb in order, under an hour.
@@ -421,4 +423,55 @@ test('an attempt at a published course is recorded as the city\'s are, under its
   assert.equal(await send(record('c-zzzzzzzz',[1500,3000,4500,6000],'finish')),400)
   assert.deepEqual(sql.prepare('SELECT course,end_reason,rings FROM race_attempts ORDER BY rings DESC').all().map(r=>({...r})),
     [{course:routeOf(course.id),end_reason:'finish',rings:4},{course:routeOf(course.id),end_reason:'restart',rings:2}])
+})
+
+test('a published course keeps today\'s physics and the classic one apart, and counts a player once',async()=>{
+  const {publish,cleared,list,boardOf,run,sql}=site()
+  const maker=uuid(),text=code(4)
+  const {data:{course,time}}=await publish(maker,'Short Hop',text)
+  const route=routeOf(course.id),names=async physics=>(await boardOf(route,physics)).data.boards.all.rows.map(r=>r.name)
+  // The maker's run is on the boards of the physics it was set on.
+  assert.deepEqual([await names(loop.physics),await names(null)],[['Rook'],[]])
+  assert.deepEqual([(await list()).data.courses[0].best,(await list(null)).data.courses[0].best],[time,null])
+  // A run from an older page goes on the classic boards, and the list a
+  // page reads has the best time of its own.
+  const wren=uuid()
+  assert.equal((await run(wren,'Wren',route,4,6000,null)).status,200)
+  assert.deepEqual([await names(loop.physics),await names(null)],[['Rook'],['Wren']])
+  assert.deepEqual([(await list()).data.courses[0].best,(await list(null)).data.courses[0].best],[time,6000])
+  // The same player on today's physics is no new finisher, here or counted afresh.
+  assert.equal((await run(wren,'Wren',route,4,5500)).status,200)
+  assert.equal((await list()).data.courses[0].finished,2)
+  const again=()=>sql.exec(readFileSync(new URL('../worker/community.sql',import.meta.url),'utf8'))
+  again()
+  assert.equal((await list()).data.courses[0].finished,2)
+  // A maker without a recorded physics goes on the classic boards.
+  const {physics,...older}=await cleared(code(5))
+  const old=(await publish(uuid(),'Old Hop',code(5),'Kite',older)).data.course
+  assert.equal(physics,loop.physics)
+  assert.deepEqual((await boardOf(routeOf(old.id),null)).data.boards.all.rows.map(r=>r.name),['Kite'])
+})
+
+test('a maker\'s run left on the classic boards moves to its own, the better time kept',async()=>{
+  const {publish,boardOf,sql}=site()
+  const again=()=>sql.exec(readFileSync(new URL('../worker/community.sql',import.meta.url),'utf8'))
+  const {data:{course,time}}=await publish(uuid(),'Short Hop',code(4)),route=routeOf(course.id)
+  const rows=()=>sql.prepare('SELECT board,time_cs FROM race_times ORDER BY board').all().map(r=>[r.board,r.time_cs])
+  const kept=rows()
+  // As a Worker before the split stored it.
+  sql.prepare("UPDATE race_times SET board=replace(board,'~2.7','')").run()
+  assert.deepEqual((await boardOf(route)).data.boards.all.rows,[])
+  again()
+  assert.deepEqual(rows(),kept)
+  assert.deepEqual((await boardOf(route)).data.boards.all.rows.map(r=>[r.name,r.time]),[['Rook',time]])
+  // One on each: the faster stays, whichever it was, and running it again
+  // changes nothing.
+  for(const by of [-100,100]){
+    sql.prepare(`INSERT INTO race_times SELECT route,'all',player_id,name,time_cs+?,splits,input_type,run,hidden,set_at,changed_at,physics
+      FROM race_times WHERE board='all~2.7'`).run(by)
+    again()
+    assert.deepEqual(rows().filter(([board])=>board.startsWith('all')),[['all~2.7',time-100]])
+  }
+  again()
+  assert.equal(rows().length,2)
 })

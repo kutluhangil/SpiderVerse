@@ -2,7 +2,7 @@
 
 > Tarih: 2026-12-23. Önceki planlar: `GELISTIRME-PLANI.md` (Faz 0–7), `GELISTIRME-PLANI-2.md` (Faz 8–16), `GELISTIRME-PLANI-3.md` (Faz 17–28). Bu plan Faz 29'dan başlar.
 >
-> **Durum: Paket A (Faz 29–32) ve Faz 33–39 tamam, 2026-12-24.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
+> **Durum: Faz 29–40 tamam, 2026-12-24; yalnız gerçek cihaz turu ve Kutluhan'ın onayını bekleyen Plan 3 işleri açık.** Kutluhan oyunu yerelde inceledi, "eksikler var ama iyi olmuş" diyerek yayımlanmasını istedi; ardından bütün fazların sırayla bitirilmesini ve her faz sonunda commit ile push yapılmasını istedi. Ölçümler: `docs/archive/olcumler-plan4.md`.
 >
 > Bu belge Claude Code'un faz faz uygulaması için yazıldı. Her faz tek başına teslim edilebilir; bir faz bitmeden sonrakine geçilmez. Bu planda her faz sonunda commit ve push yapılır (Kutluhan'ın 2026-12-23 izni); build ve testler geçtiğinde ev sunucusuna deploy sormadan yapılabilir.
 
@@ -427,7 +427,7 @@ Kabul ölçütleri: GPU farkı 1080p'de +0,1 ile +0,5 ms arası (sınır 1,2). 1
 - **Ölçüm:** Gece farkı ortalama 23,2 → 55,5 (2,4 kat), kaybolan çizgi payı %26 → %5,5. 76 gece karesinin 56'sı iki katı geçiyor; sokak ve yakın kameralarda ancak yarısı. Chicago'nun iki, Sunset City'nin bir karesi Faz 29'un altında kaldı. Zirvede altın ve öğle biraz geriledi.
 - **Yakın lamba:** Vitrin ve sokak lambaları oyuncuya kendi yerlerinden vurur (`ctx.lamp`); tabela rengi ceketin o yana bakan tarafına düşer.
 - **Temas:** El ve ayak gölgesi zaten vardı (`touch.js`). İnişte zeminde yumuşak koyulaşma eklendi; koyu asfaltta neredeyse seçilmez, açık kaldırımda belirgindir.
-- **Malzeme:** Deri, saten, kot, triko, saç ve ten ayrı parlar. Sekiz portre yan yana bakıldı; `art/people` içindeki portreler henüz yenilenmedi, Faz 40'ta yapılacak.
+- **Malzeme:** Deri, saten, kot, triko, saç ve ten ayrı parlar. Sekiz portre yan yana bakıldı; `art/people` içindeki portreler Faz 40'ta yenilendi.
 - **Kamera önü:** `src/render/part.js`. Yaprak, direk, tabela, tente ve cephe demirleri oyuncunun önünde noktalara dağılır. Duvar, zemin ve kalabalık seyrelmez. Tokyo'da direk, Amsterdam'da ağaç tacı içinde oyuncu tamamen görünüyor.
 - **Bütçe:** Fark −0,27 ile +0,28 ms arasında. Manhattan öğlede bir ölçüm +0,76 verdi, uzun tekrarı −0,08.
 
@@ -495,6 +495,14 @@ Kabul ölçütleri: GPU farkı 1080p'de +0,1 ile +0,5 ms arası (sınır 1,2). 1
 **Kutluhan'ın onayını bekleyen Plan 3 işleri:** şehir imzalarının görünümü, süzülme ve sapanın hissi, 13 sokak sesinin dinlenmesi.
 
 **Kabul:** Plan 3'teki bitiş listesinin tamamı; 13 şehirde konsol hatası yok; telefonda ≥ 30 FPS.
+
+**Sonuç (2026-12-24):** 1, 2, 3, 5 ve 6 bitti. 4. madde (gerçek cihaz turu) Kutluhan'da.
+- **Sapan tuşu:** Ayaklar yere basınca sallanma tuşunun sol üstünde çıkar, havada kaybolur. Basılı tutmak gerer, sürüklemek yönü çevirir, bırakmak fırlatır. Dört telefon boyunda bakıldı; dokunmatik tarayıcı testi tuşu da dener.
+- **Topluluk parkurları:** Parkuru yapanın süresi ve listedeki en iyi süre artık kendi fiziğinin sekmesinde (Klasik ya da 2.7). Aynı oyuncu iki sekmede de koşarsa parkuru bitiren bir kişi sayılır. Yolda bir hata düzeldi: yalnız 2.7'de bitirenler, sunucu her yeniden başladığında bitiren sayısından düşüyordu.
+- **Kurtarma:** Bekleyen kişiler artık kaldırımdaki gerçek insan modelleri. Uzaktan el sallar, yaklaşınca oyuncuya döner, kurtulunca alkışlar ve solarak çıkar (`src/world/sidewalk/stranded.js`).
+- **Görseller:** README'nin altı görüntüsü `scripts/media.mjs` ile yeniden çekildi. Başlık sayfasındaki sekiz portre ve dönen şeritler yeni malzemeyle yenilendi.
+- **Konsol:** 13 şehir, masaüstü ve telefon taklidi: hata yok. Her sayfada çıkan tek uyarı (`Permissions-Policy` içindeki tanınmayan `pointer-lock`) kaldırıldı.
+- **Hız:** Geliştirme bilgisayarında 13 şehirde 59,8–60 FPS; kare maliyeti Faz 39 ile aynı (fark en çok 0,08 ms). Telefondaki 30 FPS koşulu gerçek cihazda ölçülmedi; cihaz turunu bekliyor.
 
 ---
 

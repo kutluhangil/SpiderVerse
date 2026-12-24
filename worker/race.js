@@ -7,7 +7,7 @@ import {check,plain} from '../src/game/routes/names.js'
 import {decode} from '../src/game/courses/code.js'
 import {refuse} from '../src/game/courses/fit.js'
 import {trouble} from './trouble.js'
-import {laneOf} from '../src/game/routes/lane.js'
+import {laneOf,LANES} from '../src/game/routes/lane.js'
 
 // Each city's course keeps its own board under its own key, and so does each
 // course a player published. An unknown key is answered with its newer key,
@@ -245,8 +245,9 @@ function counted(db,course,seconds){
 // Puts a run on the day's board and the all-time board, each row keeping
 // its best time, and returns whether it is the browser's first finish on the
 // course: whether its rows read before the run (`old`, by board) held no
-// all-time row. Knowing costs no read of its own; the checks for a run sent
+// all-time row, on any physics's boards. Knowing costs no read of its own; the checks for a run sent
 // twice and for a burst rest on the same read.
+const ever=LANES.map(lane=>'all'+lane)
 export async function save(db,[day,all],physics,old){
   try{
     await db.prepare(insert).bind(...day,physics,...all,physics).run()
@@ -254,7 +255,7 @@ export async function save(db,[day,all],physics,old){
     if(!/physics/.test(String(error?.message)))throw error
     await db.prepare(legacy).bind(...day,...all).run()
   }
-  return !old[all[1]]
+  return !ever.some(board=>old[board])
 }
 
 async function submit(p,db,now,limiter){
@@ -275,8 +276,8 @@ async function submit(p,db,now,limiter){
   const today=date(now),time=p.splits.at(-1),seconds=Math.floor(now/1000)
   const physics=physicsOf(p),lane=laneOf(physics),dayBoard=today+lane,allBoard='all'+lane
   const [bans,mine,allowed]=await Promise.all([banned(db,player,...forms(named.name)),
-    db.prepare(`SELECT board,time_cs,run,hidden,changed_at FROM race_times WHERE route=? AND player_id=? AND board IN (?,?)`)
-      .bind(route,player,dayBoard,allBoard).all(),
+    db.prepare(`SELECT board,time_cs,run,hidden,changed_at FROM race_times WHERE route=? AND player_id=? AND board IN (?,${ever.map(()=>'?').join(',')})`)
+      .bind(route,player,dayBoard,...ever).all(),
     !named.reserved||owns(db,player,named.name)])
   const shut=bans.results.some(b=>b.entry===player)
   if(!allowed||bans.results.some(b=>b.entry!==player))return json(422,{error:'name',reason:'blocked'})

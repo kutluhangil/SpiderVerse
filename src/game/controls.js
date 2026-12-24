@@ -57,9 +57,9 @@ export function controls(canvas, config) {
     bound = loadKeys()
     ;({shortcuts, actions, directions} = keyTables(bound))
   })
-  const jump = button(), grip = button(), dive = button()
+  const jump = button(), grip = button(), dive = button(), sling = button()
   let gripWins = false, leapHeld = 0
-  const held = {jump, grip, dive}
+  const held = {jump, grip, dive, sling}
   const ui = overlay(on, state, invoke, !!config.haptics?.able)
   const pointer = pointers(on, canvas, state, held, ui, invoke, role=>config.haptics?.tap(role))
   const pad = gamepad(on, state, held, ui, invoke)
@@ -120,6 +120,7 @@ export function controls(canvas, config) {
     grip.reset()
     jump.reset()
     dive.reset()
+    sling.reset()
     gripWins = false
     leapHeld = 0
     pointer.reset()
@@ -151,21 +152,22 @@ export function controls(canvas, config) {
     const y = steering ? forward - back : pointer.y + pad.y
     const length = Math.max(1, Math.hypot(x,y))
     const jumped = jump.value, gripped = grip.value, diving = dive.value
-    const swing = grip.tick(), plunge = dive.tick()
+    const swing = grip.tick(), plunge = dive.tick(), drawn = sling.tick()
     // Overlap is normal when exchanging Q for E at the bottom of a
     // dive. Honour the new press before the previous finger lifts.
     if (swing && !gripped) gripWins = true
     else if (plunge && !diving) gripWins = false
     const leap = jump.tick()
     // 2.7 (motion/glide.js): the jump held a moment is a glide while
-    // falling; Swing with the stick pulled back draws the slingshot.
+    // falling; Swing with the stick pulled back draws the slingshot, as
+    // a touch screen's own button for it does.
     leapHeld = leap ? leapHeld+1 : 0
     return {
       x:x/length, y:y/length,
       walk:keys.has('KeyC') || pad.walk,
       run:keys.has(bound.run) || keys.has('ShiftRight') || pointer.run || pad.run,
       jump:leap, jumpDown:jump.value && !jumped,
-      glide:leapHeld >= GLIDE_HOLD, sling:swing && y/length < -.5,
+      glide:leapHeld >= GLIDE_HOLD, sling:drawn || swing && y/length < -.5,
       grip:swing, gripDown:swing && !gripped, gripUp:!swing && gripped,
       dive:plunge && !(swing && gripWins),
       // The swing button thrown sideways: -1 left, 1 right.
@@ -193,6 +195,6 @@ export function controls(canvas, config) {
     ui.dispose()
   }
 
-  return { read, look, reset, sync, menu:ui, rumble:pad.rumble, feel:pad.feel,
+  return { read, look, reset, sync, grounded:ui.grounded, menu:ui, rumble:pad.rumble, feel:pad.feel,
     get device(){return ui.device}, get hide() { return state.hide }, dispose }
 }

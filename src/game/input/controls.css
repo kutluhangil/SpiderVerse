@@ -191,9 +191,13 @@ body:has(>#open-full) .ink-controls .play .corner {top:calc(var(--top) + 50px)}
   width:calc(92px*var(--u));
   height:calc(92px*var(--u));
 }
-.ink-controls [data-hold="jump"],.ink-controls [data-hold="dive"] {width:calc(62px*var(--u));height:calc(62px*var(--u))}
+.ink-controls [data-hold="jump"],.ink-controls [data-hold="dive"],.ink-controls [data-hold="sling"] {width:calc(62px*var(--u));height:calc(62px*var(--u))}
 .ink-controls [data-hold="jump"] {right:calc(var(--bx) + 6px*var(--u));bottom:calc(var(--by) + 174px*var(--u))}
 .ink-controls [data-hold="dive"] {right:calc(var(--bx) + 83px*var(--u));bottom:calc(var(--by) + 8px*var(--u))}
+/* The slingshot, up and to the left of Swing, only with the feet on a roof
+   or a street, or while it is held. */
+.ink-controls [data-hold="sling"] {right:calc(var(--bx) + 102px*var(--u));bottom:calc(var(--by) + 153px*var(--u))}
+.ink-controls:not(.grounded) [data-hold="sling"]:not(.down) {display:none}
 .ink-controls .stick {
   display:grid;
   place-items:center;

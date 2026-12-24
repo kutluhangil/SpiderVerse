@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {race,digest,recount,save,laneOf} from '../worker/race.js'
+import {LANES} from '../src/game/routes/lane.js'
+import {PHYSICS_VERSION} from '../src/game/motor.js'
 import {version,rings,fastest,fastestRun,windows} from '../src/game/routes/course.js'
 import {check,tidy,suggest,plain} from '../src/game/routes/names.js'
 import {shown,counted,everyone} from '../src/game/routes/board.js'
@@ -852,6 +854,8 @@ test('the game shows the all-time board',async()=>{
 
 test('from 2.7 on, runs race on boards of their own, and the classic boards keep the rest',async()=>{
   assert.deepEqual(['2.6','2.5',null,'','2.7','2.7.1','2.10','3.0'].map(laneOf),['','','','','~2.7','~2.7','~2.10','~3.0'])
+  // The lane of the physics played now is one of those a finisher is looked for on.
+  assert(LANES.includes(laneOf(PHYSICS_VERSION)))
   const {run,rows,skip,board}=site()
   const a=uuid(),b=uuid()
   assert.equal((await run(a,'Rook',5000,{physics:'2.6'})).status,200)

@@ -135,7 +135,7 @@ export default {
     const response=await serve(request,env,url,path)
     response.headers.set('X-Content-Type-Options','nosniff')
     response.headers.set('Referrer-Policy','strict-origin-when-cross-origin')
-    response.headers.set('Permissions-Policy','gamepad=(self), fullscreen=(self), pointer-lock=(self), camera=(), microphone=(), geolocation=(), payment=(), usb=()')
+    response.headers.set('Permissions-Policy','gamepad=(self), fullscreen=(self), camera=(), microphone=(), geolocation=(), payment=(), usb=()')
     response.headers.set('Cross-Origin-Opener-Policy','same-origin')
     if(url.protocol==='https:')response.headers.set('Strict-Transport-Security','max-age=31536000')
     if(path==='/'||path==='/index.html'){

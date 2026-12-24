@@ -8,6 +8,8 @@ const grip = {role:'grip',x:302,y:674,r:46}
 const jump = {role:'jump',x:333,y:588,r:31}
 const dive = {role:'dive',x:256,y:754,r:31}
 const buttons = [jump,dive,grip]
+// On the ground, the slingshot's button beside them.
+const sling = {role:'sling',x:237,y:609,r:31}
 
 test('a thumb lands on the nearest button, well outside its drawn edge', () => {
   for (const b of buttons) {
@@ -29,6 +31,18 @@ test('a thumb lands on the nearest button, well outside its drawn edge', () => {
   assert.equal(land(buttons,120,300),null)
   assert.equal(land(buttons,195,674),null)
   assert.equal(land([],302,674),null)
+})
+
+test('the slingshot is pressed where it is drawn, keeps its thumb, and is never slid onto', () => {
+  const all = [...buttons,sling]
+  assert.equal(land(all,sling.x,sling.y),sling)
+  for (const b of buttons) {
+    assert.equal(land(all,b.x,b.y),b)
+    assert.ok(Math.hypot(b.x-sling.x,b.y-sling.y) >= b.r+sling.r+12,'clear of '+b.role)
+    // Its thumb is aiming, wherever it goes; theirs passes over it.
+    assert.equal(slide(all,sling,b.x,b.y),sling)
+    assert.notEqual(slide(all,b,sling.x,sling.y),sling)
+  }
 })
 
 // A move of dx,dy from where the thumb came down at fromX,fromY.

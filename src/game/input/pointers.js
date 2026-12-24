@@ -1,6 +1,6 @@
 // Touch uses a floating walk stick, free camera drag, and a second stick
 // embedded in the swing button so both thumbs can stay down through a turn.
-// The three action buttons are one cluster under the right thumb, found
+// The action buttons are one cluster under the right thumb, found
 // by feel and slid between without lifting (cluster.js).
 import { land, slide } from './cluster.js'
 
@@ -283,7 +283,8 @@ export function pointers(on, canvas, state, held, ui, invoke, feel=()=>{}) {
       const other = p === pinch[0] ? pinch[1] : pinch[0]
       const distance = (x,y)=>Math.hypot(other.x-x, other.y-y)
       zoom += (distance(oldX,oldY) - distance(p.x,p.y)) * .018
-    } else if (p.role === 'mouse' || p.role === 'orbit') {
+    } else if (p.role === 'mouse' || p.role === 'orbit' || p.role === 'sling') {
+      // The slingshot throws along the view, so its thumb turns it.
       const mouse = p.role === 'mouse'
       if (mouse && captured()) return
       if (mouse && !e.buttons) return up(e)

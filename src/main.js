@@ -614,6 +614,7 @@ function realtime(ctx,game,wardrobe){
     if(resize)fit()
     refresh=false
     ui.sync({sound:sound.on,music:sound.music,boundary:game.motor.action.boundary})
+    ui.grounded(['ground','land'].includes(game.motor.action.mode))
     const drawing=perf.now()
     game.render(n*beat,ui.hide)
     playing.show(!state.paused&&!ui.hide)

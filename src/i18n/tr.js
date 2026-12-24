@@ -92,6 +92,7 @@ export const tr = {
   // In-game hints and buttons
   'Hold to swing': 'Sallanmak için basılı tut',
   'Hold and drag to swing': 'Sallanmak için basılı tutup sürükle',
+  'Hold and drag to aim the slingshot': 'Sapanla nişan almak için basılı tutup sürükle',
   'Jump': 'Zıpla',
   'Hold Space': 'Boşluğu basılı tut',
   'Hold A': "A'yı basılı tut",

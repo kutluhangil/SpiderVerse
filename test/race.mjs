@@ -1373,7 +1373,7 @@ async function liveTouch(){
     assert(Math.abs(t.x+t.width-(p.x+p.width))<=1.5,`${what}: the pause button is not right-aligned with the city`)
     if(h<=575&&w>=420){
       assert(p.y+p.height>h*.75,`${what}: the pause button is not at the foot of the column`)
-      for(const hold of await page.locator('.ink-controls [data-hold]').all()){
+      for(const hold of await page.locator('.ink-controls [data-hold]:visible').all()){
         const r=await hold.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2
         const dx=Math.max(p.x-x,0,x-p.x-p.width),dy=Math.max(p.y-y,0,y-p.y-p.height)
         assert(Math.hypot(dx,dy)-r.width/2>=REACH,`${what}: the pause button is in reach of a thumb on ${await hold.getAttribute('data-hold')}`)

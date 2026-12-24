@@ -1,5 +1,6 @@
-// The three action buttons of a touch screen sit as one cluster under the
-// right thumb: Swing where the thumb rests, Jump above it and Dive below.
+// The action buttons of a touch screen sit as one cluster under the right
+// thumb: Swing where the thumb rests, Jump above it and Dive below. On the
+// ground the slingshot joins them, up and to the left of Swing.
 // These are the rules a thumb is read by there, apart from the page so they
 // can be checked on their own. A button is its role, its centre and its
 // drawn radius, in CSS pixels.
@@ -30,13 +31,14 @@ export function land(buttons, x, y) {
 // another button changes over to it without lifting: back down onto Swing
 // to catch a line again. A thumb on Swing stays on Swing wherever it goes:
 // it is dragging to aim, or thrown sideways for a corner, as far as it
-// likes. A thumb still `sliding` when it came onto Swing has not come to
+// likes. The slingshot is aimed by dragging too, so it keeps its thumb, and
+// is only ever pressed, never slid onto. A thumb still `sliding` when it came onto Swing has not come to
 // rest there yet, and may pass through.
 export function slide(buttons, current, x, y, sliding=false) {
-  if (current.role === 'grip' && !sliding) return current
+  if (current.role === 'sling' || current.role === 'grip' && !sliding) return current
   let best = ARRIVE, found = current
   for (const b of buttons) {
-    if (b === current) continue
+    if (b === current || b.role === 'sling') continue
     const d = edge(b,x,y)
     // On the way from one to the other, the nearer edge has it.
     if (d < best && d < edge(current,x,y)) {

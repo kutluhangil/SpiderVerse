@@ -1,4 +1,4 @@
-# Gerçek cihaz turu (Plan 3, Faz 28)
+# Gerçek cihaz turu (Plan 3 Faz 28, Plan 4 Faz 40)
 
 Bu tur Kutluhan'ın elinde yapılır. Masaüstündeki testler ve tarayıcı betikleri oyunun doğru çalıştığını gösterir, ama telefonun ısınmasını, dokunmatik hissini ve Safari'nin ses davranışını yalnızca gerçek bir cihaz söyler. Aşağıdaki liste her cihazda aynı sırayla yürünür. Ölçümler en alttaki tabloya yazılır, bulunan her sorun da `docs/GELISTIRME-PLANI-3.md` içindeki "Faz 28 bulguları" başlığına bir satır olarak eklenir.
 
@@ -13,7 +13,7 @@ Cihaz şarjda olmamalı ve ekran parlaklığı orta düzeyde olmalı. Böylece �
 1. **Başlık sayfası.** Logo, kahraman kartı ve dönen kahraman şeridi akıcı mı? Şehirler sekmesindeki küre parmakla çevrilebiliyor mu ve bir şehre dokununca seçiliyor mu? Türkçe bir cihazda metinler Türkçe mi, taşan ya da kırpılan bir yazı var mı?
 2. **Ses.** İlk dokunuşla ses başlıyor mu? Sokak sesi seçilen şehre ait mi (İstanbul'da martı ve vapur motoru, Tokyo'da sinyal tıkırtısı ve tren, Paris'te kafe tabakları)? Ses kapatılıp açılınca geri geliyor mu?
 3. **İki dakikalık oyun.** Her şehirde iki dakika sallanılır. Bu sürede `?hud` köşesindeki kare hızı not edilir: ilk otuz saniyedeki ortalama ve iki dakikanın sonundaki değer. Cihazın elde ne kadar ısındığı üç kademeyle yazılır: serin, ılık, sıcak.
-4. **Yeni hareketler.** Düşerken zıplama tuşunu basılı tutunca süzülme açılıyor mu? Çatıda sallanma tuşuyla çubuk geri çekilince sapan geriliyor ve fırlatıyor mu? Dokunmatikte sapan için ayrı tuş yoktur; bunun rahatsız edip etmediği yazılır.
+4. **Yeni hareketler.** Düşerken zıplama tuşunu basılı tutunca süzülme açılıyor mu? Çatıda sallanma tuşuyla çubuk geri çekilince sapan geriliyor ve fırlatıyor mu? Dokunmatikte ayaklar yere basınca sallanma tuşunun sol üstünde ayrı bir sapan tuşu çıkar: basılı tutunca gerer, sürükleyince yönü çevirir, bırakınca fırlatır, havada kaybolur. Başparmağın bu tuşa rahat uzanıp uzanmadığı ve yanlışlıkla basılıp basılmadığı yazılır.
 5. **Görev.** Duraklatma menüsünden Görevler açılır, bir görev bitirilir. Pankart, süre ve yıldızlı sonuç kartı okunaklı mı? Başlık sayfasındaki "Görevler n / 3" sayacı arttı mı?
 6. **Hayalet.** Bir yarış bitirilir, ikinci yarışta hayalet görünüyor mu? Ayarlardan Hayalet kapatılınca kayboluyor mu?
 7. **Yayalar.** Kaldırıma yakın inince yakındaki yayalar durup bakıyor, el sallıyor ya da telefon kaldırıyor mu? Hareket konforu açıkken flaş görünmüyor olmalı.
@@ -43,8 +43,12 @@ Her satır bir cihaz ve bir şehirdir. Kare hızı `?hud` köşesinden okunur. I
 | iPad | tokyo | | | | | | |
 | iPad | paris | | | | | | |
 | iPad | dubai | | | | | | |
+| Düşük güçlü dizüstü | manhattan | | | | | | |
+| Düşük güçlü dizüstü | tokyo | | | | | | |
+| 120 Hz ekran | manhattan | | | | | | |
+| 120 Hz ekran | istanbul | | | | | | |
 
-iPad'de beş şehir yeterlidir: en kalabalık iki şehir (manhattan, tokyo), en çok suyu olan şehir (istanbul), en yoğun tabelalı şehir (paris) ve en açık havalı şehir (dubai). Bir şehirde iPhone'daki değerden belirgin biçimde kötü bir sonuç çıkarsa o şehir iPad'de de tam turla denenir.
+Dizüstünde ve 120 Hz ekranda ikişer şehir yeterlidir; 120 Hz ekranda kare hızı sınırı ayarlardan kaldırılır ve hareketin akıcı olup olmadığı nota yazılır. iPad'de beş şehir yeterlidir: en kalabalık iki şehir (manhattan, tokyo), en çok suyu olan şehir (istanbul), en yoğun tabelalı şehir (paris) ve en açık havalı şehir (dubai). Bir şehirde iPhone'daki değerden belirgin biçimde kötü bir sonuç çıkarsa o şehir iPad'de de tam turla denenir.
 
 ## Bulgular nasıl yazılır
 

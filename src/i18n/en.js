@@ -71,6 +71,7 @@ export const en = Object.fromEntries([
   "Twists up top, quiet on the ground, loud in the air.",
   "Goggles up, silver hair down. Chases sunsets from rooftop to rooftop.",
   "Hold to swing",
+  "Hold and drag to aim the slingshot",
   "Hold and drag to swing",
   "Jump",
   "Hold Space",

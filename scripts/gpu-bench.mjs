@@ -49,6 +49,7 @@ try {
       const frame = () => new Promise(requestAnimationFrame)
       // Let the governor settle and a streamed city arrive before counting.
       for (let waited = 0; first && waited < 600 && (ctx.island?.pending > 0 || waited < 180); waited++) await frame()
+      const ready = new Set(ctx.renderer.info.programs)
       const times = [], calls = [], triangles = []
       let last = await frame(), start = last
       while (last-start < seconds*1000) {
@@ -62,7 +63,9 @@ try {
       }
       const sorted = times.slice().sort((a,b) => a-b), mean = a => a.reduce((s,x) => s+x,0)/a.length
       const hud = document.getElementById('frame-hud')?.textContent.split('\n') ?? []
-      return {frames:times.length,fps:+(1000/mean(times)).toFixed(1),
+      // Programs still resident after this turn that were absent at its start.
+      const newPrograms = ctx.renderer.info.programs.filter(p => !ready.has(p)).map(p => p.name || p.type)
+      return {newPrograms,frames:times.length,fps:+(1000/mean(times)).toFixed(1),
         meanMs:+mean(times).toFixed(2),p95Ms:+sorted[Math.floor(sorted.length*.95)].toFixed(2),
         p99Ms:+sorted[Math.floor(sorted.length*.99)].toFixed(2),over25:times.filter(ms => ms>25).length,
         low1Fps:+(1000/mean(sorted.slice(Math.floor(sorted.length*.99)))).toFixed(1),

@@ -1,4 +1,4 @@
-import { Box3, DynamicDrawUsage, Frustum, InstancedMesh, Matrix4, Vector3 } from 'three'
+import { Box3, DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, Vector3 } from 'three'
 import { Batch } from '../../batch.js'
 
 export const WALK=-19.05
@@ -94,6 +94,8 @@ function group(ctx,material,count,near) {
   mesh.count=0
   mesh.visible=false
   mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+  // Compile with vertex tints even when no crossing is visible at startup.
+  mesh.instanceColor=new InstancedBufferAttribute(new Float32Array(count*3),3).setUsage(DynamicDrawUsage)
   ctx.scene.add(mesh)
   const old=[]
   let changed=false,n=0
@@ -111,7 +113,6 @@ function group(ctx,material,count,near) {
       mesh.visible=n>0
       mesh.count=n
       if(changed) {
-        mesh.instanceColor.setUsage(DynamicDrawUsage)
         for(const a of [mesh.instanceColor,mesh.instanceMatrix]){
           a.clearUpdateRanges()
           a.addUpdateRange(0,n*a.itemSize)

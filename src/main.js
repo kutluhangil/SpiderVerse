@@ -413,6 +413,8 @@ function realtime(ctx,game,wardrobe){
     chime:won=>{if(sound.enabled)sound.effect((bell,out)=>chime(bell,out,won?5:0,won))}})
   // The city's record run, flown again beside the next (game/ghost).
   const shade=ghost(ctx,{course:chosen,low})
+  // These meshes joined after the loading pass, some still out of view.
+  ctx.prime()
   if(!proof)remember()
   // Courses players make: the maker, and a course a link brings, loaded the
   // first time either is wanted and never before.
@@ -781,7 +783,10 @@ async function start(){
   game.actor.wear(wardrobe.worn)
   game.web(wardrobe.web)
   ctx.shapes.length=0
-  if(!proof)game.summit()
+  // Live captures turn from the same summit and warm the same views as play.
+  // Still captures must start with an untouched camera history.
+  const playing=!proof||live
+  if(playing)game.summit()
   report?.phase('draws')
   await ctx.step('programs')
   ctx.prime()
@@ -790,7 +795,7 @@ async function start(){
   // A linked shader can still stall the first turn when its geometry and
   // samplers reach the driver for the first time. Exercise the other sides
   // on a small buffer under the loading screen, without advancing the game.
-  if(!proof){
+  if(playing){
     const {camera}=ctx, q=camera.quaternion.clone()
     const spot=camera.position.clone(),pivot=game.motor.position
     const yAxis=pivot.clone().set(0,1,0)
@@ -848,10 +853,7 @@ async function start(){
   if(proof){
     screen.hidden=true
     window.study=study(ctx,game)
-    if(live){
-      game.summit()
-      realtime(ctx,game,wardrobe)
-    }
+    if(live)realtime(ctx,game,wardrobe)
   }else{
     screen.classList.add('ready')
     realtime(ctx,game,wardrobe)

@@ -131,3 +131,22 @@ Kuru sahnede ıslak zemin geçişi zaten kapalı. Detay değişiminde Sunset Cit
 Ayrı Chrome zaman çizelgesinde Sunset City'nin ilk turu 721 karede sıçramayı tekrarlamadı. CPU adım + çizim p99 5,0 ms, en fazla 17,3 ms. Program durumunu soran GetProgramiv en fazla 12,9 ms, küçük çöp toplama 0,66 ms. Tur aralığında kaynak indirme olayı görülmedi. Sıçramanın nedeni doğrulanmadığı için shader yükleme sırasına müdahale edilmedi.
 
 **Doğrulama.** 820 birim testi, üretim derlemesi, yerel masaüstü ve dokunmatik tarayıcı kontrolleri geçti. Tarayıcının desteklemediği fare kilidi atlandı. Gerçek telefon ve yüksek yenilemeli ön plan ölçümleri açık.
+
+### 48 · İlk dönüşü yeniden ölçme
+
+Canlı ölçüm (`?proof&live`) zirveye yükleme bittikten sonra geçiyor, oyunun diğer üç yönü hazırladığı adımı atlıyordu. Canlı çekim artık zirvede başlayıp bu hazırlıktan geçiyor. Sabit çekimler eski kamera geçmişini koruyor. `scripts/gpu-bench.mjs` her turun sonunda başta olmayan ve hâlâ bellekte duran programları `newPrograms` alanında bildiriyor.
+
+Sunset City'de üç ayrı açılışta, hazırlık sonrasındaki dönüşte dört yeni program bağlandı. Oyun döngüsüne özel nesneler eklenince mevcut hazırlığı tekrar çağırmak üç temel materyal programını öne aldı. Dördüncü programın farkı kavşakların örnek başına rengiydi. Yakın ve uzak kaldırım grupları artık renk tamponunu ilk kez göründüklerinde değil oluşturulduklarında alıyor.
+
+`node scripts/gpu-bench.mjs curb48 --cities sunset,manhattan --repeat 3 --seconds 12` ile altı turda da yeni program listesi boştu. Her tur 2231×1394 Full, 4× MSAA, ölçek 1,00. Sütunlar sırasıyla ortalama FPS, en yavaş %1 FPS, p99, 25 ms üzeri kare ve en uzun kareyi gösteriyor.
+
+| Şehir ve tur | FPS | %1 | p99 ms | >25 ms | En uzun ms |
+|---|---:|---:|---:|---:|---:|
+| Sunset City 1 | 60 | 59,5 | 16,8 | 0 | 16,8 |
+| Sunset City 2 | 59,9 | 53 | 16,8 | 1 | 33,3 |
+| Sunset City 3 | 58,2 | 21 | 33,4 | 16 | 133,2 |
+| Manhattan 1 | 59,8 | 47,8 | 16,8 | 2 | 33,4 |
+| Manhattan 2 | 60 | 59,5 | 16,8 | 0 | 16,8 |
+| Manhattan 3 | 60 | 59,5 | 16,8 | 0 | 16,8 |
+
+Sunset City'de derlemeler bittikten sonra 36 saniye kesintisiz üç dönüşte WebGL çağrıları ve ana iş parçacığı izlendi. 60 FPS, 25 ms üzerinde kare yok, yeni program bağlantısı yok, 16 ms üzerinde fizik + çizim yok. Önceki 133,2 ms sıçrama tekrarlanmadı. Program hazırlığını doğruladık, tüm sıçramaların nedenini belirleyemedik. 821 birim testi ile üretim ve çekim derlemeleri geçti.

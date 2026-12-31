@@ -76,3 +76,9 @@ Gerçek azalma %14,6. Kalan fark eski sayacın aralardaki boşlukları da toplam
 **Görsel kontrol.** `npm run looks -- --times golden,night --views street,summit,swing,water` ile 13 şehirde 100 çift görüntü karşılaştırıldı. 99 çift %0,1 altında. Dubai altın saat sokak karesinde gölge kenarları değişti (%0,185). Aynı iki sürümün Dubai sokak ve sallanma çekimlerini tek sayfada yeniden aldığımızda dört karşılaştırma da %0,000 çıktı. İlk sapmanın kaynağı açık.
 
 **Sıradaki kontrol.** Hareketli uçuşta karo yükleme sırasında CPU sıçramalarını ve bulut maliyetini ayır. Daha agresif LOD kararını bu ölçümden sonra ver.
+
+### 41 · Dalış ve yükleme
+
+Manhattan 1080p Full altın saat, yedi dönüşümlü 20 karelik grubun ortancası. Yalnız skyClouds çağrısını kaldırınca yukarı bakış 2,93 → 2,85 ms, zirveden 30 adım koşup 2 adım zıplayarak 150 adım düştükten sonra 9,82 → 9,79 ms. Dağılım bu farktan büyük. Bulut ve LOD kalitesi korundu.
+
+310 m yükseklikte kare başına 3 m ilerleyen 480 karelik sentetik uçuşta draw çağrısı (GPU beklemesi dahil olabilir) yükleme bekleyen 330 karede ortanca 2,9 ms, p99 7,6 ms, en fazla 50,3 ms. Diğer 150 karede 3,4 / 8,3 / 8,8 ms. Tek sıçramayı karoya bağlayan kanıt yok.

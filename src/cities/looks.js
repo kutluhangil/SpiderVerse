@@ -21,13 +21,13 @@ export const CITY_LOOKS = {
   // Neon, lit rooms and dense dots.
   hongkong: {air:[.93,1.01,1.02],breath:{tint:[.66,.83,.88],thick:.36,fall:.0045,from:140},lamps:[1,.64,.40],scale:{screen:1.2,glow:1.4,rooms:1.2},sign:{kind:'riso'},paper:{tint:[.99,.96,.92],grain:.7}},
   // Ink drawing: hatching over dots, a cooler shade.
-  london: {air:[.93,.97,.99],breath:{tint:[.74,.79,.83],thick:1.5,fall:.034,from:50},lamps:[1,.66,.32],scale:{screen:.6,hatch:1.45,ink:1.2,glow:.7},lift:{group:.25},sign:{kind:'noir'},paper:{tint:[.93,.95,.98],grain:.5}},
+  london: {air:[.93,.97,.99],breath:{tint:[.74,.79,.83],thick:1.32,fall:.025,from:85},lamps:[1,.66,.32],scale:{screen:.6,hatch:1.45,ink:1.2,glow:.7},lift:{group:.25},sign:{kind:'noir'},paper:{tint:[.93,.95,.98],grain:.5}},
   // Watercolour: softer lines, haze between the roofs.
   paris: {air:[1.03,.99,.96],lamps:[1,.68,.36],scale:{ink:.75,hatch:.7,screen:.8},lift:{layers:.3},sign:{kind:'watercolour'},paper:{tint:[1,.97,.9],grain:1}},
   // Woodcut: heavy contours and hatching, plates further apart.
   germany: {air:[1,1,.95],lamps:[1,.64,.32],scale:{ink:1.35,hatch:1.3,plates:1.2},sign:{kind:'woodcut'},paper:{tint:[.97,.93,.86],grain:1}},
   // Bright print, warm halos.
-  istanbul: {air:[1.02,.99,.95],breath:{tint:[.86,.88,.92],thick:1.15,fall:.045,from:220},lamps:[1,.57,.24],scale:{plates:1.2,glow:1.15,screen:1.1},sign:{kind:'ebru'},paper:{tint:[1,.95,.84],grain:.8}},
+  istanbul: {air:[1.065,1,.905],breath:{tint:[.94,.865,.81],thick:1.15,fall:.045,from:220},lamps:[1,.57,.24],scale:{plates:1.2,glow:1.15,screen:1.1},sign:{kind:'ebru'},paper:{tint:[1,.95,.84],grain:.8}},
   // Gold and glass.
   dubai: {air:[1.08,.99,.86],breath:{tint:[.95,.80,.60],thick:.42,fall:.0075,from:160},lamps:[1,.74,.42],scale:{glow:1.35,glass:1.2,rim:1.2,hatch:.7},sign:{kind:'deco'},paper:{tint:[1,.95,.82],grain:.5}},
   // Soft canal light.

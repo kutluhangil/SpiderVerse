@@ -98,3 +98,9 @@ Manhattan sokak örneğini içeren (-1,-1) karosunda varsayılan buildTile ile 1
 ### 45 · Baskı ve hız
 
 Parlak yazı, cam ve ıslak yatay yüzeylerde tram yoğunluğu azaldı. Hız çizgileri yumuşak başlayıp hızlandıkça kuvvetleniyor. Ağ, tabela ve oyuncu iz örneklerinden korunuyor. Sunset City'de aynı 660 adımlık kilitli ileri + tutunma kaydında konfor açık ve kapalıyken tepe hız 92,88 m/s, iki turda da 82 sallanma karesinin tamamında ağ geometrisi vardı. Bu, piksel düzeyinde kesintisizlik testi değil. Konfor açıkken hız, dönüş ve renkli iz efektleri 660 kare boyunca sıfır kaldı. 25 test geçti.
+
+### 46 · Atmosfer
+
+İstanbul'da gündüz ve gece ufku ile deniz seviyesindeki pus ısındı. Londra'da pus 50 yerine 85 metrede başlayıp yüksekte daha yavaş inceliyor. Tokyo'da ıslak zeminin gece yansımasında ışığın baskın rengini artırdık. Ek doku okuması yok. 40 test ve yağmurda 12 görüntü kontrol edildi.
+
+Üç şehrin aynı sokak kamerasında altın saat, gece ve öğlen için açık → yağmur → fırtına → açık dizisinde 432 örnek alındı. Yıldırım yumuşatıldı. Ortadaki 160×90 alanda ardışık iki saniyelik örneklerin en büyük ortalama parlaklık farkı 9,09/255. Bu aralık tek karelik sıçramayı dışlamaz.

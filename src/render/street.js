@@ -72,6 +72,11 @@ vec3 wetStreet(vec3 col,vec2 p,float z,vec3 form){
   vec3 open=skyAt(mat3(world)*ray,day,dusk,weather.z);
   open=mix(open,seen,.55)+texture2D(reflected,p).rgb*.35*night;
   seen=mix(open,seen,met);
+#if CITY_SIGN==3
+  // Tokyo: keep the hue of bright shop signs in a puddle after dark.
+  float neon=signature.x*night*met*pool*smoothstep(.26,.9,max(max(seen.r,seen.g),seen.b));
+  seen+=.28*neon*max(vec3(0.),seen-gray(seen));
+#endif
   // Wet paint is deeper in tone: what shines lies on a darkened road.
   return mix(col*(1.-.25*amount),seen*vec3(.92,.97,1.06),min(.88,amount))+rings.z*level*(.05+.10*gray(seen))*vec3(.8,.9,1.1)*weather.x*glaze.y;
 }

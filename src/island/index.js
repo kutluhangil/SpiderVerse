@@ -461,8 +461,8 @@ export async function island(ctx,progress,cityConfig = null) {
   // The near tiles' plain walls and their roofs are small: all tiles' are
   // drawn together, one mesh each.
   const one = Object.fromEntries([['walls',material.walls],['roofs',material.decks]].map(([name,m]) =>
-    [name,merged({material:m,name:'Island near · '+name,add:o => scene.add(o),remove:o => scene.remove(o)})]))
-  one.road = merged({material:material.road,name:'Island near · road',shadow:false,add:o => scene.add(o),remove:o => scene.remove(o)})
+    [name,merged({runs,material:m,name:'Island near · '+name,add:o => scene.add(o),remove:o => scene.remove(o)})]))
+  one.road = merged({runs,material:material.road,name:'Island near · road',shadow:false,add:o => scene.add(o),remove:o => scene.remove(o)})
   // The waterfront: the city's river walk and piers (water/walk.js, laid
   // by the tile workers from the plan), in the city's atlases painted once
   // here, each layer one draw for all tiles; the fittings and the piers'
@@ -471,7 +471,7 @@ export async function island(ctx,progress,cityConfig = null) {
   const walks = walkMaterials(ctx,pavingAtlas(low,true),{aerial:air}), docks = pierMaterials(ctx,dockPrint(low),{aerial:air})
   const quay = Object.fromEntries([['walk',walks.walk,false],['rails',walks.rails,false],['fixtures',walks.fixtures,true],
     ['print',docks.print,true],['detail',docks.detail,true]].map(([name,m,shadow]) =>
-    [name,merged({material:m,name:'Island near · '+name,shadow,add:o => scene.add(o),remove:o => scene.remove(o)})]))
+    [name,merged({runs,material:m,name:'Island near · '+name,shadow,add:o => scene.add(o),remove:o => scene.remove(o)})]))
   const QUAY_NEAR = low ? 170 : 220
   function quays(tile,p) {
     const q = tile.quays

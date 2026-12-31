@@ -52,7 +52,13 @@ export function runner(gl,mode = 'view') {
       // Only the draw the runs were worked out for takes them: one of the
       // range they set. Any other is drawn as asked.
       if (!r || count !== r.count || offset !== r.start*size) return plain.call(this,mode,count,type,offset)
-      for (let k = 0; k < r.n; k++) r.bytes[k] = r.starts[k]*size
+      // Three counts the whole drawRange, including gaps between submitted runs.
+      let skipped = count
+      for (let k = 0; k < r.n; k++) {
+        r.bytes[k] = r.starts[k]*size
+        skipped -= r.counts[k]
+      }
+      if (r.stats && mode === gl.TRIANGLES) r.stats.triangles -= skipped/3
       if (ext) {
         // A browser that refuses a draw of several runs it should take
         // (Safari 15.4 did) draws this page each run on its own, by reach.
@@ -131,6 +137,7 @@ export function runner(gl,mode = 'view') {
       range.count = runs ? r.starts[runs-1]+r.counts[runs-1]-range.start : 0
       r.start = range.start
       r.count = range.count
+      r.stats = renderer?.info.render
       next = runs > 1 ? r : null
     }
     mesh.onAfterRender = (renderer,scene,camera,geometry) => {

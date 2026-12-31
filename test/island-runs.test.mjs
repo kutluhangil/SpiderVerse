@@ -13,7 +13,7 @@ function squares(){
 function context(multi,refuses=false){
   const calls=[]
   let error=0
-  const gl={UNSIGNED_SHORT:5123,UNSIGNED_INT:5125,
+  const gl={TRIANGLES:4,UNSIGNED_SHORT:5123,UNSIGNED_INT:5125,
     getExtension:name=>multi&&name==='WEBGL_multi_draw'?{multiDrawElementsWEBGL:(mode,counts,co,type,offsets,oo,n)=>{
       if(refuses){error=1281;return}
       calls.push(['multi',Array.from(counts.slice(0,n)),Array.from(offsets.slice(0,n)),type])}}:null,
@@ -223,4 +223,19 @@ test('the runs put back the range they found: the part of an index in use stays 
   assert.deepEqual([m.geometry.drawRange.start,m.geometry.drawRange.count],[30,30])
   m.onAfterRender(null,null,null,m.geometry)
   assert.deepEqual([m.geometry.drawRange.start,m.geometry.drawRange.count],[0,90])
+})
+
+test('triangle stats exclude holes between visible runs with or without multi-draw',()=>{
+  for(const multi of [true,false]){
+    const {gl}=context(multi),m=mesh(),runs=runner(gl)
+    const render={frame:1,triangles:7}
+    runs.attach(m,squares(),new Uint8Array([0,1,0,1,0]),[{sphere:[160,5,32,200],members:[1,3]}])
+    const cam=camera(160)
+    m.onBeforeRender({info:{render}},null,cam,m.geometry)
+    const {start,count}=m.geometry.drawRange
+    gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,start*2)
+    render.triangles+=count/3
+    m.onAfterRender(null,null,cam,m.geometry)
+    assert.equal(render.triangles,27)
+  }
 })

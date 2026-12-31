@@ -9,13 +9,14 @@
 // going sends only its own corners, and the whole index is written again
 // only when too much of it is blank.
 import {BufferAttribute,BufferGeometry,DynamicDrawUsage,Float16BufferAttribute,Mesh,Sphere,Vector3} from 'three'
+import {SQUARE} from './chunks.js'
 
 const everywhere = new Sphere(new Vector3(),1e7)
 
 // material, name: of the one mesh; add(mesh) and remove(mesh) put it in
 // and out of the scene as it is made again. Returns
 // {add(key, geometry), remove(key), mesh, stats()}.
-export function merged({material,name,add,remove,shadow = true}) {
+export function merged({material,name,add,remove,shadow = true,runs}) {
   const tiles = new Map()
   let layout = null, store = null, mesh = null, index = null, live = 0
   // Room in a row of slots (the vertex store, the index): `used` slots
@@ -84,7 +85,7 @@ export function merged({material,name,add,remove,shadow = true}) {
     mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false
     mesh.frustumCulled = false
     mesh.userData.dynamic = false
-    // Never culled, in the picture or in a shadow map.
+    // The shadow proxy needs the whole store, even behind the camera.
     geometry.boundingSphere = everywhere
     add(mesh)
   }
@@ -138,6 +139,18 @@ export function merged({material,name,add,remove,shadow = true}) {
     }
     drawn()
   }
+  function visibleTiles() {
+    if (runs?.mode !== 'view' || !mesh.visible) return
+    // Reused holes put tiles out of insertion order. Draw ranges must ascend.
+    const cells = new Float64Array(tiles.size*SQUARE)
+    let i = 0
+    for (const t of [...tiles.values()].sort((a,b) => a.at-b.at)) {
+      const {center,radius} = t.sphere
+      cells.set([t.at,t.index.length,center.x,center.y,center.z,radius+1],i)
+      i += SQUARE
+    }
+    runs.attach(mesh,cells)
+  }
   return {
     get mesh() { return mesh },
     add(key,geometry) {
@@ -161,6 +174,11 @@ export function merged({material,name,add,remove,shadow = true}) {
       // A store just made again has no index yet: every tile's is written then.
       if (!index) { tiles.set(key,t); reindex() }
       else { write(t); tiles.set(key,t) }
+      if (runs?.mode === 'view') {
+        if (!geometry.boundingSphere) geometry.computeBoundingSphere()
+        t.sphere = geometry.boundingSphere
+        visibleTiles()
+      }
       live += n
       return true
     },
@@ -171,6 +189,7 @@ export function merged({material,name,add,remove,shadow = true}) {
       live -= t.count
       release(spots,t.start,t.count)
       erase(t)
+      visibleTiles()
     },
     stats: () => ({tiles:tiles.size,vertices:live,held:spots.used,room:spots.cap,corners:corners.used,blank:blank(corners)})
   }

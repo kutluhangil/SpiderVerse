@@ -64,6 +64,7 @@ try {
       const hud = document.getElementById('frame-hud')?.textContent.split('\n') ?? []
       return {frames:times.length,fps:+(1000/mean(times)).toFixed(1),
         meanMs:+mean(times).toFixed(2),p95Ms:+sorted[Math.floor(sorted.length*.95)].toFixed(2),
+        p99Ms:+sorted[Math.floor(sorted.length*.99)].toFixed(2),over25:times.filter(ms => ms>25).length,
         low1Fps:+(1000/mean(sorted.slice(Math.floor(sorted.length*.99)))).toFixed(1),
         maxMs:+sorted.at(-1).toFixed(2),calls:Math.round(mean(calls)),triangles:Math.round(mean(triangles)),
         // Main-thread milliseconds a frame over the last quarter second: the
@@ -72,8 +73,9 @@ try {
         // mode, level, render scale, drawing buffer and samples at the end
         quality:hud[3]?.trim() ?? ''}
     },{seconds,first:run === 0}))
+    const trials = runs.slice()
     runs.sort((a,b) => a.low1Fps-b.low1Fps)
-    out.cities[city] = {...runs[runs.length>>1],lows:runs.map(r => r.low1Fps)}
+    out.cities[city] = {...runs[runs.length>>1],lows:runs.map(r => r.low1Fps),trials}
     if (errors.length) throw Error(`${city}: ${errors.join('\n')}`)
     console.error(`${city}: ${out.cities[city].fps} fps`)
   }

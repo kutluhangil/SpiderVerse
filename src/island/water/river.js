@@ -36,6 +36,9 @@ uniform vec4 glaze,weather;
 ${skyShader}
 ${air}
 ${hourWater}
+vec2 ripple(vec2 p, vec2 dx, vec2 dy, vec2 scale, vec2 shift) {
+  return textureGrad(tide,p*scale+shift,dx*scale,dy*scale).rg;
+}
 float soft(float x) { return exp2(-x*x); }
 float hash(float n) { return fract(sin(n*12.9898)*43758.5453); }
 void main() {
@@ -57,17 +60,22 @@ void main() {
   vec2 fine = water.xz+.095*eddy-.084*crests;
   vec2 bias = .707*(fine+vec2(1.,-1.)*fine.yx*sign(-sight.x*sight.y));
   float athwart = smoothstep(.33,.67,sight.x*sight.x), corner = smoothstep(.13,.49,abs(sight.x*sight.y));
-  vec2 r = texture2D(tide,fine*vec2(.037,.079)-drift*2.5).rg;
-  r = mix(r,texture2D(tide,fine.yx*vec2(.037,-.079)-drift*2.).rg,athwart);
-  r = mix(r,texture2D(tide,bias*vec2(.037,.079)-drift*2.5).rg,corner)-.5;
-  vec2 vein = texture2D(tide,fine*vec2(.095,.157)+drift*5.).rg;
-  vein = mix(vein,texture2D(tide,fine.yx*vec2(-.095,.157)+drift*4.5).rg,athwart);
-  vein = mix(vein,texture2D(tide,bias*vec2(.095,.157)+drift*5.).rg,corner)-.5;
-  vec2 quill = texture2D(tide,fine*vec2(.244,.295)-drift*8.).rg-.5;
-  float nib = dot(r,vec2(1.18,-.77))+.71*vein.x-.48*vein.y+close0*dot(quill,vec2(.38,-.43));
-  stroke = mix(stroke,stroke*.52+nib*.89,mid);
-  chop = mix(chop,chop*.53+.81*nib+vein.y,mid);
-  float crest = vein.x+quill.y+.79*r.y;
+  // Take derivatives before branching so the last ripples keep their mip level.
+  vec2 fx=dFdx(fine), fy=dFdy(fine), bx=dFdx(bias), by=dFdy(bias);
+  float crest = 0.;
+  if (mid > 0.) {
+    vec2 r = ripple(fine,fx,fy,vec2(.037,.079),-drift*2.5);
+    r = mix(r,ripple(fine.yx,fx.yx,fy.yx,vec2(.037,-.079),-drift*2.),athwart);
+    r = mix(r,ripple(bias,bx,by,vec2(.037,.079),-drift*2.5),corner)-.5;
+    vec2 vein = ripple(fine,fx,fy,vec2(.095,.157),drift*5.);
+    vein = mix(vein,ripple(fine.yx,fx.yx,fy.yx,vec2(-.095,.157),drift*4.5),athwart);
+    vein = mix(vein,ripple(bias,bx,by,vec2(.095,.157),drift*5.),corner)-.5;
+    vec2 quill = ripple(fine,fx,fy,vec2(.244,.295),-drift*8.)-.5;
+    float nib = dot(r,vec2(1.18,-.77))+.71*vein.x-.48*vein.y+close0*dot(quill,vec2(.38,-.43));
+    stroke = mix(stroke,stroke*.52+nib*.89,mid);
+    chop = mix(chop,chop*.53+.81*nib+vein.y,mid);
+    crest = vein.x+quill.y+.79*r.y;
+  }
   float brush = mix(.26,1.,paint);
   // Distance to the shore in metres (0 at the bulkhead, 1 = 240 m or more).
   vec2 cell = (water.xz-field.xy)/field.zw;
@@ -151,7 +159,7 @@ void main() {
   // a broken column toward the viewer.
   float foam = 0.;
   vec3 deck = vec3(0.);
-  for (int i = 0; i < ${WAKES}; i++) {
+  if (dist < 3000.) for (int i = 0; i < ${WAKES}; i++) {
     vec4 k = wakes[i];
     if (k.w <= 0.) continue;
     vec2 d = water.xz-k.xy;

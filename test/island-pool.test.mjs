@@ -251,6 +251,15 @@ test('the tiles\' small meshes are drawn as one and close up when tiles leave',a
     g.setIndex(new BufferAttribute(new Uint16Array([0,1,2,0,2,3]),1))
     return g
   }
+  const {SQUARE} = await import('../src/island/perf/chunks.js')
+  let cells
+  const culled = merged({add:()=>{},remove:()=>{},runs:{mode:'view',attach:(_,c)=>{cells=c}}})
+  culled.add('a',quad(0,1))
+  culled.add('b',quad(10,2))
+  culled.remove('a')
+  assert.equal(cells[0],6)
+  culled.add('c',quad(20,3))
+  assert.deepEqual([cells[0],cells[2],cells[SQUARE],cells[SQUARE+2]],[0,20.5,6,10.5])
   const scene = new Set()
   const one = merged({material:new MeshBasicMaterial(),name:'walls',add:m => scene.add(m),remove:m => scene.delete(m)})
   assert.equal(one.add('a',quad(0,1)),true)

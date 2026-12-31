@@ -75,6 +75,8 @@ void main(){
   vec3 across=abs(1./r-1./z)<abs(1./z-1./l)?fromLens(p+ex,r)-P:P-fromLens(p-ex,l);
   vec3 along=abs(1./u-1./z)<abs(1./z-1./d)?fromLens(p+ey,u)-P:P-fromLens(p-ey,d);
   vec3 n=normalize(cross(across,along));
+  // Keep normals for the ink pass beyond the occlusion fade.
+  if(z>=1400.){gl_FragColor.rg=folded(n);return;}
   // A step round a person, a house round a tower: the crease under a ledge
   // near by, the foot of a building far off.
   float reach=mix(.8,6.,smoothstep(6.,110.,z))+12.*smoothstep(110.,600.,z);

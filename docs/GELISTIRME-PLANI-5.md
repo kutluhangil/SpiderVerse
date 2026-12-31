@@ -1,0 +1,78 @@
+# Plan 5 · Hareket hâlinde şehir
+
+Başlangıç sürümü `a24f450`. 31 Aralık 2026. Hedef, yüksekten dalışta cephenin okunması, alçaktan geçerken oyuncunun arka plandan ayrılması ve iki durumda da karelerin düzenli gelmesi. Mevcut boyalı görünüm korunacak.
+
+## Nasıl karar vereceğiz?
+
+- Aynı cihaz ve çözünürlükte eski ve yeni sürümleri sırayla çalıştır. Performans ölçülürken başka GPU testi çalıştırma. 1440×900 otomatik kalitede üç adet 12 saniyelik dönüşü, sabit kalitedeki 1080p maliyet karşılaştırmasından ayrı raporla. Dönüşler arasında çözünürlük veya MSAA düşerse bunu hız kazancı sayma.
+- Masaüstünde 60 FPS, en yavaş yüzde birlik bölümde en az 55 FPS hedefle. Her turun p99 süresini, 25 ms üstü kare sayısını ve bitiş kalitesini sakla. Sunset City'de ilk turu sonraki turlarla karşılaştır. Sıçrama tekrar ederse Chrome performans kaydından yükleme, shader derlemesi ve ana iş parçacığı sürelerini ayır.
+- `scripts/cost.mjs` sabit görünümde CPU ve GPU birlikte geçen süreyi ölçer. Yeni ekran efekti için 1080p'de +0,5 ms sınırı kullan. GPU için 13 ms hedefini yalnız zamanlayıcı sorgusu desteklenirse ve sonuç geçerliyse değerlendir.
+- Görsel referanslar için `scripts/looks.mjs` ile aynı şehir, açı, saat, hava ve kaliteyi eşleştir. Görünümü değiştirmeyen işlerde ortalama mutlak piksel farkı her karede %0,1 altında kalsın. Sanatsal değişikliklerde farkı tek başına başarı kabul etme. Hem iyileşen hem gerileyen örnekleri incele.
+- Öncelikli sahneler Manhattan zirvesi, İstanbul sahili, Tokyo yağmurlu gece, Chicago aydınlık sokak ve Sunset City dalışı. Kapanışta 13 şehirde gündüz, altın saat ve gece kontrolü yap.
+
+## 41 · Çizilmeyen detayın maliyeti
+
+1. Birden fazla indeks aralığı tek çağrıda çizilirken sayaçtaki boşlukları çıkar. Eski 1,87 milyon Manhattan sayısı üst sınır. Önce aynı sayacı iki sürümde çalıştır, sonra %20–30 azaltma ve 1,5 milyon hedefini yeniden değerlendir.
+2. Yakın duvar, çatı, yol ve iskelelerin kamera dışında kalan parçalarını mevcut çoklu çizim yolunda ele. Gölge geçişinde tüm geometriyi koru. Karo çıkıp yeniden geldiğinde indeks sırasını test et.
+3. Suda sıfır katkılı ince dalga ve tekne izlerini, uzak ortam gölgesinde sıfır katkılı örnekleri atla. Bu sırada yansımalar için normal bilgisini koru.
+4. Bulut kalitesini değiştirmeden önce tam gök ile gerçek dalış maliyetlerini ayrı ölç. Uzak LOD için ekran boyutu eşiklerini ancak görünür üçgen dağılımına göre değiştir.
+
+## 42 · Hareket netliği
+
+`render/gesture.frag` içindeki mevcut çift görüntü filtresini ağ ve oyuncu maskeleriyle sınırla. 24 yarım piksellik dönüşte `looks` titreşim ölçüsünü ve hızlı dalışta ip kesintilerini kontrol et. Hedef uzak cephelerde %10 daha az titreşim. TAA deneyi yapılırsa kamera kesmesi, yeniden doğuş ve çözünürlük değişiminde geçmişi sıfırla. Hayalet iz bırakan deneyi çıkar.
+
+## 43 · Gece ışığı
+
+`render/apart.js` içindeki çevre parlaklığı ve doğrudan dış çizgi örneklerini kullan. Chicago gece sokak görünümünde kaybolan kontur payını azalt. 13 şehirde gece ortalaması sokakta %5,7, yakında %4,4, sallanmada %3,3 değerini aşmasın. Öğlen renkleri ve tabelalar önünde geçiş de kontrol edilsin.
+
+## 44 · Cephe ve çatı
+
+Mevcut pencere koordinatlarını kullanarak yalnız yakın ve büyük camlarda görüş açısıyla kayan iç yüzey dene. Pencere kenarında taşma ve kamera dönüşünde kayma kontrolü yap. Aynı sokağın mevcut çatı ekipmanı ve dükkân çeşitliliğini say. Yeni geometri eklemeden önce malzeme, ışık ve renk varyasyonunu dene. Uzakta ek örnek alma.
+
+## 45 · Baskı ve hız
+
+`wash.frag` içindeki tramları ve `gesture.frag` içindeki hız çizgilerini yüzeye ve hıza göre ayarla. Hareket konforunda ek hareket kapalı kalsın. Ağ, karakter, tabelalar ve arayüz temiz kalmalı. Faz 39'da +3,1–3,3 ms ölçülen tam ekran boya fotoğrafa özel kalacak.
+
+## 46 · Atmosfer
+
+İstanbul’da ufkun sıcaklığı, Tokyo’da ıslak zeminin tabela rengi ve Londra’da pus ile başla. Saat döngüsü boyunca uzak silueti ve oynanabilir görüşü koru. Açık, yağmur ve fırtına geçişlerinde sıçrama aramak için aynı kameradan seri kare al.
+
+## 47 · Telefon
+
+[Gerçek cihaz turunu](CIHAZ-TURU.md) iPhone Safari ve Android Chrome'da uygula. 15 dakikalık hareketli oturumun ilk ve son dakikasında FPS, ölçek, kalite ve bağlam kaybını kaydet. En az 30 FPS hedefle. Masaüstü telefon boyutu yalnız yerleşim kontrolüdür. Isınma doğrulanırsa önce ölçülen en pahalı geçişi azalt.
+
+## 48 · Ultra ve kapanış
+
+Mevcut `press` seviyesinde yakın gölge, yansıma ve detay mesafesini ayrı ayrı karşılaştır. 90 Hz için 11,11 ms, 120 Hz için 8,33 ms bütçeyi gerçek yüksek yenilemeli ekranda dene. Oyun fiziği sabit kalmalı. WebGPU deneyini tek bir sahneyle sınırla. WebGL 2 ile görüntü eşliği ve ölçülebilir kazanç olmadan motor geçişi yapma.
+
+## Teknik dayanaklar
+
+[WebGL maliyetleri ve bellek](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices) · [Chrome kare takibi](https://developer.chrome.com/docs/devtools/rendering/performance) · [Plan 4 ölçümleri](archive/olcumler-plan4.md)
+
+## Faz 41 · İlk uygulama ve ölçüm
+
+Eski sürüm `a24f450`. Yeni sürümde yakın karo geometrileri mevcut çoklu çizim yoluna katıldı. Tekli çizim ve gölge haritası tam geometriyi kullanabiliyor. Kamera dışında kalan parçalar indeks sırasına göre atlanıyor. İnce dalga örnekleri 145 metreden, tekne izleri 3000 metreden sonra hesaplanmıyor. 1400 metre ötesinde ortam gölgesi için tarama yapılmıyor, yüzey normalleri korunuyor.
+
+**Sayaç doğrulaması.** Manhattan 1440×900, sabit Full, başlangıç konumunda yükleme tamamlandıktan sonra 36 adet 10 derecelik adım. WebGL çizim çağrılarında gönderilen üçgenleri ayrıca saydık.
+
+| Sürüm | Three.js ortalaması | WebGL ortalaması |
+| --- | ---: | ---: |
+| Önce | 1.335.176 | 1.130.079 |
+| Sonra | 964.565 | 964.565 |
+
+Gerçek azalma %14,6. Kalan fark eski sayacın aralardaki boşlukları da toplamasından geliyor. %20–30 hedefine ulaşılmadı. Bu ölçüm aşağıdaki canlı kamera turundan farklı çözünürlük ve zaman adımı kullanıyor.
+
+**Canlı tur.** `npm run bench:gpu -- plan5-41 --cities sunset,manhattan --repeat 3 --seconds 12`. Otomatik Full, 2231×1394, 4× MSAA. Her iki şehirde üç turda da 60 FPS, en yavaş %1’de 59,5 FPS, en uzun kare 16,8 ms. 25 ms üstü kare yok. Ortanca turda Manhattan 1.428.734, Sunset City 751.179 üçgen. Sunset City'deki eski düşüş tekrarlanmadı. Nedeni doğrulanmadı.
+
+**Kare maliyeti.** `node scripts/cost.mjs out/plan5-base out/capture --cities manhattan,tokyo --times night,golden --rounds 7`. 1920×1080, aynı kamera ile sırayla 20 karelik gruplar. Sonuçlar CPU ve GPU toplam süresi. Yazılım çizimli tarayıcı testleri arka planda çalıştığı için küçük farklar ölçüm gürültüsü olabilir.
+
+| Şehir | Saat | Önce (ms) | Sonra (ms) |
+| --- | --- | ---: | ---: |
+| Manhattan | Gece | 6,65 | 6,57 |
+| Manhattan | Altın | 6,57 | 6,57 |
+| Tokyo | Gece | 7,33 | 7,24 |
+| Tokyo | Altın | 6,84 | 6,61 |
+
+**Görsel kontrol.** `npm run looks -- --times golden,night --views street,summit,swing,water` ile 13 şehirde 100 çift görüntü karşılaştırıldı. 99 çift %0,1 altında. Dubai altın saat sokak karesinde gölge kenarları değişti (%0,185). Aynı iki sürümün Dubai sokak ve sallanma çekimlerini tek sayfada yeniden aldığımızda dört karşılaştırma da %0,000 çıktı. İlk sapmanın kaynağı açık.
+
+**Sıradaki kontrol.** Hareketli uçuşta karo yükleme sırasında CPU sıçramalarını ve bulut maliyetini ayır. Daha agresif LOD kararını bu ölçümden sonra ver.

@@ -39,8 +39,9 @@ vec3 rush(vec3 col,vec2 p,float z,float grain) {
     if(speed.y<.022||z>1650.)return col;
   }
 
-  float turn=.76*speed.y*smoothstep(.0017,.028,m);
-  float weight=smoothstep(.0012,.018,m)*speed.y;
+  float pace=smoothstep(.09,.95,speed.y);
+  float turn=.76*pace*smoothstep(.0017,.028,m);
+  float weight=smoothstep(.0012,.018,m)*pace;
   if(weight<.01)return col;
   vec2 axis=span/max(.0001,m);
   vec2 nib=span*min(1.,.027/m)*(.295+.241*speed.z+.254*turn)*(1.-.4*press.z);
@@ -67,7 +68,7 @@ vec3 rush(vec3 col,vec2 p,float z,float grain) {
 }
 
 vec3 impressionInk(vec3 col,vec2 p,vec2 q,float dots,float grain){
-  if(echo.w<.025||actorMask>.95||distance(slip.zw,p)>.51)return col;
+  if(echo.w<.025||actorMask+beamMask>.95||distance(slip.zw,p)>.51)return col;
   float beat=floor(time*20.);
   vec2 brush=vec2(p.x+sin(q.y*.26)*.015,p.y+q.x*.00029);
   float breakage=hash(vec2(floor(brush.y*116.),beat));
@@ -83,7 +84,7 @@ vec3 impressionInk(vec3 col,vec2 p,vec2 q,float dots,float grain){
   float area=clamp(.213+.68*(dots+.21)+.154*grain+.237*sliver,0.,1.);
   float near=area*a+.81*abs(a-b);
   float far=(area*.83*c+.89*abs(c-d));
-  float opacity=echo.w*(1.-actorMask);
+  float opacity=echo.w*(1.-actorMask)*(1.-beamMask);
   vec3 blue=vec3(.086,.811,1.083),red=vec3(1.16,.12,.226);
   vec3 work=mix(col,red,clamp(far*opacity*.73,0.,.87));
   return mix(work,blue,clamp(near*opacity,0.,.95));

@@ -312,6 +312,7 @@ export function look(ctx){
     cityStyle(on){cityStyle=!!on},
     auto(on){auto=!!on},
     // Motion comfort: no accents, no words, no held drawings (input/comfort.js).
+    get comfortable(){return calm},
     calm(on){calm=!!on},
     // Comic dots (input/comfort.js): the share of dots and shadow lines drawn.
     dots(gain){dotGain=clamp(+gain||0,0,1)},

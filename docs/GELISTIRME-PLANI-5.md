@@ -94,3 +94,7 @@ Eski looks her örnekte reset ile kamera geçmişini siliyordu. Aynı düzeltilm
 ### 44 · Cam ve çatı
 
 Manhattan sokak örneğini içeren (-1,-1) karosunda varsayılan buildTile ile 113 aydınlık vitrin bölümü, iki ondalığa yuvarlanmış 6 ışık rengi ve tank ölçülerine uyan 23 yüksek silindirik çarpışma şekli var. Bunlar bina veya işletme sayısı değil. Mevcut iç mekân izdüşümünü büyük kule camlarına genişlettik. Camın iki ekseninin ekrandaki boyutu, kenarı ve 38–60 m geçişi derinliği belirliyor. Çatı ışıklıklarının rengi çatı başına sabit. Yeni çizim veya doku örneği yok. Manhattan ve Tokyo'da sekiz açı/saat çekimi ve 44 test geçti.
+
+### 45 · Baskı ve hız
+
+Parlak yazı, cam ve ıslak yatay yüzeylerde tram yoğunluğu azaldı. Hız çizgileri yumuşak başlayıp hızlandıkça kuvvetleniyor. Ağ, tabela ve oyuncu iz örneklerinden korunuyor. Sunset City'de aynı 660 adımlık kilitli ileri + tutunma kaydında konfor açık ve kapalıyken tepe hız 92,88 m/s, iki turda da 82 sallanma karesinin tamamında ağ geometrisi vardı. Bu, piksel düzeyinde kesintisizlik testi değil. Konfor açıkken hız, dönüş ve renkli iz efektleri 660 kare boyunca sıfır kaldı. 25 test geçti.

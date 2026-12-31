@@ -49,7 +49,8 @@ export function gesture(ctx,hdr,quad){
   ctx.cut=cut
   function draw(plane,frame){
     const a=ctx.action, t=u.time.value
-    const dt=t-prev, run=dt>.0001&&dt<.132&&prev>=0
+    const calm=ctx.look.comfortable
+    const dt=t-prev, run=!calm&&dt>.0001&&dt<.132&&prev>=0
     const speed=uniforms.speed.value
     const slip=uniforms.slip.value
     const echoes=uniforms.echo.value
@@ -86,7 +87,7 @@ export function gesture(ctx,hdr,quad){
     uniforms.impression.value=ink[active].texture
     slip.set(0,0,0,0)
     echoes.set(0,0,0,0)
-    if(!a||!p||ctx.low||u.paint.value<.01){
+    if(calm||!a||!p||ctx.low||u.paint.value<.01){
       history=0
       return
     }

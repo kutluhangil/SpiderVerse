@@ -264,6 +264,8 @@ void main(){
   vec2 pageAlong=vec2(0.),pageDown=vec2(0.);
   if(screens){
     printed=(tone.x+tone.y)*(1.-smoothstep(260.,520.,dist))*smoothstep(.07,.3,abs(dot(N,eye)));
+    // Keep the lettering and wet highlights clear of the printing screen.
+    printed*=(1.-smoothstep(.08,.42,glow))*(1.-.65*glass)*(1.-.48*weather.x*max(0.,N.y));
     pageAlong=dFdx(page);pageDown=dFdy(page);
     // The turn of the form per metre of surface, not per pixel: a far
     // wall is no rounder than a near one, and the dots stay where they are

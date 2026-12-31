@@ -107,7 +107,7 @@ Parlak yazı, cam ve ıslak yatay yüzeylerde tram yoğunluğu azaldı. Hız çi
 
 ### 47 · Telefon ölçüm desteği
 
-`?hud` açıkken her oyun dakikası ve bağlam kaybı yerel konsola yazılıyor. 15 dakikalık sentetik sayaç testi dahil 54 test geçti. iPhone çevrimdışı, ADB hedefi emülatör. [Gerçek cihaz turu](CIHAZ-TURU.md) bekliyor. Isınma kanıtı olmadan kalite düşürülmedi.
+`?hud` açıkken her oyun dakikası ve bağlam kaybı yerel konsola yazılıyor. 15 dakikalık sentetik sayaç testi dahil 54 test geçti. iPhone ilk kontrolde çevrimdışıydı, kapanışta Xcode listesinde göründü. Ön planda cihaz otomasyonu için izin gelmedi. ADB hedefi emülatör. [Gerçek cihaz turu](CIHAZ-TURU.md) bekliyor. Isınma kanıtı olmadan kalite düşürülmedi.
 
 ### 48 · Ultra ve kapanış ölçümleri
 

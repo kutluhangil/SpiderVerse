@@ -127,7 +127,8 @@ const turning = (page,frame,crop) => page.evaluate(({frame,crop}) => {
   const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, bytes = new Uint8Array(crop.w*crop.h*4)
   const step = 1/(h/2/Math.tan(ctx.camera.fov*Math.PI/360))/Math.cos(frame.view.pitch), out = []
   for (let k = 0; k < 24; k++) {
-    draw({...frame,view:{...frame.view,yaw:frame.view.yaw+k*step/2}})
+    if (k === 0) draw(frame)
+    else draw({steps:1,input:{dx:step/2}})
     gl.readPixels((w-crop.w)>>1,(h-crop.h)>>1,crop.w,crop.h,gl.RGBA,gl.UNSIGNED_BYTE,bytes)
     let text = ''
     for (let i = 0; i < bytes.length; i += 4)

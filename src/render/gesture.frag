@@ -7,12 +7,12 @@ uniform vec4 speed,slip,echo;
 // into one it takes the colour it started from.
 vec3 passing(vec2 at,vec3 col){
   vec4 s=texture2D(film,at);
-  return mix(s.rgb,col,clamp(s.a-1.,0.,1.));
+  return mix(s.rgb,col,smoothstep(.02,.35,abs(s.a-1.)));
 }
 // Derive the stroke for each wall, lamp, brick and passing window from
 // its position in the previous view. A moving body has its own drawing.
 vec3 rush(vec3 col,vec2 p,float z,float grain) {
-  if(speed.x<=.001||actorMask>.5||((speed.y<.022||z>1650.)&&orbit<=.01))return col;
+  if(speed.x<=.001||actorMask+beamMask>.1||((speed.y<.022||z>1650.)&&orbit<=.01))return col;
   vec3 v=(invProj*vec4(p*2.-1.,0.,1.)).xyz*z;
   vec4 last=previous*vec4(v,1.);
   if(last.w<=.01)return col;
@@ -22,18 +22,19 @@ vec3 rush(vec3 col,vec2 p,float z,float grain) {
   // Feather just the wall, symmetrically about the drawn instant. A
   // sample from the figure should never bleed into the background.
   if(orbit>.01){
-    vec2 stepper=span*(min(.014/max(m,.00001),1.)*.134/3.);
-    float limit=min(1.,m*540.);
+    float pixels=length(span/stepSize);
+    vec2 stepper=span*min(1.2/max(pixels,.001),2.);
+    float limit=smoothstep(.03,.42,pixels);
     float phase=orbit*limit*smoothstep(9.,56.,z)*(1.-actorMask)*(1.-beamMask);
     if(phase>.01){
       // Two more impressions of the wall, one each side of the drawn
       // instant: a doubled drawing with its red and blue plates apart.
-      vec4 left=texture2D(film,p-stepper*2.2);
-      vec4 right=texture2D(film,p+stepper*2.2);
+      vec4 left=texture2D(film,p-stepper);
+      vec4 right=texture2D(film,p+stepper);
       float a=step(.976,left.a)*step(left.a,1.02),b=step(.976,right.a)*step(right.a,1.02);
       vec3 doubled=vec3(mix(col.r,left.r,a),col.g+.5*(a*(left.g-col.g)+b*(right.g-col.g)),mix(col.b,right.b,b));
       vec3 blurred=(col+a*left.rgb+b*right.rgb)/(1.+a+b);
-      col=mix(col,mix(blurred,doubled,press.z),phase);
+      col=mix(col,mix(blurred,doubled,press.z*smoothstep(.001,.005,m)),phase);
     }
     if(speed.y<.022||z>1650.)return col;
   }

@@ -82,3 +82,7 @@ Gerçek azalma %14,6. Kalan fark eski sayacın aralardaki boşlukları da toplam
 Manhattan 1080p Full altın saat, yedi dönüşümlü 20 karelik grubun ortancası. Yalnız skyClouds çağrısını kaldırınca yukarı bakış 2,93 → 2,85 ms, zirveden 30 adım koşup 2 adım zıplayarak 150 adım düştükten sonra 9,82 → 9,79 ms. Dağılım bu farktan büyük. Bulut ve LOD kalitesi korundu.
 
 310 m yükseklikte kare başına 3 m ilerleyen 480 karelik sentetik uçuşta draw çağrısı (GPU beklemesi dahil olabilir) yükleme bekleyen 330 karede ortanca 2,9 ms, p99 7,6 ms, en fazla 50,3 ms. Diğer 150 karede 3,4 / 8,3 / 8,8 ms. Tek sıçramayı karoya bağlayan kanıt yok.
+
+### 42 · Hareket netliği
+
+Eski looks her örnekte reset ile kamera geçmişini siliyordu. Aynı düzeltilmiş ölçümde (ilk kareden sonra her adımda yarım piksel dönüş komutu, fizik ve animasyon da ilerliyor) Manhattan, Chicago ve Tokyo altın saatte 960×540 Full ortalaması zirvede 5,26 → 4,55 (%13,5 azalma), sokakta 6,33 → 6,06. Bu, orta kırpımın tamamını ölçer. Kamera hareket ederken uzakta kâğıt grenini hafifletip iki örneği en fazla 1,2 piksele sınırladık. Sabit altı görüntü değişmedi. Ağ artık tabela maskesini paylaşıyor. TAA eklenmedi.

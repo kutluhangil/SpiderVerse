@@ -184,7 +184,8 @@ void main(){
   float mid=.15+.85*smoothstep(.025,.27,y);
   vec3 ink = mix(vec3(.022,.021,.078),col*.36,.43);
   vec3 work=scatterLight(mix(col,ink,inking*.74)+glint*col*vec3(.62,.34,.2),p,z);
-  work+=vec3(.95,.81,1.)*(grain-.5)*(.016+.010*mid);
+  float paper=1.-orbit*smoothstep(16.,90.,z)*(1.-max(actorMask,beamMask));
+  work+=vec3(.95,.81,1.)*(grain-.5)*(.016+.010*mid)*paper;
   vec2 vignette=p*(1.-p)*4.;
   float corner=1.-pow(max(.0,vignette.x*vignette.y),.36);
   work*=1.-.19*corner;

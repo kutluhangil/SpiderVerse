@@ -56,10 +56,10 @@ export function gesture(ctx,hdr,quad){
     if(dt===0&&prev>=0)return
     if(!run)history=0
     const shift=run?camera.quaternion.angleTo(previousView)/dt:0
-    const turn=run?smoothstep(shift,.092,.48):0
+    const turn=run?smoothstep(shift,.008,.060):0
     lastTurn=run?lastTurn+(turn-lastTurn)*(1-Math.exp(-dt*38)):0
     previousView.copy(camera.quaternion)
-    uniforms.orbit.value=ctx.low?0:.55*lastTurn*(1.-smoothstep(u.vision.value,.03,.47))
+    uniforms.orbit.value=ctx.low?0:.88*lastTurn*(1.-smoothstep(u.vision.value,.03,.47))
     const p=ctx.actor?.root.position
     const air=a&&(a.mode==='air'||a.mode==='jump'||a.mode==='swing')
     const onImpact=a?.mode==='land'&&a.impact>9

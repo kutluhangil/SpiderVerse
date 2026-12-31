@@ -3,8 +3,9 @@
 // never write to it.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {PerspectiveCamera,Vector3,Vector4,Scene} from 'three'
+import {PerspectiveCamera,Vector3,Vector4,Scene,DstAlphaFactor,OneFactor} from 'three'
 import {createSling} from '../src/game/fiber/sling.js'
+import {createNib} from '../src/game/fiber/nib.js'
 import {createScuffs} from '../src/player/scuff.js'
 import {look} from '../src/render/look.js'
 
@@ -95,4 +96,14 @@ test('the strokes of a chain follow the multiplier, and calm motion has none',()
   style.climb(5)
   frame(1.3)
   assert.equal(ctx.u.chain.value.w,0)
+})
+
+test('a filament protects its coverage without filling the player mask',()=>{
+  const ctx={scene:new Scene(),u:{paint:{value:1}},tick(){}}
+  look(ctx)
+  createNib(ctx)
+  const {material}=ctx.scene.getObjectByName('Silverpoint')
+  assert.equal(material.blendSrcAlpha,DstAlphaFactor)
+  assert.equal(material.blendDstAlpha,OneFactor)
+  assert.equal(material.depthWrite,false)
 })

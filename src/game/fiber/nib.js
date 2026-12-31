@@ -73,12 +73,11 @@ void main() {
 
 export function createNib(ctx) {
   const viewport=new T.Vector4(),face=new T.Vector3()
-  const material=new T.ShaderMaterial({
+  const material=ctx.mark(new T.ShaderMaterial({
     vertexShader,fragmentShader,
     uniforms:{viewport:{value:viewport}, face:{value:face}, paint:ctx.u.paint},
-    depthTest:true,depthWrite:false,transparent:true,
     side:T.DoubleSide,forceSinglePass:true
-  })
+  }))
   // Two spools of 187 points, or the slingshot's two lines of 37, four
   // gestures of nine, 28 flecks of three and 22 drops of a splash of five.
   const stride=15, limit=624

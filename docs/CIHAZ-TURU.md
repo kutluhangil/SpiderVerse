@@ -53,3 +53,12 @@ Dizüstünde ve 120 Hz ekranda ikişer şehir yeterlidir; 120 Hz ekranda kare h�
 ## Bulgular nasıl yazılır
 
 Her sorun plandaki "Faz 28 bulguları" başlığının altına tek satır olarak eklenir: cihaz, şehir, ne görüldüğü ve mümkünse ekran görüntüsünün adı. Örnek: "iPhone, tokyo: ikinci dakikada kare hızı 24'e düştü, cihaz sıcak." Her satır ayrı bir iş olarak ele alınır. Bu belgedeki tablo doldurulduktan sonra arşive (`docs/archive/`) taşınır.
+
+## Plan 5 · 15 dakikalık hareket turu
+
+Otomatik kalitede aynı şehirde kesintisiz 15 dakika hareket et. `?hud` açıkken tarayıcının yerel konsolunda günlükleri korumayı açıp `frame-hud` satırlarını filtrele. İlk ve on beşinci kaydın FPS değeri oynanan dakikanın ortalaması, kalite ve ölçek o dakikanın sonundaki ayardır. Her dakikada en az 30 FPS hedeflenir. `contextLost:true` kesintiyi gösterir. Sayfa yenilenirse önceki ve yeni turları birleştirme. Isınmayı ayrıca not et. Kayıtlar sunucuya gönderilmez.
+
+| Cihaz | Şehir | 1. dk FPS / kalite / ölçek | 15. dk FPS / kalite / ölçek | Bağlam kaybı | Isınma |
+|---|---|---|---|---|---|
+| iPhone Safari | İstanbul | Bekliyor | Bekliyor | — | — |
+| Android Chrome | İstanbul | Bekliyor | Bekliyor | — | — |

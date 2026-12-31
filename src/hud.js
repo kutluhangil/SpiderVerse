@@ -11,10 +11,25 @@ export function createHud(quality,renderer,governor){
   const size=120,times=new Float32Array(size),sorted=new Float32Array(size)
   const sums={step:0,world:0,shadow:0,draw:0,render:0}
   let at=0,filled=0,frames=0,shown=0
+  // Keep one summary per minute of play in the local inspector. A context
+  // loss can reload the page, so record it before the session disappears.
+  let minute=0,elapsed=0,count=0
+  const log=lost=>console.info('frame-hud',JSON.stringify({
+    minute:minute+1,seconds:+elapsed.toFixed(2),fps:elapsed?+(count/elapsed).toFixed(1):null,
+    quality:quality.name,scale:+quality.scale.toFixed(3),contextLost:lost
+  }))
+  renderer.domElement.addEventListener('webglcontextlost',()=>log(true))
   const ms=value=>value.toFixed(1).padStart(5)
   return {
     // seconds since the previous drawn frame
     frame(seconds,now){
+      elapsed+=seconds
+      count++
+      if(elapsed>=60-1e-8){
+        log(false)
+        minute++
+        count=elapsed=0
+      }
       times[at]=seconds*1000
       at=(at+1)%size
       filled=Math.min(size,filled+1)

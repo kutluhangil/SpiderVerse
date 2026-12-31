@@ -104,3 +104,7 @@ Parlak yazı, cam ve ıslak yatay yüzeylerde tram yoğunluğu azaldı. Hız çi
 İstanbul'da gündüz ve gece ufku ile deniz seviyesindeki pus ısındı. Londra'da pus 50 yerine 85 metrede başlayıp yüksekte daha yavaş inceliyor. Tokyo'da ıslak zeminin gece yansımasında ışığın baskın rengini artırdık. Ek doku okuması yok. 40 test ve yağmurda 12 görüntü kontrol edildi.
 
 Üç şehrin aynı sokak kamerasında altın saat, gece ve öğlen için açık → yağmur → fırtına → açık dizisinde 432 örnek alındı. Yıldırım yumuşatıldı. Ortadaki 160×90 alanda ardışık iki saniyelik örneklerin en büyük ortalama parlaklık farkı 9,09/255. Bu aralık tek karelik sıçramayı dışlamaz.
+
+### 47 · Telefon ölçüm desteği
+
+`?hud` açıkken her oyun dakikası ve bağlam kaybı yerel konsola yazılıyor. 15 dakikalık sentetik sayaç testi dahil 54 test geçti. iPhone çevrimdışı, ADB hedefi emülatör. [Gerçek cihaz turu](CIHAZ-TURU.md) bekliyor. Isınma kanıtı olmadan kalite düşürülmedi.

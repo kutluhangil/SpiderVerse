@@ -108,3 +108,26 @@ Parlak yazı, cam ve ıslak yatay yüzeylerde tram yoğunluğu azaldı. Hız çi
 ### 47 · Telefon ölçüm desteği
 
 `?hud` açıkken her oyun dakikası ve bağlam kaybı yerel konsola yazılıyor. 15 dakikalık sentetik sayaç testi dahil 54 test geçti. iPhone çevrimdışı, ADB hedefi emülatör. [Gerçek cihaz turu](CIHAZ-TURU.md) bekliyor. Isınma kanıtı olmadan kalite düşürülmedi.
+
+### 48 · Ultra ve kapanış ölçümleri
+
+1080p, sabit Press, sokak kamerası, sırası değişen yedi grubun ortancası (20 kare/grup, ms). Her sütun yalnız bir ayarı değiştiriyor. Gölge filtresi yakın plan dahil tüm haritalara uygulanıyor.
+
+| Sahne | Press | Gölge 4 yerine 1 örnek | Detay 1,25 yerine 1 | Yansıma 28 yerine 14 adım |
+|---|---:|---:|---:|---:|
+| Sunset City, açık öğlen | 7,67 | 7,65 | 7,72 | 7,71 |
+| Tokyo, yağmurlu gece | 11,04 | 11,08 | 11,16 | 10,97 |
+
+Kuru sahnede ıslak zemin geçişi zaten kapalı. Detay değişiminde Sunset City 571.936 → 569.480, Tokyo 987.350 → 987.350 üçgen. Kazanç tutarlı olmadığı için Press korundu. Tokyo'nun 11,04 ms ortancası 90 Hz için yalnız 0,07 ms pay bırakıyor, 120 Hz bütçesini aşıyor. Ekran 144 Hz olsa da arka plandaki tarayıcı 60 Hz civarında çalıştı. Bu sonuçlar gerçek 90/120 Hz sunum testi yerine geçmez. Oyun hâlâ 60 Hz sabit fizik adımı olmayan kareyi atlıyor.
+
+**WebGPU deneyi.** Manhattan zirvesinde dört duvar/çatı ağı, tek düz malzeme, 960×540, Three.js WebGPURenderer ile WebGL 2 ve WebGPU arka uçları. Her iki siluette de 236.441 dolu piksel, yön düzeltmesinden sonra maske farkı sıfır. 7×30 karede ortanca 0,57 ve 0,12 ms. Arka planda yazılım çizimiyle test çalışıyordu. Bu deney oyun shader'larını ve ışığı karşılaştırmıyor. WebGL 2 korunuyor.
+
+**Son görüntüler.** 13 şehir × 3 saat × 4 açı, 156 çekim. Gece kontur kaybı ortalaması sokak %3,74, yakın %2,03, sallanma %2,91. Chicago gece sokak %6,912. Üç şehirde aynı dönüş ölçümünün son zirve ortalaması 4,64 (başlangıç 5,26). Faz 41 referansıyla en büyük fark Manhattan zirvesinde gece %0,837. İki çekimde uzaktaki bina siluetleri de farklı. Bu farkı tek başına malzeme değişikliğine bağlayamayız.
+
+**Sabit Full maliyeti.** Faz 41 sonuna karşı 1080p, yedi dönüşümlü grup. Manhattan gece +0,13 ms, altın saat +0,43 ms. Tokyo gece −0,31 ms, altın saat +0,14 ms. Aynı sırada CPU üzerinde derleme de çalıştı. Bunlar tek başına GPU zamanlaması değil.
+
+**Canlı dönüş.** 1440×900, otomatik Full, 2231×1394, 4× MSAA. Üçer 12 saniyelik turda iki şehrin ortanca sonucu 60 FPS, en yavaş %1'i 59,5 FPS. Manhattan'ın tüm turları ve Sunset City'nin son iki turunda p99 16,8 ms, 25 ms üstü kare yok. Sunset City ilk turunda 59,1 FPS, en yavaş %1'de 30 FPS, p99 33,3 ms, 25 ms üstü 11 kare ile hedef kaçtı.
+
+Ayrı Chrome zaman çizelgesinde Sunset City'nin ilk turu 721 karede sıçramayı tekrarlamadı. CPU adım + çizim p99 5,0 ms, en fazla 17,3 ms. Program durumunu soran GetProgramiv en fazla 12,9 ms, küçük çöp toplama 0,66 ms. Tur aralığında kaynak indirme olayı görülmedi. Sıçramanın nedeni doğrulanmadığı için shader yükleme sırasına müdahale edilmedi.
+
+**Doğrulama.** 820 birim testi, üretim derlemesi, yerel masaüstü ve dokunmatik tarayıcı kontrolleri geçti. Tarayıcının desteklemediği fare kilidi atlandı. Gerçek telefon ve yüksek yenilemeli ön plan ölçümleri açık.

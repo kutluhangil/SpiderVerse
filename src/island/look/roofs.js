@@ -250,6 +250,8 @@ if(vPlot.z>3.&&N.y>.9&&fittings.x>.001){
   // Shade is what the open sky leaves: the sun taken away.
   pigment_*=1.-shut*mix(.06,.52,daylight);
   vec3 lamp_=mix(vec3(1.,.72,.40),lamps[1].rgb,.4);
+  // A roof keeps one lamp temperature across neighbouring skylights.
+  lamp_=mix(lamp_,vec3(.68,.84,1.),smoothstep(.68,.88,seed));
   pigment_+=lamp_*burn*mist.y*.85*lamps[0].x;
   lit=mix(lit,pigment_,fittings.x);
 }`

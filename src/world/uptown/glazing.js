@@ -93,10 +93,15 @@ export const glazing = /* glsl */`
     // followed to it, or to the side, the floor or the ceiling it meets first.
     vec2 back=pos;
     float boxed=1.;
-    float inner=fittings.w*(1.-clear)*(1.-smoothstep(38.,60.,dist));
+    // Resolve the recess only when both axes span enough pixels. Glass
+    // towers keep a shallower, more reflective interior.
+    vec2 footprint=line/fill;
+    float resolved=1.-smoothstep(.035,.085,max(footprint.x,footprint.y));
+    float inner=fittings.w*resolved*(1.-smoothstep(38.,60.,dist))*deep;
     if(inner>.01){
       vec2 pane=vHouse.zw/vBay.xy*fill;
-      vec2 run_=-vec2(slant,eye.y)/max(.14,dot(eye,N))/pane*.75;
+      float depth=mix(.75,.36,clear)*(.84+.32*run.b);
+      vec2 run_=-vec2(slant,eye.y)/max(.14,dot(eye,N))/pane*depth;
       vec2 wall=(step(0.,run_)*1.16-.08-cut)/(run_+.0001*(step(0.,run_)*2.-1.));
       float met=min(1.,min(wall.x,wall.y));
       vec2 there=cut+run_*met;

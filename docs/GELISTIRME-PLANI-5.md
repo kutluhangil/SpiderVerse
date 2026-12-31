@@ -90,3 +90,7 @@ Eski looks her örnekte reset ile kamera geçmişini siliyordu. Aynı düzeltilm
 ### 43 · Aydınlık tabelanın önünde
 
 İlk ayar 13 şehir ortalamasını iyileştirse de Chicago sokak kaybını %10,945'ten %12,212'ye taşıdı. Aydınlık zeminde çevre ortalamasına daha fazla ağırlık verip mürekkebe geçişi öne aldık. Aynı karede kayıp %6,912'ye indi. Chicago, Hong Kong ve Sunset City için gece ve öğlen üç açı karşılaştırıldı. Geceye özgü katsayılar öğlen sıfırlanıyor.
+
+### 44 · Cam ve çatı
+
+Manhattan sokak örneğini içeren (-1,-1) karosunda varsayılan buildTile ile 113 aydınlık vitrin bölümü, iki ondalığa yuvarlanmış 6 ışık rengi ve tank ölçülerine uyan 23 yüksek silindirik çarpışma şekli var. Bunlar bina veya işletme sayısı değil. Mevcut iç mekân izdüşümünü büyük kule camlarına genişlettik. Camın iki ekseninin ekrandaki boyutu, kenarı ve 38–60 m geçişi derinliği belirliyor. Çatı ışıklıklarının rengi çatı başına sabit. Yeni çizim veya doku örneği yok. Manhattan ve Tokyo'da sekiz açı/saat çekimi ve 44 test geçti.

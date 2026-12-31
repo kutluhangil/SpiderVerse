@@ -86,11 +86,13 @@ vec3 setApart(vec3 work,vec2 p,float z){
   // A light line on a light wall is no line: the pen turns from light to
   // ink in one narrow step, by the street round the player and, less, by
   // what lies right beside the outline.
-  float shade=mix(texture2D(surround,q*.5+.5).a,behind/open,.4);
+  float groundLight=texture2D(surround,q*.5+.5).a;
+  float litStreet=night*smoothstep(.22,.42,groundLight);
+  float shade=mix(groundLight,behind/open,.4+.27*night-.22*litStreet);
   open*=.125;
   // By night the lit street is neither: there the light line stays, and a
   // thin line of ink outside it parts it from the wall.
-  float late=.07*night;
+  float late=.09*(night-litStreet);
   float dark=1.-smoothstep(.27+late,.36+late,shade),bright=smoothstep(.31+late,.46+late,shade);
   float backing=night*smoothstep(.10,.26,shade)*(1.-bright);
   float inside=actorMask*smoothstep(.06,.4,open),outside=(1.-actorMask)*(1.-beamMask)*smoothstep(.02,.5,1.-open);
@@ -103,9 +105,9 @@ vec3 setApart(vec3 work,vec2 p,float z){
   float loud=max(max(sign.r,sign.g),sign.b);
   inks=mix(inks,sign*(1.12/max(loud,.05)),.6*night*smoothstep(.06,.4,loud));
   // The far side of the light is the thinner line, and it breaks.
-  inside*=mix(smoothstep(.12,.42,press),1.,turn);
+  inside*=mix(smoothstep(.12,.42,press),1.,max(turn,.66*night));
   work=mix(work,max(work,inks*(.99+.1*turn)),cue.x*mix(.72,1.,night)*dark*inside);
-  return work*(1.-cue.x*(bright*(.62*inside+.5*outside)+.6*backing*outside)*vec3(1.,.98,.86));
+  return work*(1.-cue.x*(bright*((.62+.24*night+.06*litStreet)*inside+.5*outside)+.83*backing*outside)*vec3(1.,.98,.86));
 }
 `
 

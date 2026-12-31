@@ -86,3 +86,7 @@ Manhattan 1080p Full altın saat, yedi dönüşümlü 20 karelik grubun ortancas
 ### 42 · Hareket netliği
 
 Eski looks her örnekte reset ile kamera geçmişini siliyordu. Aynı düzeltilmiş ölçümde (ilk kareden sonra her adımda yarım piksel dönüş komutu, fizik ve animasyon da ilerliyor) Manhattan, Chicago ve Tokyo altın saatte 960×540 Full ortalaması zirvede 5,26 → 4,55 (%13,5 azalma), sokakta 6,33 → 6,06. Bu, orta kırpımın tamamını ölçer. Kamera hareket ederken uzakta kâğıt grenini hafifletip iki örneği en fazla 1,2 piksele sınırladık. Sabit altı görüntü değişmedi. Ağ artık tabela maskesini paylaşıyor. TAA eklenmedi.
+
+### 43 · Aydınlık tabelanın önünde
+
+İlk ayar 13 şehir ortalamasını iyileştirse de Chicago sokak kaybını %10,945'ten %12,212'ye taşıdı. Aydınlık zeminde çevre ortalamasına daha fazla ağırlık verip mürekkebe geçişi öne aldık. Aynı karede kayıp %6,912'ye indi. Chicago, Hong Kong ve Sunset City için gece ve öğlen üç açı karşılaştırıldı. Geceye özgü katsayılar öğlen sıfırlanıyor.
